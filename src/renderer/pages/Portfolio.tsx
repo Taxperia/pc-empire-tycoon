@@ -1,12 +1,12 @@
 /** Product portfolio and product detail (spec §58–59). */
-import { Package, Rocket, Square } from 'lucide-react';
+import { AlertTriangle, Package, Rocket, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BENCHMARKS, isPeripheralCategory, peripheralFields, LAPTOP_FIELDS, PART_FIELDS, SERVER_FIELDS, isFieldVisible, type FieldDef, orderQuote, pcComponents, suggestedPrice, type GameState, type PartSpec, type PeripheralSpec, type Product } from '@engine/index';
+import { QC_LEVELS, WARRANTY_MONTHS, canProduceAt, firmwareCost, pipelineUnits, qcAllowed, recallCost, type QcLevel, BENCHMARKS, isPeripheralCategory, peripheralFields, LAPTOP_FIELDS, PART_FIELDS, SERVER_FIELDS, isFieldVisible, type FieldDef, orderQuote, pcComponents, suggestedPrice, type GameState, type PartSpec, type PeripheralSpec, type Product } from '@engine/index';
 import { formatPartValue, partFieldLabel } from './editor/PartOptions';
 import { ProductArt } from '@/components/ProductArt';
-import { Badge, Bar, Button, Card, Empty, Field, NumberInput, Progress, Stat, Tabs, cx } from '@/components/ui';
+import { Badge, Bar, Button, Card, Empty, Field, NumberInput, Progress, Select, Stat, Tabs, cx } from '@/components/ui';
 import { useT } from '@/i18n';
-import { clock, compact, gameDate, int, memSize, money, storageSize } from '@/lib/format';
+import { clock, compact, gameDate, int, memSize, money, pct, storageSize } from '@/lib/format';
 import { useGame } from '@/store/game';
 
 const STATUS_TONE = { development: 'info', ready: 'accent', onSale: 'ok', discontinued: 'neutral' } as const;
@@ -103,9 +103,14 @@ function Actions({ p, state }: { p: Product; state: GameState }) {
     setRestock(p.autoRestock);
     setMarketing(p.marketingPerMonth);
   }, [p.id, p.price, p.autoRestock, p.marketingPerMonth]);
-  const quote = orderQuote(state, p, Math.max(1, units));
+  const factories = state.operations.factories.filter((f) => canProduceAt(state, p, f));
+  const [source, setSource] = useState(p.restockFactoryId ?? '');
+  const src = factories.some((f) => f.id === source) ? source : '';
+  const quote = orderQuote(state, p, Math.max(1, units), src || undefined);
   const margin = price > 0 ? (price - p.avgUnitCost) / price : 0;
-  const pipeline = p.orders.reduce((s, o) => s + o.units, 0);
+  const pipeline = pipelineUnits(p);
+  const qcOk = (q: QcLevel) => qcAllowed(state, q);
+  const b = quote.breakdown;
 
   if (p.status === 'development') {
     return (
@@ -134,20 +139,47 @@ function Actions({ p, state }: { p: Product; state: GameState }) {
       <button type="button" className="text-xs text-accent" onClick={() => setPrice(suggestedPrice(state, p))}>
         {t('product.suggest', { p: money(suggestedPrice(state, p)) })}
       </button>
+      {p.issue && !p.issue.resolved && (
+        <div className="space-y-2 rounded-card border border-bad/50 bg-bad/10 p-3 text-sm">
+          <div className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle size={15} /> {t(`issue.kind.${p.issue.kind}`)}</div>
+          <p className="text-xs">{t(`issue.text.${p.issue.kind}`)}</p>
+          <div className="flex gap-2">
+            {p.issue.kind === 'firmware' && (
+              <Button size="sm" disabled={p.issue.fixDay !== undefined} onClick={() => void send({ type: 'product.firmware', productId: p.id })}>
+                {p.issue.fixDay !== undefined ? t('issue.fixing', { n: Math.max(0, p.issue.fixDay - state.day) }) : t('issue.firmware', { c: money(firmwareCost(p)) })}
+              </Button>
+            )}
+            <Button size="sm" variant="danger" onClick={() => void send({ type: 'product.recall', productId: p.id })}>{t('issue.recall', { c: money(recallCost(state, p)) })}</Button>
+          </div>
+        </div>
+      )}
+      <Field label={t('product.source')}>
+        <Select<string> value={src} onChange={setSource} options={[{ value: '', label: t('product.contract') }, ...factories.map((f) => ({ value: f.id, label: `${t(`factory.type.${f.type}`)} · ${f.city}` }))]} />
+      </Field>
       <div className="grid grid-cols-[1fr_auto] items-end gap-2">
         <Field label={t('product.order')} hint={`${money(quote.total)} · ${t('unit.days', { n: quote.days })}`}>
           <NumberInput value={units} min={1} step={500} onChange={(v) => setUnits(Math.max(1, Math.floor(v)))} />
         </Field>
-        <Button onClick={() => void send({ type: 'product.order', productId: p.id, units })}>{t('action.order')}</Button>
+        <Button disabled={!!quote.error} title={quote.error ? t(quote.error) : undefined} onClick={() => void send({ type: 'product.order', productId: p.id, units, factoryId: src || undefined })}>{t('action.order')}</Button>
       </div>
-      <div className="text-xs text-muted">{t('product.unitCostQuote', { c: money(quote.unitCost) })}</div>
+      <div className="text-xs text-muted">
+        {t('product.unitCostQuote', { c: money(quote.unitCost) })} · {t('product.quoteParts', { base: money(b.base), mat: money(b.materials, { signed: true }), ship: money(b.shipping), duty: money(b.duty) })} · {t('product.defects', { d: pct(quote.defectRate, 2) })}
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={t('ops.qc')}>
+          <Select<QcLevel> value={p.qc ?? 'standard'} onChange={(v) => void send({ type: 'product.qc', productId: p.id, level: v })} options={QC_LEVELS.map((q) => ({ value: q, label: qcOk(q) ? t(`qc.${q}`) : `🔒 ${t(`qc.${q}`)}`, disabled: !qcOk(q) }))} />
+        </Field>
+        <Field label={t('ops.warranty')}>
+          <Select<number> value={p.warrantyMonths ?? 12} onChange={(v) => void send({ type: 'product.warranty', productId: p.id, months: v })} options={WARRANTY_MONTHS.map((m) => ({ value: m, label: t('ops.months', { n: m }) }))} />
+        </Field>
+      </div>
       {p.status === 'onSale' && (
         <>
           <div className="grid grid-cols-[1fr_auto] items-end gap-2">
             <Field label={t('product.autoRestock')} hint={restock ? int(restock) : t('settings.off')}>
               <NumberInput value={restock} min={0} step={1000} onChange={(v) => setRestock(Math.max(0, Math.floor(v)))} />
             </Field>
-            <Button onClick={() => void send({ type: 'product.restock', productId: p.id, target: restock })}>{t('action.apply')}</Button>
+            <Button onClick={() => void send({ type: 'product.restock', productId: p.id, target: restock, factoryId: src || undefined })}>{t('action.apply')}</Button>
           </div>
           <div className="grid grid-cols-[1fr_auto] items-end gap-2">
             <Field label={t('product.marketing')} hint={`${money(marketing)}/${t('unit.mo')}`}>
@@ -175,7 +207,7 @@ function Detail({ p, state }: { p: Product; state: GameState }) {
   const t = useT();
   const [tab, setTab] = useState<'overview' | 'specs' | 'bench'>('overview');
   const owner = state.companies.find((c) => c.id === p.companyId);
-  const pipeline = p.orders.reduce((s, o) => s + o.units, 0);
+  const pipeline = pipelineUnits(p);
   return (
     <Card pad={false} className="flex h-full flex-col">
       <div className="flex gap-4 border-b border-line p-4">

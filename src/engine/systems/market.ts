@@ -11,6 +11,7 @@ import type { CategoryId, Company, ComponentRef, GameState, PcSpec, Product } fr
 import { ADOPTION, DIFFICULTY, ERA_PRICE, SEGMENTS, type SegmentDef } from '../data/world';
 import { recordPlayerSale } from './finance';
 import { systemComponents } from './sourcing';
+import { bomFactor, trackSale } from './operations';
 
 export function interpolate(anchors: ReadonlyArray<[number, number]>, x: number): number {
   let prev = anchors[0] as [number, number];
@@ -70,7 +71,11 @@ export function productUtility(state: GameState, p: Product, company: Company, s
   const t = targetOf(p);
   const mismatch = seg.target && t && t !== seg.target ? -2.5 : 0;
   const ageYears = p.launchedDay !== null ? (state.day - p.launchedDay) / 360 : 0;
-  const u = clamp(perf, -6, 1.6) + price + brand + quality + eff + mismatch + p.buzz * 0.6 - ageYears * 0.08;
+  // After-sales (phase 6): longer warranty reassures, visible failures and open issues scare buyers.
+  const warranty = 0.15 * Math.log2((p.warrantyMonths ?? 12) / 12) * Math.max(0.6, seg.qualityW);
+  const reliability = -seg.qualityW * clamp(((p.failRate ?? 0.002) - 0.002) * 150, -0.3, 1.5);
+  const issue = p.issue && !p.issue.resolved ? -0.6 : 0;
+  const u = clamp(perf, -6, 1.6) + price + brand + quality + eff + mismatch + p.buzz * 0.6 - ageYears * 0.08 + warranty + reliability + issue;
   return finite(u, -Infinity);
 }
 
@@ -111,6 +116,12 @@ export function dailySales(state: GameState): void {
   const views = analyzeMarket(state);
   const companies = new Map(state.companies.map((c) => [c.id, c]));
   const byId = new Map(state.products.map((p) => [p.id, p]));
+  const bom = new Map<CategoryId, number>();
+  const bomOf = (c: CategoryId) => {
+    let f = bom.get(c);
+    if (f === undefined) bom.set(c, (f = bomFactor(state, c)));
+    return f;
+  };
   for (const v of views) {
     const daily = v.size / DAYS_PER_MONTH;
     for (const row of v.products) {
@@ -127,7 +138,8 @@ export function dailySales(state: GameState): void {
         p.inventory -= sold;
       }
       const revenue = sold * p.price;
-      const unitCost = p.infiniteStock ? p.stats.unitCost : p.avgUnitCost;
+      const unitCost = p.infiniteStock ? p.stats.unitCost * bomOf(p.category) : p.avgUnitCost;
+      trackSale(p, sold);
       p.unitsSold += sold;
       p.monthUnits += sold;
       p.revenue += revenue;
@@ -136,7 +148,7 @@ export function dailySales(state: GameState): void {
       bucket[p.category] = (bucket[p.category] ?? 0) + sold;
       if (company.isPlayer) recordPlayerSale(state, revenue, sold * unitCost);
       else company.cash += revenue - sold * unitCost;
-      if (p.spec.kind === 'desktop' || p.spec.kind === 'laptop' || p.spec.kind === 'server') supplyComponents(state, p, sold, byId, companies);
+      if (p.spec.kind === 'desktop' || p.spec.kind === 'laptop' || p.spec.kind === 'server') supplyComponents(state, p, sold, byId, companies, bomOf);
     }
   }
 }
@@ -152,7 +164,7 @@ export function pcComponents(spec: PcSpec): ComponentRef[] {
  * their stock; if the shelf is empty the system maker falls back to a generic part and the player
  * loses that sale. Rivals build to order.
  */
-function supplyComponents(state: GameState, pc: Product, units: number, byId: Map<string, Product>, companies: Map<string, Company>): void {
+function supplyComponents(state: GameState, pc: Product, units: number, byId: Map<string, Product>, companies: Map<string, Company>, bomOf: (c: CategoryId) => number): void {
   for (const { ref, qty } of systemComponents(pc.spec)) {
     if (ref.companyId === pc.companyId) continue;
     const part = byId.get(ref.productId);
@@ -167,7 +179,8 @@ function supplyComponents(state: GameState, pc: Product, units: number, byId: Ma
       part.inventory -= n;
     }
     const revenue = n * ref.unitCost;
-    const unitCost = part.infiniteStock ? part.stats.unitCost : part.avgUnitCost;
+    const unitCost = part.infiniteStock ? part.stats.unitCost * bomOf(part.category) : part.avgUnitCost;
+    trackSale(part, n);
     part.oemUnitsSold = (part.oemUnitsSold ?? 0) + n;
     part.oemRevenue = (part.oemRevenue ?? 0) + revenue;
     part.oemMonthUnits = (part.oemMonthUnits ?? 0) + n;
@@ -219,7 +232,9 @@ export function monthlyBrand(state: GameState, marketingSpend: Map<string, numbe
     if (reviewed.length) {
       const w = reviewed.reduce((s, p) => s + p.monthUnits + 1, 0);
       const avg = reviewed.reduce((s, p) => s + (p.reviewScore as number) * 10 * (p.monthUnits + 1), 0) / w;
-      c.reputation = clamp(c.reputation + (avg - c.reputation) * 0.08, 1, 100);
+      // Failing products drag the brand down (phase 6).
+      const failPenalty = clamp(((c.failRate ?? 0.002) - 0.002) * 2000, -2, 20);
+      c.reputation = clamp(c.reputation + (avg - failPenalty - c.reputation) * 0.08, 1, 100);
     } else {
       c.reputation = clamp(c.reputation + (40 - c.reputation) * 0.01, 1, 100);
     }

@@ -1,6 +1,6 @@
 /** Main game layout: collapsible sidebar, status bar, content area and event bar (spec §54). */
 import {
-  BarChart3, Bell, Building2, ChevronLeft, ChevronRight, Cpu, FlaskConical, Gauge, Globe2, Home, Landmark, LogOut, Newspaper,
+  BarChart3, Bell, Building2, Factory, ChevronLeft, ChevronRight, Cpu, FlaskConical, Gauge, Globe2, Home, Landmark, LogOut, Newspaper,
   Package, Pause, Play, PlusSquare, Save, Settings as SettingsIcon, Users,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -23,7 +23,7 @@ interface NavItem {
 const NAV: Array<{ group: string; items: NavItem[] }> = [
   { group: 'nav.general', items: [{ page: 'dashboard', icon: <Home size={17} />, key: 'nav.dashboard' }, { page: 'news', icon: <Newspaper size={17} />, key: 'nav.news' }] },
   { group: 'nav.products', items: [{ page: 'newProduct', icon: <PlusSquare size={17} />, key: 'nav.newProduct' }, { page: 'portfolio', icon: <Package size={17} />, key: 'nav.portfolio' }] },
-  { group: 'nav.company', items: [{ page: 'employees', icon: <Users size={17} />, key: 'nav.employees' }, { page: 'research', icon: <FlaskConical size={17} />, key: 'nav.research' }] },
+  { group: 'nav.company', items: [{ page: 'employees', icon: <Users size={17} />, key: 'nav.employees' }, { page: 'operations', icon: <Factory size={17} />, key: 'nav.operations' }, { page: 'research', icon: <FlaskConical size={17} />, key: 'nav.research' }] },
   { group: 'nav.finance', items: [{ page: 'finance', icon: <Landmark size={17} />, key: 'nav.finance' }] },
   { group: 'nav.world', items: [{ page: 'market', icon: <Globe2 size={17} />, key: 'nav.market' }] },
 ];

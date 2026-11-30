@@ -67,8 +67,12 @@ Durumlar: **Planlandı** · **Geliştiriliyor** · **Test ediliyor** · **Tamaml
 | Maaş artışı / departman değişikliği (motor komutu) | Test ediliyor (arayüzde sınırlı) |
 | 11 seviye ofis, taşınma, laboratuvar sayısı | Tamamlandı |
 | Eğitim, terfi, yönetici kadrosu | Planlandı |
-| Fabrika, foundry, tedarik zinciri, depo, lojistik | Planlandı |
-| Kalite kontrol, garanti, teknik servis | Planlandı |
+| Kendi fabrikaların: hat, otomasyon, vardiya, bakım, arıza, kapasite | Tamamlandı |
+| Yarı iletken fabrikası, verim, foundry hizmeti | Tamamlandı |
+| Hammadde fiyatları, tedarikçi seviyesi, nakliye, gümrük, depolama gideri | Tamamlandı |
+| Kalite kontrol seviyeleri, garanti, arızalar, yazılım güncellemesi, geri çağırma | Tamamlandı |
+| Operasyon ekonomisinin dengesi | Test ediliyor |
+| Rakiplerin fabrika kurması, tedarik sözleşmeleri, bölgesel depolar, izometrik fabrika ekranı | Planlandı |
 
 ## Araştırma
 

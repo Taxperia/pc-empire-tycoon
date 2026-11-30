@@ -52,9 +52,19 @@ v0.2.1 ile rakip PC üreticileri satıştaki gerçek parçaları (oyuncununkiler
 | Direksiyon seti, UPS, yazıcı | §19 | ⬜ |
 | PC ile paket satış (monitör + klavye + fare) | §19 | ⬜ |
 
-## Aşama 6 – Şirket operasyonları · ⬜
+## Aşama 6 – Şirket operasyonları · ✅ (v0.5.0)
 
-Fabrikalar (§28), foundry ve yarı iletken üretimi (§29), tedarik zinciri ve lojistik (§30), depolar, kalite kontrol (§31), garanti ve teknik servis (§32). Şu an üretim sözleşmeli üretici modeliyle yapılıyor.
+| Özellik | Spec | Durum |
+|---|---|---|
+| Kendi fabrikaların (montaj, bileşen, çevre birimi) | §28 | ✅ ülke seçimi (işçilik maliyeti), hat sayısı, 4 otomasyon seviyesi, 1–3 vardiya, bakım, makine durumu ve arızalar, günlük kapasite ve üretim sırası, sabit giderler, amortisman, satış. Enerji/su/çevresel etki ayrı değer değil |
+| Sözleşmeli üretim | §28 | ✅ sabit gider yok; birim maliyet üreticinin kâr payını içerir |
+| Yarı iletken fabrikası ve foundry | §29 | ✅ süreç düğümü, wafer kapasitesi, düğüm yaşına göre değişen verim, yonga başına maliyet, süreç yenileme, boş kapasiteyi başka şirketlere satma (fabless / IDM / foundry oynanışı). EUV/DUV, 3D paketleme ayrı seçenek değil; foundry talebi tek tek rakip siparişleri yerine toplam talep |
+| Hammadde ve tedarik | §30 | ✅ 10 hammadde fiyat endeksi, ürün başına malzeme listesi, gerçek tarihli krizler (DRAM, nadir toprak, yonga kıtlığı, navlun krizi), 3 tedarikçi seviyesi (fiyat, teslim süresi, kusur). Uzun vadeli sözleşme ve asgari sipariş yok |
+| Lojistik | §30 | ✅ deniz/demiryolu/kara/hava (maliyet ve süre), gümrük vergisi, depolama gideri. Bölgesel dağıtım merkezleri ve kendi depoların yok |
+| Kalite kontrol | §31 | ✅ 4 seviye (maliyet, süre, kusur), araştırmayla açılır. Deneme üretimi ve ayrı test türleri yok |
+| Garanti ve teknik servis | §32 | ✅ 6–60 ay garanti, garanti talepleri ve onarım maliyeti, kronik sorunlar, yazılım güncellemesi, geri çağırma, itibar ve talep etkisi; operasyon ekibi servis maliyetini düşürür |
+| Rakiplerin fabrikaları | §40 | ⬜ rakiplerin maliyeti soyut; hammadde, garanti ve ürün sorunları onları da etkiler |
+| İzometrik fabrika görseli | §61 | ⬜ |
 
 ## Aşama 7 – Dünya ekonomisi · 🟡
 
@@ -134,4 +144,4 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 
 ## Sıradaki adım önerisi
 
-Aşama 6: şirket operasyonları (fabrikalar, tedarik zinciri, depolar, kalite kontrol, garanti). Alternatif: Aşama 5'in eksikleri (direksiyon, UPS, yazıcı, PC ile paket satış). Paralelde: kaçan satışların rakiplere yönlenmesi, oyuncunun OEM fiyatını/tedarik anlaşmalarını yönetmesi ve uzun simülasyonlarda performans iyileştirmesi.
+Aşama 7: dünya ekonomisi (ülke bazlı pazarlar, döviz, borsa ve halka arz, şirket satın alma, ihaleler). Alternatif: Aşama 6'nın eksikleri (rakip fabrikaları, izometrik fabrika ekranı, tedarik sözleşmeleri). Paralelde: kaçan satışların rakiplere yönlenmesi, oyuncunun OEM fiyatını/tedarik anlaşmalarını yönetmesi ve uzun simülasyonlarda performans iyileştirmesi.

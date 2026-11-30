@@ -114,7 +114,7 @@ describe('peripheral market', () => {
     raw.researched = raw.researched.filter((t) => t !== 'monitor-design' && t !== 'lcd-panel');
     raw.companies = raw.companies.filter((c) => c.id !== 'vireo' && c.id !== 'kinetiq');
     const loaded = deserialize(JSON.stringify(raw));
-    expect(loaded.version).toBe(4);
+    expect(loaded.version).toBe(5);
     expect(loaded.researched).toContain('monitor-design');
     expect(loaded.researched).toContain('lcd-panel');
     expect(loaded.companies.some((c) => c.id === 'vireo')).toBe(true);

@@ -100,6 +100,8 @@ export interface Company {
   bankrupt: boolean;
   negativeCashMonths: number;
   ai?: CompanyAi;
+  /** Monthly failure rate of units in warranty (phase 6); hurts reputation. */
+  failRate?: number;
 }
 
 export type Department = 'research' | 'engineering' | 'marketing' | 'operations';
@@ -475,6 +477,81 @@ export interface ProductionOrder {
   units: number;
   daysLeft: number;
   unitCost: number;
+  /** Own factory producing this order (absent = contract manufacturer). Factory orders run at the factory's daily capacity. */
+  factoryId?: string;
+  /** Units already finished and moved to stock (factory orders). */
+  done?: number;
+  /** Share of units that leave the line with a hidden defect. */
+  defectRate?: number;
+  /** Factory work (or fab wafers) per unit, fixed when the order was placed. */
+  workPerUnit?: number;
+}
+
+// ---------------------------------------------------------------- operations (phase 6)
+
+export type QcLevel = 'minimal' | 'standard' | 'strict' | 'sixSigma';
+export const QC_LEVELS: readonly QcLevel[] = ['minimal', 'standard', 'strict', 'sixSigma'];
+export const WARRANTY_MONTHS = [6, 12, 24, 36, 60] as const;
+export type ShippingMode = 'sea' | 'rail' | 'road' | 'air';
+export const SHIPPING_MODES: readonly ShippingMode[] = ['sea', 'rail', 'road', 'air'];
+export type SupplierTier = 'budget' | 'standard' | 'premium';
+export const SUPPLIER_TIERS: readonly SupplierTier[] = ['budget', 'standard', 'premium'];
+export type Maintenance = 'low' | 'standard' | 'high';
+export const MAINTENANCE_LEVELS: readonly Maintenance[] = ['low', 'standard', 'high'];
+export type Material = 'silicon' | 'copper' | 'aluminum' | 'steel' | 'plastic' | 'glass' | 'rareEarth' | 'dram' | 'nand' | 'pcb';
+export const MATERIALS: readonly Material[] = ['silicon', 'copper', 'aluminum', 'steel', 'plastic', 'glass', 'rareEarth', 'dram', 'nand', 'pcb'];
+export type FactoryType = 'assembly' | 'components' | 'peripherals' | 'fab';
+export const FACTORY_TYPES: readonly FactoryType[] = ['assembly', 'components', 'peripherals', 'fab'];
+
+export interface Factory {
+  id: string;
+  type: FactoryType;
+  country: string;
+  city: string;
+  lines: number;
+  /** 1..4: more robots, fewer workers, fewer defects. */
+  automation: number;
+  shifts: 1 | 2 | 3;
+  maintenance: Maintenance;
+  /** 0..100: falls without maintenance; low condition causes breakdowns. */
+  condition: number;
+  /** Days the factory is still stopped after a breakdown. */
+  downDays: number;
+  builtDay: number;
+  /** Construction finishes on this day; no output before it. */
+  readyDay: number;
+  /** Capital spent (build + upgrades), depreciated monthly into `bookValue`. */
+  invested: number;
+  bookValue: number;
+  /** Fabs only: process node the fab runs (it can also run older, larger nodes). */
+  nodeNm?: number;
+  /** Fabs only: sell idle wafer capacity to other companies. */
+  foundryService?: boolean;
+  /** Last month: utilisation 0..1, units out, fixed cost, foundry revenue. */
+  last?: { utilization: number; units: number; cost: number; foundry: number; breakdowns: number };
+  month?: { work: number; capacity: number; units: number; foundry: number; breakdowns: number };
+}
+
+export interface Operations {
+  factories: Factory[];
+  /** Commodity price indices, 1 = normal. */
+  materials: Record<Material, number>;
+  /** Freight price multiplier (shipping crises). */
+  freight: number;
+  supplier: SupplierTier;
+  shipping: ShippingMode;
+  /** Last month's operations summary for the player. */
+  last: { warrantyClaims: number; warrantyCost: number; holdingCost: number; factoryCost: number; foundryRevenue: number; defectsShipped: number };
+  month: { warrantyClaims: number; warrantyCost: number; holdingCost: number; factoryCost: number; foundryRevenue: number; defectsShipped: number };
+}
+
+export interface ProductIssue {
+  day: number;
+  /** firmware: fixable with an update; hardware: needs a recall. */
+  kind: 'firmware' | 'hardware';
+  resolved: boolean;
+  /** Day a firmware fix ships (in progress). */
+  fixDay?: number;
 }
 
 export interface Product {
@@ -499,6 +576,8 @@ export interface Product {
   orders: ProductionOrder[];
   /** Keep at least this many units in stock/in production (0 = off). */
   autoRestock: number;
+  /** Own factory used by auto-restock (absent = contract manufacturer). */
+  restockFactoryId?: string;
   marketingPerMonth: number;
   /** 0..10, set at launch by reviewers. */
   reviewScore: number | null;
@@ -518,6 +597,23 @@ export interface Product {
   oemMonthUnits?: number;
   oemMonthRevenue?: number;
   oemLastMonthUnits?: number;
+  /** Phase 6 (optional, v0.5): quality control level of new production orders. */
+  qc?: QcLevel;
+  warrantyMonths?: number;
+  /** Defect share of units in stock (player) or of production (AI). */
+  defectRate?: number;
+  /** Defective units in customers' hands that have not failed yet. */
+  pendingDefects?: number;
+  /** Units still under warranty (exponential approximation). */
+  warrantyBase?: number;
+  /** Warranty claims this month / last month. */
+  claimsMonth?: number;
+  claimsLast?: number;
+  /** Monthly failure rate customers saw last month (claims / units in warranty). */
+  failRate?: number;
+  warrantyCost?: number;
+  issue?: ProductIssue;
+  recalls?: number;
 }
 
 // ---------------------------------------------------------------- economy & finance
@@ -548,6 +644,10 @@ export const LEDGER_KEYS = [
   'marketing',
   'interest',
   'tax',
+  'manufacturing',
+  'warranty',
+  'logistics',
+  'depreciation',
   'other',
 ] as const;
 export type LedgerKey = (typeof LEDGER_KEYS)[number];
@@ -624,4 +724,6 @@ export interface GameState {
   market: MarketSnapshot;
   gameOver: null | { reason: 'bankrupt'; day: number };
   stats: { totalRevenue: number; peakValue: number };
+  /** Phase 6: factories, supply chain and after-sales (save version 5). */
+  operations: Operations;
 }

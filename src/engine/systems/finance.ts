@@ -30,13 +30,16 @@ export function recordPlayerSale(state: GameState, revenue: number, cogs: number
 export function inventoryValue(state: GameState): number {
   return state.products
     .filter((p) => p.companyId === state.playerId)
-    .reduce((s, p) => s + p.inventory * p.avgUnitCost + p.orders.reduce((o, x) => o + x.units * x.unitCost, 0), 0);
+    .reduce((s, p) => s + p.inventory * p.avgUnitCost + p.orders.reduce((o, x) => o + (x.units - (x.done ?? 0)) * x.unitCost, 0), 0);
 }
+
+/** Book value of the player's factories (phase 6). */
+export const fixedAssets = (state: GameState): number => sum((state.operations?.factories ?? []).map((f) => f.bookValue));
 
 export const totalDebt = (state: GameState): number => sum(state.loans.map((l) => l.balance));
 
 export function operatingExpenses(l: Ledger): number {
-  return l.research + l.development + l.salaries + l.rent + l.marketing + l.other;
+  return l.research + l.development + l.salaries + l.rent + l.marketing + l.other + (l.manufacturing ?? 0) + (l.warranty ?? 0) + (l.logistics ?? 0) + (l.depreciation ?? 0);
 }
 
 export function netProfitOf(l: Ledger): number {
@@ -49,7 +52,7 @@ export function companyValue(state: GameState): number {
   const recent = state.reports.slice(-12);
   const annualProfit = recent.length ? (sum(recent.map((r) => r.netProfit)) / recent.length) * 12 : 0;
   const annualRevenue = recent.length ? (sum(recent.map((r) => r.revenue)) / recent.length) * 12 : 0;
-  const book = p.cash + inventoryValue(state) - totalDebt(state);
+  const book = p.cash + inventoryValue(state) + fixedAssets(state) - totalDebt(state);
   return Math.max(0, book + Math.max(0, annualProfit) * 8 + annualRevenue * 0.4 * (p.reputation / 50) * (0.5 + p.awareness));
 }
 
@@ -70,7 +73,7 @@ export function creditLimit(state: GameState): number {
   const p = player(state);
   const recent = state.reports.slice(-6);
   const rev = recent.length ? sum(recent.map((r) => r.revenue)) / recent.length : 0;
-  const base = Math.max(150_000 * state.economy.priceIndex, rev * 4 + Math.max(0, p.cash + inventoryValue(state)) * 0.4);
+  const base = Math.max(150_000 * state.economy.priceIndex, rev * 4 + Math.max(0, p.cash + inventoryValue(state)) * 0.4 + fixedAssets(state) * 0.5);
   return Math.max(0, base * (creditScore(state) / 60) - totalDebt(state));
 }
 

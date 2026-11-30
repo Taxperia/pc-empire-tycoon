@@ -14,6 +14,8 @@ export * from './systems/parts';
 export * from './systems/laptop';
 export * from './systems/server';
 export * from './systems/peripherals';
+export * from './systems/operations';
+export * from './data/operations';
 export * from './systems/sourcing';
 export * from './systems/designs';
 export * from './systems/market';

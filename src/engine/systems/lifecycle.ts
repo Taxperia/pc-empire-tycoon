@@ -6,10 +6,11 @@ import { clamp, round } from '../core/math';
 import type { CategoryId, GameState, Product, ProductSpec } from '../core/types';
 import { SEGMENTS } from '../data/world';
 import { spend } from './finance';
-import { developmentSpeed, operationsPower } from './hr';
+import { developmentSpeed } from './hr';
 import { reviewScore, segmentRefPrice } from './market';
 import { assessDesign } from './products';
 import { companyById, newId, player, productById, pushNews } from './state';
+import { addToStock, defectOf, factoryById, factoryNominalCapacity, productionQuote, type ProductionQuote } from './operations';
 
 export const MAX_ORDER_UNITS = 5_000_000;
 
@@ -53,6 +54,8 @@ export function makeProduct(
     lastMonthUnits: 0,
     missedUnits: 0,
     infiniteStock: companyId !== state.playerId,
+    qc: 'standard',
+    warrantyMonths: 12,
   };
 }
 
@@ -89,28 +92,37 @@ export function dailyDevelopment(state: GameState): void {
   }
 }
 
-// ---------------------------------------------------------------- manufacturing (contract)
+// ---------------------------------------------------------------- manufacturing
 
-export function orderQuote(state: GameState, p: Product, units: number): { unitCost: number; total: number; days: number } {
-  const ops = operationsPower(state);
-  const volume = clamp(1 - 0.035 * Math.log10(Math.max(1, units / 1000)), 0.85, 1);
-  const opsDiscount = clamp(1 - ops * 0.006, 0.9, 1);
-  const unitCost = p.stats.unitCost * volume * opsDiscount;
-  const days = Math.round(clamp(18 + Math.log10(Math.max(10, units)) * 6 - ops * 0.5, 7, 60));
-  return { unitCost: round(unitCost, 2), total: round(unitCost * units, 2), days };
+/** Production quote at a contract manufacturer or, with `factoryId`, in an own factory. */
+export function orderQuote(state: GameState, p: Product, units: number, factoryId?: string): ProductionQuote {
+  return productionQuote(state, p, units, factoryId);
 }
 
-export function orderProduction(state: GameState, productId: string, units: number): string | null {
+/** Units still to be delivered by open orders. */
+export const pipelineUnits = (p: Product): number => p.orders.reduce((s, o) => s + o.units - (o.done ?? 0), 0);
+
+export function orderProduction(state: GameState, productId: string, units: number, factoryId?: string): string | null {
   const p = productById(state, productId);
   if (!p || p.companyId !== state.playerId) return 'error.unknownProduct';
   if (p.status !== 'ready' && p.status !== 'onSale') return 'error.notReady';
   const n = Math.floor(units);
   if (!(n > 0) || n > MAX_ORDER_UNITS) return 'error.badQuantity';
-  const q = orderQuote(state, p, n);
+  if (factoryId && !factoryById(state, factoryId)) return 'error.unknownFactory';
+  const q = orderQuote(state, p, n, factoryId);
+  if (q.error) return q.error;
   const sandbox = state.settings.mode === 'sandbox';
   if (!sandbox && player(state).cash < q.total) return 'error.noCash';
   if (!sandbox) player(state).cash -= q.total; // capitalised into inventory, not an expense
-  p.orders.push({ units: n, daysLeft: q.days, unitCost: q.unitCost });
+  if (factoryId) {
+    // Materials arrive after the supplier lead time and shipping; the factory then builds at its daily capacity.
+    const f = factoryById(state, factoryId)!;
+    const lead = Math.max(f.readyDay - state.day, 0) + q.days - Math.ceil((n * (q.workPerUnit ?? 1)) / Math.max(1e-9, factoryNominalCapacity(f)));
+    p.orders.push({ units: n, daysLeft: Math.max(0, lead), unitCost: q.unitCost, factoryId, done: 0, defectRate: q.defectRate, workPerUnit: q.workPerUnit });
+  } else {
+    p.orders.push({ units: n, daysLeft: q.days, unitCost: q.unitCost, defectRate: q.defectRate });
+  }
+  state.operations.month.defectsShipped += n * q.defectRate;
   return null;
 }
 
@@ -118,23 +130,19 @@ export function dailyProduction(state: GameState): void {
   for (const p of state.products) {
     if (p.companyId !== state.playerId) continue;
     if (p.orders.length) {
-      for (const o of p.orders) o.daysLeft -= 1;
-      const done = p.orders.filter((o) => o.daysLeft <= 0);
+      for (const o of p.orders) if (o.daysLeft > 0) o.daysLeft -= 1;
+      const done = p.orders.filter((o) => !o.factoryId && o.daysLeft <= 0);
       if (done.length) {
-        for (const o of done) {
-          const total = p.inventory + o.units;
-          p.avgUnitCost = total > 0 ? (p.inventory * p.avgUnitCost + o.units * o.unitCost) / total : o.unitCost;
-          p.inventory = total;
-        }
-        p.orders = p.orders.filter((o) => o.daysLeft > 0);
+        for (const o of done) addToStock(p, o.units, o.unitCost, o.defectRate ?? defectOf(p));
+        p.orders = p.orders.filter((o) => o.factoryId || o.daysLeft > 0);
         pushNews(state, { kind: 'product', severity: 'info', key: 'news.product.produced', params: { name: p.name, units: done.reduce((s, o) => s + o.units, 0) }, player: true });
       }
     }
-    // Auto-restock: keep stock + pipeline at the target level.
+    // Auto-restock: keep stock + pipeline at the target level (at the contract manufacturer).
     if (p.autoRestock > 0 && p.status === 'onSale') {
-      const pipeline = p.inventory + p.orders.reduce((s, o) => s + o.units, 0);
+      const pipeline = p.inventory + pipelineUnits(p);
       if (pipeline < p.autoRestock * 0.5) {
-        const err = orderProduction(state, p.id, p.autoRestock - pipeline);
+        const err = orderProduction(state, p.id, p.autoRestock - pipeline, p.restockFactoryId && factoryById(state, p.restockFactoryId) ? p.restockFactoryId : undefined);
         if (err && state.day % 30 === 0) {
           pushNews(state, { kind: 'product', severity: 'warn', key: 'news.product.restockFailed', params: { name: p.name }, player: true });
         }

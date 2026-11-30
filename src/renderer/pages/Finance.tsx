@@ -1,7 +1,7 @@
 /** Finance: income statement, balance, cash flow chart, banks and loans (spec §42–43, first slice). */
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { BANKS, LEDGER_KEYS, annuityPayment, creditLimit, creditScore, inventoryValue, loanOffers, netProfitOf, operatingExpenses, player, totalDebt, type GameState, type Ledger } from '@engine/index';
+import { BANKS, LEDGER_KEYS, fixedAssets, annuityPayment, creditLimit, creditScore, inventoryValue, loanOffers, netProfitOf, operatingExpenses, player, totalDebt, type GameState, type Ledger } from '@engine/index';
 import { Button, Card, Empty, Field, NumberInput, Segmented, Select, Stat } from '@/components/ui';
 import { useT } from '@/i18n';
 import { compact, money, monthLabel, pct } from '@/lib/format';
@@ -11,7 +11,7 @@ import { useGame } from '@/store/game';
 type Period = 'month' | 'quarter' | 'year' | 'all';
 const sumLedgers = (ls: Ledger[]): Ledger => {
   const out = Object.fromEntries(LEDGER_KEYS.map((k) => [k, 0])) as Ledger;
-  for (const l of ls) for (const k of LEDGER_KEYS) out[k] += l[k];
+  for (const l of ls) for (const k of LEDGER_KEYS) out[k] += l[k] ?? 0;
   return out;
 };
 
@@ -49,7 +49,7 @@ export function Finance({ state }: { state: GameState }) {
           <Card><Stat label={t('fin.cash')} value={money(p.cash)} tone={p.cash < 0 ? 'bad' : undefined} /></Card>
           <Card><Stat label={t('fin.inventory')} value={money(inv)} /></Card>
           <Card><Stat label={t('fin.debt')} value={money(debt)} /></Card>
-          <Card><Stat label={t('fin.equity')} value={money(p.cash + inv - debt)} /></Card>
+          <Card><Stat label={t('fin.equity')} value={money(p.cash + inv + fixedAssets(state) - debt)} sub={fixedAssets(state) > 0 ? t('fin.fixedAssets', { v: money(fixedAssets(state)) }) : undefined} /></Card>
         </div>
         <Card title={t('fin.income')} actions={<div className="w-80"><Segmented<Period> value={period} onChange={setPeriod} options={(['month', 'quarter', 'year', 'all'] as Period[]).map((x) => ({ value: x, label: t(`period.${x}`) }))} /></div>}>
           {slice.length === 0 ? (
@@ -65,6 +65,10 @@ export function Finance({ state }: { state: GameState }) {
                 {row(t('fin.salaries'), l.salaries, false, true)}
                 {row(t('fin.rent'), l.rent, false, true)}
                 {row(t('fin.marketing'), l.marketing, false, true)}
+                {row(t('fin.manufacturing'), l.manufacturing ?? 0, false, true)}
+                {row(t('fin.warranty'), l.warranty ?? 0, false, true)}
+                {row(t('fin.logistics'), l.logistics ?? 0, false, true)}
+                {row(t('fin.depreciation'), l.depreciation ?? 0, false, true)}
                 {row(t('fin.other'), l.other, false, true)}
                 {row(t('fin.operating'), l.sales - l.cogs - operatingExpenses(l), true)}
                 {row(t('fin.interest'), l.interest, false, true)}

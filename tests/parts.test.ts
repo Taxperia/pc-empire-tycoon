@@ -100,7 +100,7 @@ describe('save migration', () => {
     raw.researched = raw.researched.filter((t) => t !== 'psu-design' && t !== 'board-design');
     raw.companies = raw.companies.filter((c) => !specialists.has(c.id));
     const loaded = deserialize(JSON.stringify(raw));
-    expect(loaded.version).toBe(4);
+    expect(loaded.version).toBe(5);
     expect(loaded.researched).toContain('psu-design');
     expect(loaded.companies.some((c) => specialists.has(c.id))).toBe(true);
   });

@@ -2,6 +2,25 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
+## [0.5.0] – 2026-11-30
+
+Aşama 6: şirket operasyonları.
+
+### Eklendi
+- Operasyonlar sayfası: fabrikalar, tedarik ve lojistik, kalite ve garanti
+- Kendi fabrikaların: montaj, bileşen ve çevre birimi fabrikaları; ülke (işçilik), hat, 4 otomasyon seviyesi, vardiya, bakım, makine durumu, arızalar, günlük kapasite, üretim sırası, amortisman, satış
+- Yarı iletken fabrikası: süreç düğümü, wafer kapasitesi, güncel verime göre yonga maliyeti, süreç yenileme, boş kapasiteyi başka şirketlere satma
+- 10 hammadde fiyat endeksi ve ürün malzeme listeleri; gerçek tarihli tedarik krizleri; rakiplerin maliyeti de etkilenir
+- Tedarikçi seviyesi, nakliye yolu (deniz/demiryolu/kara/hava), gümrük vergisi, depolama gideri
+- Ürün başına kalite kontrol seviyesi ve garanti süresi; garanti talepleri, kronik sorunlar, yazılım güncellemesi ve geri çağırma; arızalar itibarı ve talebi etkiler
+- Gelir tablosunda fabrika giderleri, garanti, depolama ve amortisman satırları; özkaynakta fabrika varlıkları
+- 7 teknoloji (kendi fabrikası, endüstriyel robotlar, esnek üretim, akıllı fabrika, istatistiksel kalite kontrol, Altı Sigma, yarı iletken fabrikası)
+- 15 operasyon testi
+
+### Değişti
+- Kayıt sürümü 5 (eski kayıtlar otomatik yükseltilir)
+- Sözleşmeli üretim süresi artık üretim + tedarikçi teslimi + nakliyeden oluşuyor
+
 ## [0.4.0] – 2026-11-30
 
 Aşama 5: çevre birimleri.

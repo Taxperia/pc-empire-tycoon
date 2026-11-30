@@ -288,6 +288,17 @@ per('gamepad-design', 1990, [], { kind: 'category', id: 'gamepad' }, 'tech.gamep
   add({ id: `eff-${i + 1}`, category: 'manufacturing', year: y, prereqs: i ? [`eff-${i}`] : [], unlocks: [{ kind: 'powerMult', value: 0.96 }], name: { key: 'tech.efficiency', params: { n: i + 1 } }, weight: 0.8 }),
 );
 
+// --- operations (phase 6): own factories, automation, quality control, fabs
+const ops = (id: string, year: number, prereqs: string[], feature: string, key: string, category: ResearchCategory = 'manufacturing', weight = 0.8) =>
+  add({ id, category, year, prereqs, unlocks: [{ kind: 'feature', id: feature }], name: { key }, weight });
+ops('own-factory', 1978, [], 'factory', 'tech.ownFactory', 'manufacturing', 0.5);
+ops('industrial-robots', 1982, ['own-factory'], 'automation-2', 'tech.industrialRobots');
+ops('flexible-manufacturing', 1992, ['industrial-robots'], 'automation-3', 'tech.flexibleManufacturing');
+ops('smart-factory', 2016, ['flexible-manufacturing'], 'automation-4', 'tech.smartFactory', 'manufacturing', 1);
+ops('statistical-qc', 1980, [], 'qc-strict', 'tech.statisticalQc');
+ops('six-sigma', 1993, ['statistical-qc'], 'qc-sixSigma', 'tech.sixSigma');
+ops('semiconductor-fab', 1978, [], 'fab', 'tech.semiconductorFab', 'semiconductor', 1);
+
 export const TECHS: readonly TechDef[] = list;
 const byId = new Map(TECHS.map((t) => [t.id, t]));
 export const techById = (id: string): TechDef | undefined => byId.get(id);

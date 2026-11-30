@@ -68,7 +68,17 @@ Dizüstü ve sunucular da aynı kuralla tedarik eder; sunucu her satışta soket
 
 Rakip PC üreticileri sistem tasarlarken satıştaki CPU, GPU ve parçalardan (oyuncunun stoğu olan ürünleri dahil) fiyat/performansa göre seçer; uygun ürün yoksa o yuvada genel parça kalır. OEM fiyatı tasarım anında sabitlenir: liste fiyatının %75'i, ama maliyetin %25 üstünden az değil. Sistem her satıldığında her bileşen üreticisi o kadar adet satmış olur: rakipler siparişe göre üretir, oyuncunun bileşeni stoktan düşer. Oyuncunun stoğu bitmişse rakip genel parçaya geçer ve satış kaçırılmış sayılır. OEM satışları kategori pazar payına sayılır, portföyde ayrıca gösterilir.
 
+## Operasyonlar (Aşama 6)
+
+**Üretim yeri.** Sözleşmeli üretici (Tayvan) sabit gider istemez; birim fiyatı tasarım maliyeti, hacim indirimi ve operasyon ekibine göre belirlenir ve üreticinin %20 kâr payını içerir. Kendi fabrikanda birim maliyet bu payı içermez ama fabrikanın kurulum yatırımı (montaj ~4M + hat başına 2M, 2000 doları), aylık işçilik (ülkenin işçilik endeksiyle) ve bakım gideri vardır; yatırım 10 yılda (fab 12 yılda) amortize edilir. Kapasite: hat başına günde 400 iş birimi (1 = masaüstü PC; klavye 0,12, sunucu 4), otomasyon ×1–2,4, vardiya ×1–2,7. Bakım azaldıkça makine durumu düşer ve arıza olasılığı artar.
+
+**Yarı iletken fabrikası.** Hat başına ayda 4000 wafer; yatırım = wafer fiyatı × 4000 × 36 ay. Kendi wafer'ının değişken maliyeti foundry fiyatının %30'u; yonga başına wafer, güncel kusur yoğunluğuyla hesaplanan verimle bulunur (süreç olgunlaştıkça ucuzlar). Boş kapasite foundry hizmeti açıksa satılır: fiyat düğüm yaşlandıkça yılda %8 düşer, talep %20–85.
+
+**Tedarik.** Her kategorinin maliyetinin bir kısmı hammaddelere bağlıdır (ör. RAM %70 DRAM). Hammadde endeksleri her ay ortalamaya döner; gerçek tarih modunda 1988 ve 2016 DRAM, 2010 nadir toprak, 2020 yonga kıtlığı, 2021 navlun krizi gibi şoklar olur. Tedarikçi seviyesi maliyeti (×0,95–1,06), teslim süresini (3–9 gün) ve kusurları (×0,7–1,5) değiştirir. Yurt dışı üretim seçili yolla taşınır (kg başına 0,5–5 $) ve %3 gümrük öder. Stok her ay değerinin %0,8'i artı kg başına kira kadar depolama gideri çıkarır.
+
+**Kalite ve garanti.** Kusur oranı tasarım zorluğu ve kalitesinden başlar (tipik %1–2); kalite kontrol (×0,25–1,8), tedarikçi, otomasyon, vardiya ve makine durumu çarpar. Kusurlu birimlerin %30'u her ay arızalanır; garanti süresi içindekiler ve yıpranma arızaları (dayanıklılığa göre) onarım maliyeti doğurur. Uzun garanti alıcıyı çeker; görünür arıza oranı ve çözülmemiş sorunlar talebi ve itibarı düşürür. Kusur oranı %1,5'i geçen ürünlerde kronik sorun çıkabilir: yazılım sorunu güncellemeyle (geliştirme maliyetinin %15'i, 30 gün), donanım kusuru geri çağırmayla çözülür. Rakipler de aynı kurallarla garanti öder ve sorunlarını 1–3 ayda çözer. Denemelerde rakiplerin garanti gideri gelirlerinin %0,4–1,7'si.
+
 ## Bilinen eksikler
 
 - Kaçan satışlar rakiplere yönlendirilmiyor.
-- Döviz, ülke bazlı pazarlar, gümrük ve lojistik Aşama 6–7'de.
+- Döviz ve ülke bazlı pazarlar Aşama 7'de.

@@ -17,6 +17,8 @@ export function NewsLine({ item, state, withDate }: { item: NewsItem; state: Gam
   const techName = useTechName();
   const params: Record<string, string | number> = { ...item.params };
   if (typeof params.tech === 'string') params.tech = techName(params.tech);
+  // Parameters that are themselves translation keys (factory types, commodities).
+  for (const k of ['type', 'material'] as const) if (typeof params[k] === 'string') params[k] = t(params[k] as string);
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
       <span

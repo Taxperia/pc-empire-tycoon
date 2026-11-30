@@ -57,7 +57,20 @@ npm run build       # tip kontrolü + üretim derlemesi
 | Kayıt geçişi | Sürüm 3 kayıt, çevre birimi teknolojileri ve uzmanlarıyla sürüm 4'e yükselir |
 | Çeviri kapsamı | Her alan ve her dönemdeki her seçenek iki dilde çevrili |
 
+## Operasyon testleri (`tests/operations.test.ts`, 15 test)
+
+| Alan | Ne doğrulanıyor |
+|---|---|
+| Fabrika | Kendi fabrikanda birim maliyet düşük; kapasite üretimi sınırlar; fabrika giderleri ve amortisman deftere yazılır; uyumsuz ürün reddedilir; satış defter değerinin %60'ı; bakımsız fabrika arızalanır; otomasyon ve vardiya süreyi kısaltır |
+| Fab | Kendi yongaların hacimde ucuz; boş kapasite foundry geliri getirir |
+| Tedarik | DRAM fiyatı RAM maliyetini artırır; premium tedarikçi pahalı ama az kusurlu; hava kargo hızlı ve pahalı; 2020 yonga ve 2021 navlun krizi doğru hammaddeyi vurur |
+| Kalite | Altı Sigma pahalı, kusuru 5 kattan fazla azaltır; satışlar garanti gideri doğurur; uzun garanti talebi artırır; geri çağırma ve güncelleme sorunu çözer |
+| Ekonomi | 2005'ten 8 yıl: rakipler garanti ve hammadde dalgalanmasıyla ayakta kalır |
+| Kayıt ve çeviri | Sürüm 4 kayıt sürüm 5'e yükselir; tüm operasyon anahtarları iki dilde |
+
 ## Arayüz testi
+
+v0.5'te Operasyonlar sayfası (üç sekme, fabrika kurma), ürün ekranındaki üretim yeri/kalite/garanti alanları ve gelir tablosu Türkçe ve İngilizce olarak Playwright ile denendi; ham anahtar sızıntısı ve konsol hatası yok.
 
 v0.4'te 8 çevre birimi editörü (tasarım, ek özellikler, test ve özet adımları) ve araştırma ekranı Türkçe ve İngilizce olarak Playwright ile denendi; ham anahtar sızıntısı ve konsol hatası yok, 2000 yılında henüz açılmamış mikrofon ve web kamerası kilitli görünüyor.
 

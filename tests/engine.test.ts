@@ -201,7 +201,7 @@ describe('end-to-end player loop (spec §77)', () => {
     expect(product().status).toBe('ready');
 
     expect(applyCommand(s, { type: 'product.order', productId: id, units: 5000 }).ok).toBe(true);
-    advanceDays(s, 45);
+    advanceDays(s, 60);
     expect(product().inventory).toBeGreaterThan(0);
     expect(applyCommand(s, { type: 'product.price', productId: id, price: product().stats.unitCost * 2 }).ok).toBe(true);
     expect(applyCommand(s, { type: 'product.launch', productId: id }).ok).toBe(true);

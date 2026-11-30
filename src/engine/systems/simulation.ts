@@ -3,6 +3,7 @@
  * and monthly systems on month boundaries, so results do not depend on the chosen game speed.
  */
 import { createRng, hashSeed, int, pick, range } from '../core/rng';
+import { closeOperationsMonth, dailyFactories, initialOperations, monthlyAfterSales, openOperationsMonth } from './operations';
 import { isMonthStart } from '../core/time';
 import type { Company, Founder, GameSettings, GameState, Specialization } from '../core/types';
 import { TECHS } from '../data/technologies';
@@ -17,7 +18,7 @@ import { closeMarketMonth, dailySales, monthlyBrand } from './market';
 import { dailyResearch } from './research';
 import { player } from './state';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface NewGameOptions {
   company: {
@@ -94,6 +95,7 @@ export function createGame(opts: NewGameOptions): GameState {
     market: { units: {}, current: {}, totalUnits: {} },
     gameOver: null,
     stats: { totalRevenue: 0, peakValue: 0 },
+    operations: initialOperations(),
   };
 
   // Rivals: existing companies, biggest first, up to the requested count.
@@ -117,6 +119,8 @@ function monthly(state: GameState): void {
   }
   monthlyBrand(state, marketing, marketingPower(state));
   monthlyCompetitors(state);
+  monthlyAfterSales(state);
+  closeOperationsMonth(state);
   closeMarketMonth(state);
   closeMonth(state);
 
@@ -124,6 +128,7 @@ function monthly(state: GameState): void {
   spend(state, 'salaries', monthlyPayroll(state));
   spend(state, 'rent', office(state).rent * state.economy.priceIndex);
   spend(state, 'marketing', marketing.get(state.playerId) ?? 0);
+  openOperationsMonth(state);
   monthlyEconomy(state);
   updateMorale(state);
   state.candidates = [...state.candidates.filter((c) => c.expiresDay > state.day), ...generateCandidates(state, 4)].slice(-12);
@@ -144,6 +149,7 @@ export function advanceDay(state: GameState): void {
   dailyResearch(state);
   dailyDevelopment(state);
   dailyProduction(state);
+  dailyFactories(state);
   dailySales(state);
 }
 

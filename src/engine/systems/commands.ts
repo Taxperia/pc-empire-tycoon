@@ -3,8 +3,11 @@
  * to the simulation worker. Each returns null on success or an error translation key.
  */
 import { clamp } from '../core/math';
-import type { Department, GameState, ProductSpec } from '../core/types';
-import { DEPARTMENTS } from '../core/types';
+import type { Department, FactoryType, GameState, Maintenance, ProductSpec, QcLevel, ShippingMode, SupplierTier } from '../core/types';
+import { DEPARTMENTS, FACTORY_TYPES, MAINTENANCE_LEVELS, QC_LEVELS, SHIPPING_MODES, SUPPLIER_TIERS, WARRANTY_MONTHS } from '../core/types';
+import {
+  automateFactory, buildFactory, canProduceAt, expandFactory, factoryById, firmwareFix, qcAllowed, recallProduct, retoolFab, sellFactory, setMaintenance, setShifts,
+} from './operations';
 import { OFFICES } from '../data/world';
 import { repayLoan, spend, takeLoan } from './finance';
 import { office, salaryFor } from './hr';
@@ -18,8 +21,22 @@ export type Command =
   | { type: 'product.create'; spec: ProductSpec; name: string; series: string }
   | { type: 'product.launch'; productId: string }
   | { type: 'product.price'; productId: string; price: number }
-  | { type: 'product.order'; productId: string; units: number }
-  | { type: 'product.restock'; productId: string; target: number }
+  | { type: 'product.order'; productId: string; units: number; factoryId?: string }
+  | { type: 'product.restock'; productId: string; target: number; factoryId?: string }
+  | { type: 'product.qc'; productId: string; level: QcLevel }
+  | { type: 'product.warranty'; productId: string; months: number }
+  | { type: 'product.recall'; productId: string }
+  | { type: 'product.firmware'; productId: string }
+  | { type: 'factory.build'; factoryType: FactoryType; country: string; lines: number; nodeNm?: number }
+  | { type: 'factory.expand'; factoryId: string }
+  | { type: 'factory.automate'; factoryId: string }
+  | { type: 'factory.shifts'; factoryId: string; shifts: number }
+  | { type: 'factory.maintenance'; factoryId: string; level: Maintenance }
+  | { type: 'factory.retool'; factoryId: string; nodeNm: number }
+  | { type: 'factory.foundry'; factoryId: string; on: boolean }
+  | { type: 'factory.sell'; factoryId: string }
+  | { type: 'ops.supplier'; tier: SupplierTier }
+  | { type: 'ops.shipping'; mode: ShippingMode }
   | { type: 'product.marketing'; productId: string; perMonth: number }
   | { type: 'product.discontinue'; productId: string }
   | { type: 'hr.hire'; candidateId: string }
@@ -57,13 +74,67 @@ export function applyCommand(state: GameState, cmd: Command): CommandResult {
     case 'product.price':
       return ownProduct(state, cmd.productId) ? res(setPrice(state, cmd.productId, Number(cmd.price))) : res('error.unknownProduct');
     case 'product.order':
-      return res(orderProduction(state, cmd.productId, Number(cmd.units)));
+      return res(orderProduction(state, cmd.productId, Number(cmd.units), cmd.factoryId ? String(cmd.factoryId) : undefined));
     case 'product.restock': {
       const p = ownProduct(state, cmd.productId);
       if (!p) return res('error.unknownProduct');
+      const f = cmd.factoryId ? factoryById(state, String(cmd.factoryId)) : undefined;
+      if (cmd.factoryId && (!f || !canProduceAt(state, p, f))) return res('error.factoryMismatch');
       p.autoRestock = clamp(Math.floor(Number(cmd.target) || 0), 0, 5_000_000);
+      p.restockFactoryId = f?.id;
       return res(null);
     }
+    case 'product.qc': {
+      const p = ownProduct(state, cmd.productId);
+      if (!p) return res('error.unknownProduct');
+      if (!QC_LEVELS.includes(cmd.level)) return res('error.badQc');
+      if (!qcAllowed(state, cmd.level)) return res('error.qcLocked');
+      p.qc = cmd.level;
+      return res(null);
+    }
+    case 'product.warranty': {
+      const p = ownProduct(state, cmd.productId);
+      if (!p) return res('error.unknownProduct');
+      const m = Number(cmd.months);
+      if (!(WARRANTY_MONTHS as readonly number[]).includes(m)) return res('error.badWarranty');
+      p.warrantyMonths = m;
+      return res(null);
+    }
+    case 'product.recall':
+      return ownProduct(state, cmd.productId) ? res(recallProduct(state, cmd.productId)) : res('error.unknownProduct');
+    case 'product.firmware':
+      return ownProduct(state, cmd.productId) ? res(firmwareFix(state, cmd.productId)) : res('error.unknownProduct');
+    case 'factory.build': {
+      if (!FACTORY_TYPES.includes(cmd.factoryType)) return res('error.badFactory');
+      const f = buildFactory(state, cmd.factoryType, String(cmd.country), Number(cmd.lines), cmd.nodeNm === undefined ? undefined : Number(cmd.nodeNm));
+      return typeof f === 'string' ? res(f) : res(null, f.id);
+    }
+    case 'factory.expand':
+      return res(expandFactory(state, String(cmd.factoryId)));
+    case 'factory.automate':
+      return res(automateFactory(state, String(cmd.factoryId)));
+    case 'factory.shifts':
+      return res(setShifts(state, String(cmd.factoryId), Number(cmd.shifts)));
+    case 'factory.maintenance':
+      return MAINTENANCE_LEVELS.includes(cmd.level) ? res(setMaintenance(state, String(cmd.factoryId), cmd.level)) : res('error.badQuantity');
+    case 'factory.retool':
+      return res(retoolFab(state, String(cmd.factoryId), Number(cmd.nodeNm)));
+    case 'factory.foundry': {
+      const f = factoryById(state, String(cmd.factoryId));
+      if (!f || f.type !== 'fab') return res('error.unknownFactory');
+      f.foundryService = !!cmd.on;
+      return res(null);
+    }
+    case 'factory.sell':
+      return res(sellFactory(state, String(cmd.factoryId)));
+    case 'ops.supplier':
+      if (!SUPPLIER_TIERS.includes(cmd.tier)) return res('error.badQuantity');
+      state.operations.supplier = cmd.tier;
+      return res(null);
+    case 'ops.shipping':
+      if (!SHIPPING_MODES.includes(cmd.mode)) return res('error.badQuantity');
+      state.operations.shipping = cmd.mode;
+      return res(null);
     case 'product.marketing': {
       const p = ownProduct(state, cmd.productId);
       if (!p) return res('error.unknownProduct');

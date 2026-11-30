@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { GameShell } from '@/layouts/GameShell';
 import { Dashboard } from '@/pages/Dashboard';
 import { Employees } from '@/pages/Employees';
+import { Operations } from '@/pages/Operations';
 import { Finance } from '@/pages/Finance';
 import { MainMenu } from '@/pages/MainMenu';
 import { Market } from '@/pages/Market';
@@ -55,6 +56,7 @@ function GameScreen() {
       {page === 'portfolio' && <Portfolio state={state} />}
       {page === 'research' && <Research state={state} />}
       {page === 'employees' && <Employees state={state} />}
+      {page === 'operations' && <Operations state={state} />}
       {page === 'finance' && <Finance state={state} />}
       {page === 'market' && <Market state={state} />}
       <GameOver />

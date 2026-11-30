@@ -18,6 +18,7 @@ import { CASE_FITS, designPart, isPartCategory, partAttrs } from './parts';
 import { designLaptop } from './laptop';
 import { designServer } from './server';
 import { designPeripheral, isPeripheralCategory } from './peripherals';
+import { aiWarranty } from './operations';
 import { capsOf, currentYear, pushNews } from './state';
 
 const SERIES_WORDS: Record<CategoryId, string[]> = {
@@ -296,6 +297,7 @@ export function releaseProduct(state: GameState, c: Company, cat: CategoryId, ti
   const product = makeProduct(state, c.id, spec, name, word);
   if (typeof product === 'string') return null;
   product.tier = tier;
+  product.warrantyMonths = aiWarranty(c.ai?.strategy);
   product.status = 'ready';
   // Mobile processors are sold to laptop makers only: a plain cost-plus list price.
   product.price = line === 'mobile' ? round(product.stats.unitCost * MARGIN[ai.strategy], 2) : priceFor(state, c, product, tier);

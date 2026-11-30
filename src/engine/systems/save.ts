@@ -7,6 +7,7 @@ import type { GameState } from '../core/types';
 import { TECHS } from '../data/technologies';
 import { COMPETITORS } from '../data/world';
 import { createCompetitor } from './competitors';
+import { initialOperations } from './operations';
 import { SAVE_VERSION } from './simulation';
 
 /** Technologies added with the phase-3 part categories (save version 2). */
@@ -21,6 +22,9 @@ const PHASE4_TECHS = new Set([
   'laptop-design', 'laptop-dgpu', 'laptop-thin', 'usbc-pd', 'laptop-mux', 'server-design', 'server-smp', 'server-quad', 'server-rack', 'server-blade',
   'server-hotswap', 'server-redundant', 'server-bmc', 'nic-10g', 'nic-25g', 'nic-100g', 'server-gpu', 'server-ai',
 ]);
+
+/** Technologies added with company operations (save version 5). */
+const PHASE6_TECHS = new Set(['own-factory', 'industrial-robots', 'flexible-manufacturing', 'smart-factory', 'statistical-qc', 'six-sigma', 'semiconductor-fab']);
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 
@@ -69,6 +73,22 @@ const MIGRATIONS: Record<number, Migration> = {
     }
     return { ...raw, researched: [...known], companies, version: 4 };
   },
+  // 4 -> 5: company operations. Empty operations state, new ledger lines, past operations technologies are known.
+  4: (raw) => {
+    const s = raw as unknown as GameState;
+    const year = s.settings.startYear + Math.floor(s.day / 360);
+    const known = new Set(s.researched);
+    for (const t of TECHS) if (PHASE6_TECHS.has(t.id) && t.year < year) known.add(t.id);
+    const fill = (l: Record<string, number>) => ({ manufacturing: 0, warranty: 0, logistics: 0, depreciation: 0, ...l });
+    return {
+      ...raw,
+      researched: [...known],
+      operations: (raw.operations as object | undefined) ?? initialOperations(),
+      ledger: fill(s.ledger as unknown as Record<string, number>),
+      reports: s.reports.map((r) => ({ ...r, ledger: fill(r.ledger as unknown as Record<string, number>) })),
+      version: 5,
+    };
+  },
 };
 
 export function serialize(state: GameState): string {
@@ -100,5 +120,11 @@ export function validateState(s: GameState): void {
   for (const p of s.products) {
     p.inventory = Math.max(0, Math.floor(finite(p.inventory)));
     p.price = Math.max(0, finite(p.price));
+  }
+  s.operations ??= initialOperations();
+  for (const f of s.operations.factories) {
+    f.invested = Math.max(0, finite(f.invested));
+    f.bookValue = Math.max(0, finite(f.bookValue));
+    f.condition = Math.max(0, Math.min(100, finite(f.condition, 100)));
   }
 }
