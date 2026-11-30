@@ -1,7 +1,7 @@
 /** Product portfolio and product detail (spec §58–59). */
 import { Package, Rocket, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BENCHMARKS, LAPTOP_FIELDS, PART_FIELDS, SERVER_FIELDS, isFieldVisible, type FieldDef, orderQuote, pcComponents, suggestedPrice, type GameState, type Product } from '@engine/index';
+import { BENCHMARKS, isPeripheralCategory, peripheralFields, LAPTOP_FIELDS, PART_FIELDS, SERVER_FIELDS, isFieldVisible, type FieldDef, orderQuote, pcComponents, suggestedPrice, type GameState, type PartSpec, type PeripheralSpec, type Product } from '@engine/index';
 import { formatPartValue, partFieldLabel } from './editor/PartOptions';
 import { ProductArt } from '@/components/ProductArt';
 import { Badge, Bar, Button, Card, Empty, Field, NumberInput, Progress, Stat, Tabs, cx } from '@/components/ui';
@@ -34,9 +34,15 @@ function SpecTable({ p }: { p: Product }) {
     for (const f of fields) {
       if (isFieldVisible(s, f)) rows.push([t(`sys.${s.kind}.${f.key}`), formatPartValue(t, f as unknown as FieldDef, (s as unknown as Record<string, unknown>)[f.key])]);
     }
+  } else if (s.kind !== 'desktop' && isPeripheralCategory(s.kind)) {
+    const ps = s as PeripheralSpec;
+    for (const f of peripheralFields(ps.kind)) {
+      if (isFieldVisible(ps, f)) rows.push([t(`per.${s.kind}.${f.key}`), formatPartValue(t, f as unknown as FieldDef, (s as unknown as Record<string, unknown>)[f.key])]);
+    }
   } else if (s.kind !== 'desktop') {
-    for (const f of PART_FIELDS[s.kind]) {
-      if (isFieldVisible(s, f)) rows.push([partFieldLabel(t, s.kind, f.key), formatPartValue(t, f, (s as unknown as Record<string, unknown>)[f.key])]);
+    const ps = s as PartSpec;
+    for (const f of PART_FIELDS[ps.kind]) {
+      if (isFieldVisible(ps, f)) rows.push([partFieldLabel(t, ps.kind, f.key), formatPartValue(t, f, (s as unknown as Record<string, unknown>)[f.key])]);
     }
   } else {
     for (const [cat, ref] of Object.entries(s.parts ?? {})) if (ref) rows.push([t(`cat.${cat}`), ref.name]);

@@ -238,9 +238,9 @@ export function validatePart(spec: PartSpec, caps: Capabilities, year: number): 
 
 // ---------------------------------------------------------------- calculators
 
-type Result = { stats: ProductStats; issues: DesignIssue[] };
+export type Result = { stats: ProductStats; issues: DesignIssue[] };
 
-function finish(
+export function finish(
   ctx: DesignContext,
   bench: Record<string, number>,
   o: { cost: number; power: number; thermal: number; durability: number; quality: number; devDays: number; difficulty: number },

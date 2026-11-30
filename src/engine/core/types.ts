@@ -1,8 +1,16 @@
 import type { RngState } from './rng';
 
 /** Product categories implemented in the engine. New categories plug in through the registry in systems/products. */
-export type CategoryId = 'cpu' | 'gpu' | 'desktop' | 'laptop' | 'server' | 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler';
-export const CATEGORY_IDS: readonly CategoryId[] = ['cpu', 'gpu', 'desktop', 'laptop', 'server', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'];
+export type CategoryId =
+  | 'cpu' | 'gpu' | 'desktop' | 'laptop' | 'server' | 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler'
+  | 'monitor' | 'keyboard' | 'mouse' | 'headset' | 'microphone' | 'webcam' | 'speakers' | 'gamepad';
+export const CATEGORY_IDS: readonly CategoryId[] = [
+  'cpu', 'gpu', 'desktop', 'laptop', 'server', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooler',
+  'monitor', 'keyboard', 'mouse', 'headset', 'microphone', 'webcam', 'speakers', 'gamepad',
+];
+/** Peripherals (phase 5): stand-alone products sold to end users. */
+export type PeripheralCategory = 'monitor' | 'keyboard' | 'mouse' | 'headset' | 'microphone' | 'webcam' | 'speakers' | 'gamepad';
+export const PERIPHERAL_CATEGORIES: readonly PeripheralCategory[] = ['monitor', 'keyboard', 'mouse', 'headset', 'microphone', 'webcam', 'speakers', 'gamepad'];
 /** Complete systems assembled from component products (phase 4 adds laptops and servers). */
 export type SystemCategory = 'desktop' | 'laptop' | 'server';
 export const SYSTEM_CATEGORIES: readonly SystemCategory[] = ['desktop', 'laptop', 'server'];
@@ -323,7 +331,123 @@ export interface ServerSpec {
 
 export type SystemSpec = PcSpec | LaptopSpec | ServerSpec;
 
-export type ProductSpec = CpuSpec | GpuSpec | PcSpec | LaptopSpec | ServerSpec | PartSpec;
+type Connection = 'wired' | 'wireless24' | 'bluetooth';
+
+export interface MonitorSpec {
+  kind: 'monitor';
+  sizeIn: number;
+  aspect: '4:3' | '16:9' | '21:9' | '32:9';
+  panel: 'crt' | 'tn' | 'va' | 'ips' | 'oled' | 'miniled';
+  resolution: 'vga' | 'xga' | 'sxga' | 'fhd' | 'qhd' | 'uhd' | '5k';
+  refreshHz: number;
+  hdr: boolean;
+  adaptiveSync: boolean;
+  curved: boolean;
+  usbC: boolean;
+  speakers: boolean;
+  stand: 'basic' | 'tilt' | 'height';
+  vesa: boolean;
+  kvm: boolean;
+}
+
+export interface KeyboardSpec {
+  kind: 'keyboard';
+  switchType: 'membrane' | 'mechanical' | 'optical' | 'hall';
+  switchFeel: 'linear' | 'tactile' | 'clicky';
+  layout: 'full' | 'tkl' | '75' | '65' | '60';
+  keycaps: 'abs' | 'pbt';
+  caseMat: 'plastic' | 'aluminum';
+  connection: Connection;
+  pollingHz: number;
+  hotSwap: boolean;
+  rapidTrigger: boolean;
+  gasket: boolean;
+  macroKeys: boolean;
+  mediaKeys: boolean;
+  wristRest: boolean;
+  rgb: boolean;
+}
+
+export interface MouseSpec {
+  kind: 'mouse';
+  sensor: 'ball' | 'optical' | 'laser';
+  dpi: number;
+  pollingHz: number;
+  buttons: number;
+  weightG: number;
+  shape: 'ambi' | 'ergo';
+  connection: Connection;
+  opticalSwitches: boolean;
+  ptfeSkates: boolean;
+  adjustableWeight: boolean;
+  rgb: boolean;
+}
+
+export interface HeadsetSpec {
+  kind: 'headset';
+  driverMm: number;
+  connection: 'analog' | 'usb' | 'wireless24' | 'bluetooth';
+  mic: 'none' | 'boom' | 'detachable';
+  anc: boolean;
+  surround: boolean;
+  batteryH: number;
+  material: 'plastic' | 'aluminum';
+  earpads: 'leatherette' | 'velour' | 'memory';
+  rgb: boolean;
+}
+
+export interface MicrophoneSpec {
+  kind: 'microphone';
+  capsule: 'dynamic' | 'condenser';
+  pattern: 'cardioid' | 'omni' | 'multi';
+  sampleKHz: number;
+  bitDepth: number;
+  connection: 'analog' | 'usb' | 'xlr';
+  popFilter: boolean;
+  shockMount: boolean;
+  stand: 'desk' | 'boom';
+  monitorJack: boolean;
+}
+
+export interface WebcamSpec {
+  kind: 'webcam';
+  resolution: 'vga' | 'hd' | 'fhd' | 'qhd' | 'uhd';
+  fps: number;
+  sensor: 'small' | 'medium' | 'large';
+  autofocus: boolean;
+  hdr: boolean;
+  fovDeg: number;
+  mic: 'none' | 'mono' | 'stereo';
+  privacyShutter: boolean;
+  lowLight: boolean;
+}
+
+export interface SpeakersSpec {
+  kind: 'speakers';
+  channels: '2.0' | '2.1' | '5.1';
+  watts: number;
+  driverMm: number;
+  connection: 'analog' | 'usb' | 'bluetooth';
+  material: 'plastic' | 'wood';
+  rgb: boolean;
+}
+
+export interface GamepadSpec {
+  kind: 'gamepad';
+  layout: 'classic' | 'offset';
+  sticks: 'potentiometer' | 'hall';
+  rumble: 'none' | 'basic' | 'hd';
+  triggerStops: boolean;
+  connection: Connection;
+  pollingHz: number;
+  backButtons: boolean;
+  batteryH: number;
+  textured: boolean;
+}
+
+export type PeripheralSpec = MonitorSpec | KeyboardSpec | MouseSpec | HeadsetSpec | MicrophoneSpec | WebcamSpec | SpeakersSpec | GamepadSpec;
+
+export type ProductSpec = CpuSpec | GpuSpec | PcSpec | LaptopSpec | ServerSpec | PartSpec | PeripheralSpec;
 
 export interface ProductStats {
   /** Named in-game benchmark scores (original suites; see data/benchmarks). */

@@ -1,9 +1,10 @@
 /**
-import type React from 'react';
  * Parametric product illustrations (original SVG art). The drawings react to the design: core
  * count and chiplets change the CPU package, fan count / cooler type / length change the GPU,
  * form factor / cooler / GPU presence change the PC.
  */
+import type React from 'react';
+import { PeripheralArt } from './PeripheralArt';
 import type { CaseSpec, CoolerSpec, CpuSpec, GpuSpec, LaptopSpec, MotherboardSpec, PcSpec, ProductSpec, PsuSpec, RamSpec, ServerSpec, StorageSpec } from '@engine/index';
 
 export type ArtView = 'front' | 'back';
@@ -42,6 +43,8 @@ export function ProductArt({ spec, color = '#4F8CFF', brand = '', model = '', vi
       return <LaptopArt spec={spec} color={color} brand={brand} view={view} className={className} />;
     case 'server':
       return <ServerArt spec={spec} color={color} brand={brand} view={view} animate={animate} className={className} />;
+    default:
+      return <PeripheralArt spec={spec} color={color} brand={brand} view={view} className={className} />;
   }
 }
 

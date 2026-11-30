@@ -2,6 +2,21 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
+## [0.4.0] – 2026-11-30
+
+Aşama 5: çevre birimleri.
+
+### Eklendi
+- 8 yeni ürün kategorisi: monitör, klavye, fare, kulaklık, mikrofon, web kamerası, hoparlör, oyun kumandası (şema tabanlı editör, kilitler, canlı tahmin)
+- Her çevre birimi için önden ve arkadan parametrik SVG görseli
+- 23 yeni teknoloji ("Çevre birimleri" araştırma dalı: LCD, VA/IPS/OLED/Mini-LED, HDR, uyarlanabilir senkron, optik/Hall anahtar, optik/lazer sensör, 2,4 GHz, Bluetooth, ANC…)
+- 19 benchmark, 24 pazar segmenti, 6 kurgusal çevre birimi üreticisi rakip
+- Çevre birimi testleri (5 dönemde her kademe geçerli tasarım, ödünleşimler, rakip pazarı, kayıt göçü, çeviri kapsamı)
+
+### Değişti
+- Kayıt sürümü 4 (eski kayıtlar otomatik yükseltilir)
+- "Planlanan" listesinde çevre birimleri yerine direksiyon, UPS ve yazıcı
+
 ## [0.3.0] – 2026-11-30
 
 Aşama 4: dizüstü ve sunucu.

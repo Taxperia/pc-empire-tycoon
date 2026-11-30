@@ -53,6 +53,25 @@ export const BENCHMARKS: readonly BenchmarkDef[] = [
   { id: 'caseBuild', category: 'case', unit: 'pts' },
   { id: 'coolCapacity', category: 'cooler', unit: 'pts' },
   { id: 'coolQuiet', category: 'cooler', unit: 'pts' },
+  // Peripherals (phase 5).
+  { id: 'monImage', category: 'monitor', unit: 'pts' },
+  { id: 'monSpeed', category: 'monitor', unit: 'pts' },
+  { id: 'monErgo', category: 'monitor', unit: 'pts' },
+  { id: 'kbFeel', category: 'keyboard', unit: 'pts' },
+  { id: 'kbSpeed', category: 'keyboard', unit: 'pts' },
+  { id: 'kbFeatures', category: 'keyboard', unit: 'pts' },
+  { id: 'mouseAim', category: 'mouse', unit: 'pts' },
+  { id: 'mouseComfort', category: 'mouse', unit: 'pts' },
+  { id: 'headQuality', category: 'headset', unit: 'pts' },
+  { id: 'headComfort', category: 'headset', unit: 'pts' },
+  { id: 'micQuality', category: 'microphone', unit: 'pts' },
+  { id: 'micVersatility', category: 'microphone', unit: 'pts' },
+  { id: 'camImage', category: 'webcam', unit: 'pts' },
+  { id: 'camFeatures', category: 'webcam', unit: 'pts' },
+  { id: 'spkQuality', category: 'speakers', unit: 'pts' },
+  { id: 'spkPower', category: 'speakers', unit: 'pts' },
+  { id: 'padFeel', category: 'gamepad', unit: 'pts' },
+  { id: 'padSpeed', category: 'gamepad', unit: 'pts' },
 ];
 
 // ---------------------------------------------------------------- market segments
@@ -121,6 +140,31 @@ export const SEGMENTS: readonly SegmentDef[] = [
   { id: 'cooler-budget', category: 'cooler', baseUnits: 1_200_000, refPrice: 22, bench: { coolCapacity: 1 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.6, qualityW: 0.6, efficiencyW: 0 },
   { id: 'cooler-mainstream', category: 'cooler', baseUnits: 1_000_000, refPrice: 50, bench: { coolCapacity: 0.6, coolQuiet: 0.4 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 0.9, qualityW: 0.9, efficiencyW: 0 },
   { id: 'cooler-enthusiast', category: 'cooler', baseUnits: 400_000, refPrice: 130, bench: { coolCapacity: 0.6, coolQuiet: 0.4 }, expect: 0.95, perfW: 2.8, priceW: 1.2, brandW: 1.1, qualityW: 1.0, efficiencyW: 0 },
+  // Peripherals (phase 5).
+  { id: 'monitor-office', category: 'monitor', baseUnits: 2_000_000, refPrice: 180, bench: { monImage: 0.5, monErgo: 0.4, monSpeed: 0.1 }, expect: 0.5, perfW: 1.4, priceW: 2.8, brandW: 0.9, qualityW: 1.0, efficiencyW: 0.3 },
+  { id: 'monitor-gaming', category: 'monitor', baseUnits: 800_000, refPrice: 350, bench: { monSpeed: 0.6, monImage: 0.4 }, expect: 0.85, perfW: 2.6, priceW: 1.6, brandW: 1.0, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'monitor-pro', category: 'monitor', baseUnits: 250_000, refPrice: 800, bench: { monImage: 0.8, monErgo: 0.2 }, expect: 0.9, perfW: 2.8, priceW: 1.0, brandW: 1.4, qualityW: 1.4, efficiencyW: 0 },
+  { id: 'keyboard-budget', category: 'keyboard', baseUnits: 3_000_000, refPrice: 25, bench: { kbFeatures: 0.6, kbFeel: 0.4 }, expect: 0.4, perfW: 1.0, priceW: 3.2, brandW: 0.6, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'keyboard-office', category: 'keyboard', baseUnits: 1_500_000, refPrice: 60, bench: { kbFeel: 0.5, kbFeatures: 0.5 }, expect: 0.65, perfW: 1.8, priceW: 2.0, brandW: 1.0, qualityW: 1.2, efficiencyW: 0 },
+  { id: 'keyboard-gaming', category: 'keyboard', baseUnits: 800_000, refPrice: 130, bench: { kbSpeed: 0.5, kbFeel: 0.3, kbFeatures: 0.2 }, expect: 0.9, perfW: 2.8, priceW: 1.3, brandW: 1.2, qualityW: 0.9, efficiencyW: 0 },
+  { id: 'mouse-budget', category: 'mouse', baseUnits: 4_000_000, refPrice: 12, bench: { mouseComfort: 0.6, mouseAim: 0.4 }, expect: 0.4, perfW: 1.0, priceW: 3.2, brandW: 0.6, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'mouse-office', category: 'mouse', baseUnits: 1_800_000, refPrice: 35, bench: { mouseComfort: 0.7, mouseAim: 0.3 }, expect: 0.65, perfW: 1.8, priceW: 2.0, brandW: 1.0, qualityW: 1.2, efficiencyW: 0 },
+  { id: 'mouse-gaming', category: 'mouse', baseUnits: 900_000, refPrice: 70, bench: { mouseAim: 0.75, mouseComfort: 0.25 }, expect: 0.9, perfW: 2.8, priceW: 1.3, brandW: 1.2, qualityW: 0.9, efficiencyW: 0 },
+  { id: 'headset-budget', category: 'headset', baseUnits: 1_500_000, refPrice: 30, bench: { headQuality: 0.5, headComfort: 0.5 }, expect: 0.4, perfW: 1.0, priceW: 3.0, brandW: 0.7, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'headset-gaming', category: 'headset', baseUnits: 800_000, refPrice: 90, bench: { headComfort: 0.5, headQuality: 0.5 }, expect: 0.75, perfW: 2.2, priceW: 1.7, brandW: 1.1, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'headset-premium', category: 'headset', baseUnits: 300_000, refPrice: 250, bench: { headQuality: 0.75, headComfort: 0.25 }, expect: 0.92, perfW: 2.8, priceW: 1.0, brandW: 1.5, qualityW: 1.3, efficiencyW: 0 },
+  { id: 'mic-budget', category: 'microphone', baseUnits: 400_000, refPrice: 30, bench: { micQuality: 0.5, micVersatility: 0.5 }, expect: 0.4, perfW: 1.0, priceW: 3.0, brandW: 0.7, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'mic-streamer', category: 'microphone', baseUnits: 250_000, refPrice: 100, bench: { micQuality: 0.6, micVersatility: 0.4 }, expect: 0.75, perfW: 2.2, priceW: 1.7, brandW: 1.1, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'mic-studio', category: 'microphone', baseUnits: 80_000, refPrice: 250, bench: { micQuality: 0.85, micVersatility: 0.15 }, expect: 0.92, perfW: 2.8, priceW: 1.0, brandW: 1.5, qualityW: 1.3, efficiencyW: 0 },
+  { id: 'webcam-budget', category: 'webcam', baseUnits: 900_000, refPrice: 25, bench: { camImage: 0.5, camFeatures: 0.5 }, expect: 0.4, perfW: 1.0, priceW: 3.0, brandW: 0.7, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'webcam-office', category: 'webcam', baseUnits: 600_000, refPrice: 60, bench: { camImage: 0.5, camFeatures: 0.5 }, expect: 0.65, perfW: 1.8, priceW: 2.0, brandW: 1.1, qualityW: 1.2, efficiencyW: 0 },
+  { id: 'webcam-streamer', category: 'webcam', baseUnits: 200_000, refPrice: 150, bench: { camImage: 0.8, camFeatures: 0.2 }, expect: 0.9, perfW: 2.8, priceW: 1.2, brandW: 1.3, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'speakers-budget', category: 'speakers', baseUnits: 1_000_000, refPrice: 25, bench: { spkQuality: 0.5, spkPower: 0.5 }, expect: 0.4, perfW: 1.0, priceW: 3.0, brandW: 0.7, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'speakers-mainstream', category: 'speakers', baseUnits: 500_000, refPrice: 70, bench: { spkQuality: 0.5, spkPower: 0.5 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 1.0, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'speakers-premium', category: 'speakers', baseUnits: 150_000, refPrice: 220, bench: { spkQuality: 0.75, spkPower: 0.25 }, expect: 0.92, perfW: 2.8, priceW: 1.0, brandW: 1.5, qualityW: 1.3, efficiencyW: 0 },
+  { id: 'gamepad-budget', category: 'gamepad', baseUnits: 800_000, refPrice: 20, bench: { padFeel: 0.5, padSpeed: 0.5 }, expect: 0.4, perfW: 1.0, priceW: 3.0, brandW: 0.7, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'gamepad-mainstream', category: 'gamepad', baseUnits: 600_000, refPrice: 55, bench: { padFeel: 0.6, padSpeed: 0.4 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 1.2, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'gamepad-pro', category: 'gamepad', baseUnits: 150_000, refPrice: 150, bench: { padSpeed: 0.5, padFeel: 0.5 }, expect: 0.92, perfW: 2.8, priceW: 1.1, brandW: 1.3, qualityW: 1.1, efficiencyW: 0 },
 ];
 
 /** Era price level per category relative to year-2000 prices (early PCs were luxury items). */
@@ -136,6 +180,14 @@ export const ERA_PRICE: Record<CategoryId, ReadonlyArray<[number, number]>> = {
   psu: [[1978, 1.5], [2000, 1], [2030, 1.1]],
   case: [[1978, 1.5], [2000, 1], [2030, 1.1]],
   cooler: [[1978, 1], [2030, 1.2]],
+  monitor: [[1978, 3], [1995, 1.8], [2005, 1.1], [2015, 0.9], [2030, 0.9]],
+  keyboard: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
+  mouse: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
+  headset: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
+  microphone: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
+  webcam: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
+  speakers: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
+  gamepad: [[1978, 2], [1995, 1.3], [2005, 1], [2030, 1]],
 };
 
 /** Technology adoption of each category over time (logistic midpoint & slope in years). */
@@ -151,6 +203,14 @@ export const ADOPTION: Record<CategoryId, { mid: number; slope: number; growth: 
   psu: { mid: 1997, slope: 4, growth: 0.004 },
   case: { mid: 1997, slope: 4, growth: 0.004 },
   cooler: { mid: 2001, slope: 4, growth: 0.01 },
+  monitor: { mid: 1995, slope: 5, growth: 0.006 },
+  keyboard: { mid: 1993, slope: 5, growth: 0.004 },
+  mouse: { mid: 1995, slope: 5, growth: 0.006 },
+  headset: { mid: 2005, slope: 4, growth: 0.02 },
+  microphone: { mid: 2012, slope: 3, growth: 0.03 },
+  webcam: { mid: 2010, slope: 3, growth: 0.02 },
+  speakers: { mid: 1999, slope: 4, growth: 0.004 },
+  gamepad: { mid: 2005, slope: 4, growth: 0.015 },
 };
 
 // ---------------------------------------------------------------- countries
@@ -229,6 +289,13 @@ export const COMPETITORS: readonly CompetitorDef[] = [
   { id: 'monolith', name: 'Monolith Chassis', shortName: 'MCH', color: '#A3A3A3', country: 'TW', city: 'Taichung', foundedYear: 1986, focus: ['case', 'psu'], strategy: 'budget', size: 0.25, techLag: 0, parts: true },
   { id: 'keystone', name: 'Keystone Mainboards', shortName: 'KMB', color: '#2DD4BF', country: 'TW', city: 'Taipei', foundedYear: 1986, focus: ['motherboard'], strategy: 'gamer', size: 0.35, techLag: 0, parts: true },
   { id: 'orbis', name: 'Orbis Electronics', shortName: 'ORB', color: '#FB923C', country: 'CN', city: 'Shenzhen', foundedYear: 1992, focus: ['motherboard', 'cooler', 'case'], strategy: 'aggressive', size: 0.3, techLag: 1, parts: true },
+  // Peripheral specialists (phase 5).
+  { id: 'vireo', name: 'Vireo Displays', shortName: 'VRD', color: '#8B5CF6', country: 'KR', city: 'Seoul', foundedYear: 1985, focus: ['monitor'], strategy: 'premium', size: 0.4, techLag: 0, parts: true },
+  { id: 'lumora', name: 'Lumora Visual', shortName: 'LMV', color: '#FDE047', country: 'TW', city: 'Taipei', foundedYear: 1990, focus: ['monitor', 'webcam'], strategy: 'budget', size: 0.3, techLag: 1, parts: true },
+  { id: 'tactis', name: 'Tactis Input', shortName: 'TCI', color: '#4ADE80', country: 'SE', city: 'Stockholm', foundedYear: 1981, focus: ['keyboard', 'mouse', 'webcam'], strategy: 'efficiency', size: 0.35, techLag: 0, parts: true },
+  { id: 'kinetiq', name: 'Kinetiq Gear', shortName: 'KNQ', color: '#F87171', country: 'US', city: 'Irvine', foundedYear: 2000, focus: ['keyboard', 'mouse', 'headset', 'gamepad'], strategy: 'gamer', size: 0.3, techLag: 0, parts: true },
+  { id: 'sonaris', name: 'Sonaris Audio', shortName: 'SNA', color: '#C084FC', country: 'NL', city: 'Amsterdam', foundedYear: 1982, focus: ['headset', 'speakers', 'microphone'], strategy: 'premium', size: 0.3, techLag: 0, parts: true },
+  { id: 'echofield', name: 'Echofield', shortName: 'ECF', color: '#2563EB', country: 'US', city: 'Chicago', foundedYear: 2009, focus: ['microphone', 'headset'], strategy: 'aggressive', size: 0.2, techLag: 0, parts: true },
 ];
 
 // ---------------------------------------------------------------- offices

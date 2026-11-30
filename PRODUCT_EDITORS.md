@@ -61,6 +61,23 @@ Rakip PC'ler de gerçek parçalardan kurulur (`fitParts`): kasa, anakart (bellek
 
 `designs.ts` içindeki `designCpu/designGpu` (ve PC karşılığı) hem şablonları hem rakip yapay zekâsının ürünlerini üretir; dönemin TDP zarfı ve teknoloji seviyesiyle sınırlıdır.
 
+## Çevre birimleri (`systems/peripherals.ts`)
+
+Sekiz kategori, parçalarla aynı şema sistemini kullanır (`PERIPHERAL_FIELDS`, adımlar: kimlik, tasarım, ek özellikler, test ve özet). Tedarikçiden alınan bileşenler yıla göre açılır; kategoriyi tanımlayan teknolojiler araştırma ister.
+
+| Kategori | Alanlar | Benchmarklar | Segmentler |
+|---|---|---|---|
+| Monitör | boyut, en-boy, panel (CRT/TN/VA/IPS/OLED/Mini-LED), çözünürlük, yenileme, ayak, HDR, uyarlanabilir senkron, kavis, USB-C, hoparlör, VESA, KVM | görüntü, hareket netliği, ergonomi | ofis, oyuncu, profesyonel |
+| Klavye | anahtar türü ve hissi, düzen, tuş kapağı, gövde, bağlantı, yoklama, hot-swap, hızlı tetik, conta, makro/medya tuşu, bilek desteği, RGB | his, tepki, özellik | ekonomik, ofis, oyuncu |
+| Fare | sensör, DPI, yoklama, tuş, ağırlık, şekil, bağlantı, optik anahtar, PTFE, ağırlık ayarı, RGB | nişan, konfor | ekonomik, ofis, oyuncu |
+| Kulaklık | sürücü, bağlantı, mikrofon, gövde, yastık, batarya, ANC, sanal surround, RGB | ses, konfor | ekonomik, oyuncu, premium |
+| Mikrofon | kapsül, yön deseni, örnekleme, bit derinliği, bağlantı (analog/USB/XLR), ayak, pop filtresi, şok emici, kulaklık çıkışı | kayıt kalitesi, çok yönlülük | ekonomik, yayıncı, stüdyo |
+| Web kamerası | çözünürlük, FPS, sensör, görüş açısı, mikrofon, otomatik odak, HDR, gizlilik kapağı, düşük ışık | görüntü, özellik | ekonomik, ofis, yayıncı |
+| Hoparlör | kanal (2.0/2.1/5.1), güç, sürücü, bağlantı, kabin, RGB | ses kalitesi, güç | ekonomik, orta, premium |
+| Oyun kumandası | çubuk düzeni, analog çubuk (potansiyometre/Hall), titreşim, bağlantı, yoklama, batarya, tetik kilidi, arka tuş, doku | his, tepki | ekonomik, orta, profesyonel |
+
+Ödünleşimler: LCD paneller 1997'de pahalı başlar, yıllar içinde ucuzlar; OLED en iyi görüntüyü verir ama pahalıdır ve iz kalma riski dayanıklılığı düşürür; hafif fare nişanı iyileştirir; kablosuz bağlantı konfor katar ama maliyet ve (Bluetooth'ta) gecikme getirir. Kural: CRT kavisli, HDR ya da USB-C olamaz.
+
 ## Planlanan editörler
 
-Monitör, klavye, fare ve diğer çevre birimleri (Aşama 5); işletim sistemi ve yazılım (Aşama 8). Bkz. [ROADMAP.md](ROADMAP.md).
+Direksiyon seti, UPS, yazıcı ve tuş tuş görsel klavye editörü (Aşama 5 eksikleri); işletim sistemi ve yazılım (Aşama 8). Bkz. [ROADMAP.md](ROADMAP.md).

@@ -24,7 +24,7 @@ Bütün para hareketleri `src/engine/systems/finance.ts` üzerinden geçer. Kura
 
 ## Pazar (`market.ts`)
 
-12 segment (her kategori için bütçe / ana akım / üst seviye / profesyonel). Her segment:
+61 segment: işlemci, ekran kartı ve sistemlerde kategori başına 3–4 (bütçe / ana akım / üst seviye / profesyonel), parça ve çevre birimlerinde kategori başına 3. Her segment:
 
 - **Büyüklük:** lojistik benimseme eğrisi × ekonomik talep × zorluk.
 - **Fayda:** her ürün için
@@ -56,7 +56,11 @@ Kariyer modunda nakit 3 ay üst üste eksi → oyun sonu. Rakipler nakit −50M 
 
 ## Rakip ekonomisi
 
-Rakipler aynı maliyet ve pazar kurallarıyla çalışır; gelirlerinin kategoriye göre bir payını (CPU %16, GPU %12, PC %6; parçalarda kategoriye göre daha düşük) faaliyet gideri olarak öder ve ürün fiyatına göre pazarlama yaparlar.
+Rakipler aynı maliyet ve pazar kurallarıyla çalışır; gelirlerinin kategoriye göre bir payını (CPU %16, GPU %12, PC %6; parçalarda kategoriye göre daha düşük, çevre birimlerinde %8–10) faaliyet gideri olarak öder ve ürün fiyatına göre pazarlama yaparlar.
+
+## Çevre birimleri
+
+Çevre birimleri bağımsız perakende üründür (OEM'e girmez). Her kategorinin benimsenme eğrisi ayrıdır: klavye ve fare 1990'ların ortasında, kulaklık ve oyun kumandası 2005 civarında, web kamerası 2010'da, mikrofon 2012'de olgunlaşır. Monitör fiyatları 1978'de 2000 seviyesinin 3 katıyla başlar; LCD panel maliyeti 1997'den itibaren yılda ~%10 düşer. Rakip çevre birimi üreticileri, parça uzmanları gibi üç perakende segmentte ürün çıkarır ve fiyat tabanı maliyet + faaliyet gideri + %12'dir. 1985–2024 arası 6 yıllık denemelerde hiçbir çevre birimi üreticisi iflas etmedi.
 
 ## OEM tedarik
 

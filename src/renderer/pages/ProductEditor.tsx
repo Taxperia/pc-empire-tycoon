@@ -5,7 +5,7 @@
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Copy, Hammer, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  LAPTOP_STEPS, SERVER_STEPS, defaultLaptopSpec, defaultServerSpec, designLaptop, designServer,
+  LAPTOP_STEPS, SERVER_STEPS, PERIPHERAL_STEPS, defaultPeripheralSpec, designPeripheral, isPeripheralCategory, defaultLaptopSpec, defaultServerSpec, designLaptop, designServer,
   assessDesign, capsOf, currentYear, defaultPartSpec, designContext, designCpu, designGpu, designPart, isPartCategory, makeProduct, player, previewMarket, BENCHMARKS, PART_STEPS,
   type CategoryId, type DesignIssue, type GameState, type PcSpec, type ProductSpec, type Tier,
 } from '@engine/index';
@@ -17,17 +17,19 @@ import { useGame } from '@/store/game';
 import { CPU_STEPS, CpuOptions } from './editor/CpuOptions';
 import { GPU_STEPS, GpuOptions } from './editor/GpuOptions';
 import { PC_STEPS, PcOptions } from './editor/PcOptions';
-import { PartOptions } from './editor/PartOptions';
+import { PartOptions, PeripheralOptions } from './editor/PartOptions';
 import { LaptopOptions, ServerOptions } from './editor/SystemOptions';
 
 const STEPS: Record<CategoryId, readonly string[]> = {
   cpu: CPU_STEPS, gpu: GPU_STEPS, desktop: PC_STEPS, laptop: LAPTOP_STEPS, server: SERVER_STEPS,
   motherboard: PART_STEPS, ram: PART_STEPS, storage: PART_STEPS, psu: PART_STEPS, case: PART_STEPS, cooler: PART_STEPS,
+  monitor: PERIPHERAL_STEPS, keyboard: PERIPHERAL_STEPS, mouse: PERIPHERAL_STEPS, headset: PERIPHERAL_STEPS, microphone: PERIPHERAL_STEPS, webcam: PERIPHERAL_STEPS, speakers: PERIPHERAL_STEPS, gamepad: PERIPHERAL_STEPS,
 };
 
 /** Default model name word per category. */
 const NAME_WORD: Record<CategoryId, string> = {
   cpu: 'Core', gpu: 'Vision', desktop: 'Station', laptop: 'Book', server: 'Rack', motherboard: 'Board', ram: 'Memory', storage: 'Drive', psu: 'Power', case: 'Tower', cooler: 'Cooler',
+  monitor: 'View', keyboard: 'Keys', mouse: 'Aim', headset: 'Sound', microphone: 'Voice', webcam: 'Cam', speakers: 'Audio', gamepad: 'Pad',
 };
 
 export function templateSpec(state: GameState, category: CategoryId, tier: Tier): ProductSpec | null {
@@ -36,6 +38,7 @@ export function templateSpec(state: GameState, category: CategoryId, tier: Tier)
   if (category === 'cpu') return designCpu(caps, tier, 'premium', ctx);
   if (category === 'gpu') return designGpu(caps, tier, 'premium', ctx);
   if (isPartCategory(category)) return designPart(category, caps, tier, ctx) ?? defaultPartSpec(category, caps);
+  if (isPeripheralCategory(category)) return designPeripheral(category, caps, tier, ctx) ?? defaultPeripheralSpec(category);
   if (category === 'laptop') return designLaptop(state, state.playerId, tier) ?? defaultLaptopSpec(caps);
   if (category === 'server') return designServer(state, state.playerId, tier) ?? defaultServerSpec(caps);
   const pc: PcSpec = {
@@ -136,7 +139,7 @@ export function ProductEditor({ state, category, onExit }: { state: GameState; c
       memstore: ['Option', 'Ram'],
       features: ['Feature'],
       cooling: ['cooler'],
-      design: ['Option', 'psu', 'oc', 'sfx'],
+      design: ['Option', 'psu', 'oc', 'sfx', 'oled'],
     };
     return (map[s] ?? []).some((k) => keys.toLowerCase().includes(k.toLowerCase())) ? 'warn' : 'ok';
   };
@@ -284,6 +287,7 @@ export function ProductEditor({ state, category, onExit }: { state: GameState; c
             {category === 'laptop' && spec.kind === 'laptop' && step !== 'identity' && step !== 'review' && <LaptopOptions step={step} spec={spec} caps={caps} state={state} year={year} onChange={setSpec} />}
             {category === 'server' && spec.kind === 'server' && step !== 'identity' && step !== 'review' && <ServerOptions step={step} spec={spec} caps={caps} state={state} year={year} onChange={setSpec} />}
             {spec.kind === category && isPartCategory(spec.kind) && step !== 'identity' && step !== 'review' && <PartOptions step={step} spec={spec as Parameters<typeof PartOptions>[0]['spec']} caps={caps} year={year} onChange={setSpec} />}
+            {spec.kind === category && isPeripheralCategory(spec.kind) && step !== 'identity' && step !== 'review' && <PeripheralOptions step={step} spec={spec as Parameters<typeof PeripheralOptions>[0]['spec']} caps={caps} year={year} onChange={setSpec} />}
           </div>
           <div className="flex items-center gap-2 border-t border-line p-3">
             <Button variant="ghost" size="sm" title={t('editor.reset')} onClick={() => setSpec(templateSpec(state, category, 'mainstream') ?? spec)}>

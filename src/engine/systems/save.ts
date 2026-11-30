@@ -53,6 +53,22 @@ const MIGRATIONS: Record<number, Migration> = {
     });
     return { ...raw, researched: [...known], companies, version: 3 };
   },
+  // 3 -> 4: peripherals. Past peripheral technologies are known, the peripheral specialists join the world.
+  3: (raw) => {
+    const s = raw as unknown as GameState;
+    const year = s.settings.startYear + Math.floor(s.day / 360);
+    const known = new Set(s.researched);
+    for (const t of TECHS) if (t.category === 'peripherals' && t.year < year) known.add(t.id);
+    const companies = s.companies.map((c) => {
+      const def = COMPETITORS.find((d) => d.id === c.id);
+      if (!c.ai || !def) return c;
+      return { ...c, ai: { ...c.ai, focus: [...new Set([...c.ai.focus, ...def.focus])] } };
+    });
+    for (const def of COMPETITORS) {
+      if (def.parts && def.foundedYear <= year && !companies.some((c) => c.id === def.id)) companies.push(createCompetitor(def, year, s.economy.priceIndex));
+    }
+    return { ...raw, researched: [...known], companies, version: 4 };
+  },
 };
 
 export function serialize(state: GameState): string {

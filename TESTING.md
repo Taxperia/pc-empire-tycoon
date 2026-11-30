@@ -45,7 +45,21 @@ npm run build       # tip kontrolü + üretim derlemesi
 | Sunucu | Masaüstü işlemciyle çok soket ve kartsız hızlandırıcı reddedilir; daha çok soket daha hızlı ve pahalı |
 | Rakipler | Rakip dizüstüleri mobil işlemci kullanır, mobil işlemciler OEM satar, sunucular satışta |
 
+## Çevre birimi testleri (`tests/peripherals.test.ts`, 14 test)
+
+| Alan | Ne doğrulanıyor |
+|---|---|
+| Tasarımcılar | 1985, 1995, 2005, 2015, 2025'te 8 kategori × 4 katman: kilitliyse tasarım yok, açıksa hatasız, sonlu, her benchmark pozitif |
+| Katmanlar | Üst katman daha pahalı ve daha iyi |
+| Normalleştirme | 1990'da OLED/4K/240 Hz seçimi döneme uygun değerlere çekilir |
+| Ödünleşimler | Hafif fare daha iyi nişan alır; OLED IPS'ten iyi ve pahalı (iz kalma uyarısı); Hall anahtar membrandan hızlı; CRT kavisli/HDR olamaz |
+| Pazar | 2010'dan 3 yıl: çevre birimi uzmanları iflas etmez, 8 kategorinin hepsinde satış var |
+| Kayıt geçişi | Sürüm 3 kayıt, çevre birimi teknolojileri ve uzmanlarıyla sürüm 4'e yükselir |
+| Çeviri kapsamı | Her alan ve her dönemdeki her seçenek iki dilde çevrili |
+
 ## Arayüz testi
+
+v0.4'te 8 çevre birimi editörü (tasarım, ek özellikler, test ve özet adımları) ve araştırma ekranı Türkçe ve İngilizce olarak Playwright ile denendi; ham anahtar sızıntısı ve konsol hatası yok, 2000 yılında henüz açılmamış mikrofon ve web kamerası kilitli görünüyor.
 
 v0.2'de parça editörleri (RAM, PSU, anakart: tüm adımlar) ve PC editöründe parça seçimi Türkçe ve İngilizce olarak aynı yöntemle denendi; ham anahtar sızıntısı ve sayfa hatası yok. v0.1'de arayüz, Playwright + headless Chrome ile elle yazılmış bir senaryoyla denendi: yeni oyun → işe alım → CPU tasarımı → geliştirme → sipariş → lansman → satış; tüm sayfalarda konsol hatası yok; İngilizce arayüzde çevrilmemiş anahtar yok. Bu senaryonun depoya kalıcı E2E testi olarak eklenmesi planlı (Aşama 10).
 

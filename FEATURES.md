@@ -51,7 +51,10 @@ Durumlar: **Planlandı** · **Geliştiriliyor** · **Test ediliyor** · **Tamaml
 | Mobil işlemci hedefi ve rakiplerin mobil CPU hattı | Tamamlandı |
 | Dizüstü ve sunucu pazar dengesi | Test ediliyor |
 | Ayrı iş istasyonu / mini PC / All-in-One editörleri | Planlandı |
-| Monitör, klavye, fare ve diğer çevre birimleri | Planlandı |
+| Monitör, klavye, fare, kulaklık, mikrofon, web kamerası, hoparlör, oyun kumandası editörleri | Tamamlandı |
+| Çevre birimi pazar dengesi ve rakip çevre birimi üreticileri | Test ediliyor |
+| Direksiyon seti, UPS, yazıcı; PC ile paket satış | Planlandı |
+| Tuş tuş görsel klavye editörü | Planlandı |
 | İşletim sistemi ve yazılım | Planlandı |
 | Ürün karşılaştırma ekranı | Planlandı |
 

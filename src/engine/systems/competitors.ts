@@ -17,6 +17,7 @@ import { designContext } from './products';
 import { CASE_FITS, designPart, isPartCategory, partAttrs } from './parts';
 import { designLaptop } from './laptop';
 import { designServer } from './server';
+import { designPeripheral, isPeripheralCategory } from './peripherals';
 import { capsOf, currentYear, pushNews } from './state';
 
 const SERIES_WORDS: Record<CategoryId, string[]> = {
@@ -31,6 +32,14 @@ const SERIES_WORDS: Record<CategoryId, string[]> = {
   psu: ['Surge', 'Current', 'Ampere', 'Dynamo', 'Flux', 'Spark'],
   case: ['Shell', 'Citadel', 'Hull', 'Keep', 'Rampart', 'Cube'],
   cooler: ['Glacier', 'Breeze', 'Tundra', 'Drift', 'Frost', 'Polar'],
+  monitor: ['Vista', 'Lumen', 'Pane', 'Horizon', 'Iris', 'Canvas'],
+  keyboard: ['Tactile', 'Strike', 'Keyline', 'Cadence', 'Rune', 'Script'],
+  mouse: ['Dart', 'Glide', 'Swift', 'Talon', 'Pointer', 'Zephyr'],
+  headset: ['Aria', 'Echo', 'Resonance', 'Tempo', 'Cadenza', 'Hush'],
+  microphone: ['Voice', 'Vox', 'Studio', 'Cardinal', 'Herald', 'Chorus'],
+  webcam: ['Lens', 'Optic', 'Gaze', 'Focus', 'Frame', 'Clarity'],
+  speakers: ['Boom', 'Sonic', 'Timbre', 'Pulse', 'Basso', 'Forte'],
+  gamepad: ['Grip', 'Trigger', 'Rally', 'Combo', 'Thumb', 'Rumble'],
 };
 
 const TIER_DIGIT: Record<Tier, number> = { budget: 3, mainstream: 5, enthusiast: 7, pro: 9 };
@@ -57,9 +66,9 @@ const MARGIN: Record<Strategy, number> = {
   aggressive: 1.25,
 };
 
-const CATEGORY_MARGIN: Record<CategoryId, number> = { cpu: 1.45, gpu: 1.15, desktop: 1, laptop: 1.05, server: 1.2, motherboard: 1.1, ram: 1, storage: 1, psu: 1.1, case: 1.15, cooler: 1.2 };
+const CATEGORY_MARGIN: Record<CategoryId, number> = { cpu: 1.45, gpu: 1.15, desktop: 1, laptop: 1.05, server: 1.2, motherboard: 1.1, ram: 1, storage: 1, psu: 1.1, case: 1.15, cooler: 1.2, monitor: 1.1, keyboard: 1.3, mouse: 1.3, headset: 1.3, microphone: 1.3, webcam: 1.25, speakers: 1.25, gamepad: 1.25 };
 /** SG&A as a share of revenue (excluding R&D and marketing). */
-const OPEX_SHARE: Record<CategoryId, number> = { cpu: 0.16, gpu: 0.12, desktop: 0.06, laptop: 0.07, server: 0.1, motherboard: 0.08, ram: 0.06, storage: 0.07, psu: 0.08, case: 0.08, cooler: 0.08 };
+const OPEX_SHARE: Record<CategoryId, number> = { cpu: 0.16, gpu: 0.12, desktop: 0.06, laptop: 0.07, server: 0.1, motherboard: 0.08, ram: 0.06, storage: 0.07, psu: 0.08, case: 0.08, cooler: 0.08, monitor: 0.08, keyboard: 0.1, mouse: 0.1, headset: 0.1, microphone: 0.1, webcam: 0.1, speakers: 0.1, gamepad: 0.1 };
 
 const CYCLE_DAYS: Record<Strategy, number> = {
   premium: 420,
@@ -84,14 +93,25 @@ const TIER_SEGMENT: Record<CategoryId, Record<Tier, string>> = {
   psu: { budget: 'psu-budget', mainstream: 'psu-mainstream', enthusiast: 'psu-enthusiast', pro: 'psu-enthusiast' },
   case: { budget: 'case-budget', mainstream: 'case-mainstream', enthusiast: 'case-enthusiast', pro: 'case-enthusiast' },
   cooler: { budget: 'cooler-budget', mainstream: 'cooler-mainstream', enthusiast: 'cooler-enthusiast', pro: 'cooler-enthusiast' },
+  monitor: { budget: 'monitor-office', mainstream: 'monitor-office', enthusiast: 'monitor-gaming', pro: 'monitor-pro' },
+  keyboard: { budget: 'keyboard-budget', mainstream: 'keyboard-office', enthusiast: 'keyboard-gaming', pro: 'keyboard-gaming' },
+  mouse: { budget: 'mouse-budget', mainstream: 'mouse-office', enthusiast: 'mouse-gaming', pro: 'mouse-gaming' },
+  headset: { budget: 'headset-budget', mainstream: 'headset-gaming', enthusiast: 'headset-premium', pro: 'headset-premium' },
+  microphone: { budget: 'mic-budget', mainstream: 'mic-streamer', enthusiast: 'mic-studio', pro: 'mic-studio' },
+  webcam: { budget: 'webcam-budget', mainstream: 'webcam-office', enthusiast: 'webcam-streamer', pro: 'webcam-streamer' },
+  speakers: { budget: 'speakers-budget', mainstream: 'speakers-mainstream', enthusiast: 'speakers-premium', pro: 'speakers-premium' },
+  gamepad: { budget: 'gamepad-budget', mainstream: 'gamepad-mainstream', enthusiast: 'gamepad-pro', pro: 'gamepad-pro' },
 };
+
+/** Parts and peripherals: sold as standalone products in three retail segments. */
+const isComponentLike = (c: CategoryId): boolean => isPartCategory(c) || isPeripheralCategory(c);
 
 export function tiersFor(c: Company): Tier[] {
   const ai = c.ai;
   if (!ai) return [];
   const base = STRATEGY_TIERS[ai.strategy];
   // Part specialists cover the three DIY segments (their "pro" tier maps to the enthusiast segment).
-  if (ai.focus.every(isPartCategory)) return c.awareness > 0.5 ? ['budget', 'mainstream', 'enthusiast'] : base.filter((t) => t !== 'pro').concat(base.includes('pro') ? ['enthusiast'] : []).filter((t, i, a) => a.indexOf(t) === i);
+  if (ai.focus.every(isComponentLike)) return c.awareness > 0.5 ? ['budget', 'mainstream', 'enthusiast'] : base.filter((t) => t !== 'pro').concat(base.includes('pro') ? ['enthusiast'] : []).filter((t, i, a) => a.indexOf(t) === i);
   return c.awareness > 0.75 ? ['budget', 'mainstream', 'enthusiast', 'pro'] : base;
 }
 
@@ -237,7 +257,7 @@ function fitParts(state: GameState, base: PcSpec, onSale: Product[], tier: Tier,
 
 /** Lowest price a rival accepts: part makers must also cover their overhead. */
 function priceFloor(p: Product): number {
-  return p.stats.unitCost * (isPartCategory(p.category) ? 1.12 + OPEX_SHARE[p.category] : 1.08);
+  return p.stats.unitCost * (isComponentLike(p.category) ? 1.12 + OPEX_SHARE[p.category] : 1.08);
 }
 
 function priceFor(state: GameState, c: Company, p: Product, tier: Tier): number {
@@ -267,6 +287,7 @@ export function releaseProduct(state: GameState, c: Company, cat: CategoryId, ti
     : cat === 'desktop' ? designPcFor(state, c, tier)
     : cat === 'laptop' ? designLaptop(state, c.id, tier)
     : cat === 'server' ? designServer(state, c.id, tier)
+    : isPeripheralCategory(cat) ? designPeripheral(cat, caps, tier, ctx)
     : designPart(cat, caps, tier, ctx);
   if (!spec) return null;
   const gen = Math.max(1, currentYear(state) - 1975);
@@ -329,7 +350,7 @@ export function monthlyCompetitors(state: GameState): void {
       if (!seg) continue;
       const row = seg.products.find((r) => r.product.id === p.id);
       const leader = seg.products.reduce((b, r) => (r.share > b.share ? r : b), { share: 0, utility: -Infinity, product: p });
-      const floor = isPartCategory(p.category) ? priceFloor(p) : p.stats.unitCost * 1.05;
+      const floor = isComponentLike(p.category) ? priceFloor(p) : p.stats.unitCost * 1.05;
       const ageYears = (state.day - (p.launchedDay ?? state.day)) / 360;
       let price = p.price * (1 - 0.006 * Math.min(3, ageYears)); // natural price erosion
       if (row && leader.product.id !== p.id && leader.utility > row.utility + 0.3) {

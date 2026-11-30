@@ -13,6 +13,7 @@ export * from './systems/pc';
 export * from './systems/parts';
 export * from './systems/laptop';
 export * from './systems/server';
+export * from './systems/peripherals';
 export * from './systems/sourcing';
 export * from './systems/designs';
 export * from './systems/market';

@@ -3,7 +3,7 @@
  * UI, validation and AI designer can never disagree about what an option is or what unlocks it.
  */
 import {
-  PART_FIELDS, hasRequirement, isFieldVisible, normalizePart, type Capabilities, type FieldDef, type PartCategory, type PartSpec, type Requirement,
+  PART_FIELDS, hasRequirement, isFieldVisible, normalizePart, normalizePeripheral, peripheralFields, type Capabilities, type FieldDef, type PartCategory, type PartSpec, type PeripheralSpec, type Requirement,
 } from '@engine/index';
 import { Field, Segmented, Select, Toggle } from '@/components/ui';
 import { useTechName } from '@/components/NewsLine';
@@ -130,6 +130,27 @@ export function PartOptions({ step, spec, caps, year, onChange }: { step: string
         onChange={onChange}
       />
       {step === 'design' && <p className="text-xs text-muted">{t(`part.${cat}.help`)}</p>}
+    </div>
+  );
+}
+
+/** Editor panel for peripherals (phase 5): same schema-driven fields, labels under `per.<category>`. */
+export function PeripheralOptions({ step, spec, caps, year, onChange }: { step: string; spec: PeripheralSpec; caps: Capabilities; year: number; onChange: (s: PeripheralSpec) => void }) {
+  const t = useT();
+  const cat = spec.kind;
+  return (
+    <div className="space-y-4">
+      <SchemaFields<PeripheralSpec>
+        fields={peripheralFields(cat)}
+        labelPrefix={`per.${cat}`}
+        step={step}
+        spec={spec}
+        caps={caps}
+        year={year}
+        normalize={(s) => normalizePeripheral(s, caps, year)}
+        onChange={onChange}
+      />
+      {step === 'design' && <p className="text-xs text-muted">{t(`per.${cat}.help`)}</p>}
     </div>
   );
 }

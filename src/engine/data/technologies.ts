@@ -13,6 +13,7 @@ export type ResearchCategory =
   | 'memory'
   | 'storage'
   | 'systems'
+  | 'peripherals'
   | 'manufacturing';
 
 export const RESEARCH_CATEGORIES: readonly ResearchCategory[] = [
@@ -22,6 +23,7 @@ export const RESEARCH_CATEGORIES: readonly ResearchCategory[] = [
   'memory',
   'storage',
   'systems',
+  'peripherals',
   'manufacturing',
 ];
 
@@ -247,6 +249,33 @@ sys('nic-25g', 2016, ['nic-10g'], { kind: 'feature', id: 'nic-25g' }, 'tech.nic'
 sys('nic-100g', 2019, ['nic-25g'], { kind: 'feature', id: 'nic-100g' }, 'tech.nic', 0.7, { n: '100' });
 sys('server-gpu', 2009, ['server-rack'], { kind: 'feature', id: 'server-gpu' }, 'tech.serverGpu', 0.8);
 sys('server-ai', 2016, ['server-gpu'], { kind: 'feature', id: 'server-ai' }, 'tech.serverAi', 0.9);
+
+// --- peripherals (phase 5)
+const per = (id: string, year: number, prereqs: string[], unlock: Unlock, key: string, weight = 0.5): void =>
+  add({ id, category: 'peripherals', year, prereqs, unlocks: [unlock], name: { key }, weight });
+per('monitor-design', 1978, [], { kind: 'category', id: 'monitor' }, 'tech.monitorDesign', 0.6);
+per('lcd-panel', 1997, ['monitor-design'], { kind: 'feature', id: 'lcd' }, 'tech.lcdPanel', 0.8);
+per('panel-va', 2004, ['lcd-panel'], { kind: 'feature', id: 'panel-va' }, 'tech.panelVa', 0.6);
+per('monitor-ips', 2009, ['lcd-panel'], { kind: 'feature', id: 'monitor-ips' }, 'tech.monitorIps', 0.7);
+per('adaptive-sync', 2014, ['lcd-panel'], { kind: 'feature', id: 'adaptive-sync' }, 'tech.adaptiveSync');
+per('hdr', 2016, ['lcd-panel'], { kind: 'feature', id: 'hdr' }, 'tech.hdr', 0.6);
+per('monitor-oled', 2019, ['monitor-ips'], { kind: 'feature', id: 'monitor-oled' }, 'tech.monitorOled', 0.9);
+per('mini-led', 2020, ['hdr'], { kind: 'feature', id: 'mini-led' }, 'tech.miniLed', 0.8);
+per('keyboard-design', 1978, [], { kind: 'category', id: 'keyboard' }, 'tech.keyboardDesign', 0.4);
+per('optical-switch', 2017, ['keyboard-design'], { kind: 'feature', id: 'optical-switch' }, 'tech.opticalSwitch');
+per('hall-effect', 2021, ['keyboard-design'], { kind: 'feature', id: 'hall-effect' }, 'tech.hallEffect', 0.6);
+per('mouse-design', 1981, [], { kind: 'category', id: 'mouse' }, 'tech.mouseDesign', 0.4);
+per('optical-mouse', 1999, ['mouse-design'], { kind: 'feature', id: 'optical-mouse' }, 'tech.opticalMouse', 0.6);
+per('laser-mouse', 2004, ['optical-mouse'], { kind: 'feature', id: 'laser-mouse' }, 'tech.laserMouse');
+per('bluetooth', 2003, [], { kind: 'feature', id: 'bluetooth' }, 'tech.bluetooth');
+per('wireless-24', 2006, [], { kind: 'feature', id: 'wireless-24' }, 'tech.wireless24');
+per('headset-design', 1995, [], { kind: 'category', id: 'headset' }, 'tech.headsetDesign');
+per('virtual-surround', 2006, ['headset-design'], { kind: 'feature', id: 'virtual-surround' }, 'tech.virtualSurround');
+per('anc', 2016, ['headset-design'], { kind: 'feature', id: 'anc' }, 'tech.anc', 0.7);
+per('mic-design', 2000, [], { kind: 'category', id: 'microphone' }, 'tech.micDesign');
+per('webcam-design', 2000, [], { kind: 'category', id: 'webcam' }, 'tech.webcamDesign');
+per('speaker-design', 1985, [], { kind: 'category', id: 'speakers' }, 'tech.speakerDesign', 0.4);
+per('gamepad-design', 1990, [], { kind: 'category', id: 'gamepad' }, 'tech.gamepadDesign');
 
 // --- manufacturing & quality (company-wide modifiers)
 [1985, 1995, 2005, 2015, 2025].forEach((y, i) =>

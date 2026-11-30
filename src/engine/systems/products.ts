@@ -3,7 +3,7 @@
  * Adding a new category means adding a spec type, a calculator, and one entry here.
  */
 import { clamp } from '../core/math';
-import type { CategoryId, GameState, ProductSpec, ProductStats } from '../core/types';
+import type { CategoryId, GameState, PartSpec, PeripheralSpec, ProductSpec, ProductStats } from '../core/types';
 import { yearFrac } from '../core/time';
 import { DIFFICULTY } from '../data/world';
 import type { Capabilities } from './capabilities';
@@ -15,6 +15,7 @@ import { capsOf } from './state';
 import { engineeringPower } from './hr';
 import { computeLaptop, validateLaptop } from './laptop';
 import { computeServer, validateServer } from './server';
+import { computePeripheral, isPeripheralCategory, validatePeripheral } from './peripherals';
 
 export function evaluate(spec: ProductSpec, ctx: DesignContext): { stats: ProductStats; issues: DesignIssue[] } {
   switch (spec.kind) {
@@ -29,7 +30,7 @@ export function evaluate(spec: ProductSpec, ctx: DesignContext): { stats: Produc
     case 'server':
       return computeServer(spec, ctx);
     default:
-      return computePart(spec, ctx);
+      return isPeripheralSpec(spec) ? computePeripheral(spec, ctx) : computePart(spec, ctx);
   }
 }
 
@@ -47,9 +48,11 @@ export function validate(spec: ProductSpec, caps: Capabilities, year: number): D
     case 'server':
       return validateServer(spec, caps, year);
     default:
-      return validatePart(spec, caps, year);
+      return isPeripheralSpec(spec) ? validatePeripheral(spec, caps, year) : validatePart(spec, caps, year);
   }
 }
+
+const isPeripheralSpec = (spec: PartSpec | PeripheralSpec): spec is PeripheralSpec => isPeripheralCategory(spec.kind);
 
 export function categoryOfSpec(spec: ProductSpec): CategoryId {
   return spec.kind;

@@ -13,7 +13,7 @@ Oyun içeriğinin büyük kısmı `src/engine/data/` içinde düz tablolardır. 
 | `world.ts` | Benchmarklar, pazar segmentleri, ülkeler, rakip şirketler, ofisler, bankalar, zorluk, tarihsel krizler, isim havuzları |
 | `src/renderer/i18n/*.ts` | Bütün metinler |
 
-PC parçalarının, dizüstülerin (`LAPTOP_FIELDS`, `systems/laptop.ts`) ve sunucuların (`SERVER_FIELDS`, `systems/server.ts`) alanları aynı şema yapısını kullanır. PC parçalarının alanları ve seçenekleri `src/engine/systems/parts.ts` içindeki `PART_FIELDS` şemasındadır. Yeni bir seçenek eklemek (ör. yeni bir kasa boyutu) için ilgili alana değer, gerekiyorsa `requires` teknolojisi ve iki dile `opt.<alan>.<değer>` çevirisi eklenir; editör, doğrulama ve yapay zekâ tasarımcısı bunu otomatik kullanır. `tests/parts.test.ts` eksik çevirileri yakalar.
+PC parçalarının, çevre birimlerinin (`PERIPHERAL_FIELDS`, `systems/peripherals.ts`, etiketler `per.<kategori>.<alan>`), dizüstülerin (`LAPTOP_FIELDS`, `systems/laptop.ts`) ve sunucuların (`SERVER_FIELDS`, `systems/server.ts`) alanları aynı şema yapısını kullanır. PC parçalarının alanları ve seçenekleri `src/engine/systems/parts.ts` içindeki `PART_FIELDS` şemasındadır. Yeni bir seçenek eklemek (ör. yeni bir kasa boyutu) için ilgili alana değer, gerekiyorsa `requires` teknolojisi ve iki dile `opt.<alan>.<değer>` çevirisi eklenir; editör, doğrulama ve yapay zekâ tasarımcısı bunu otomatik kullanır. `tests/parts.test.ts` ve `tests/peripherals.test.ts` eksik çevirileri yakalar.
 
 Örnek: yeni bir kurgusal rakip eklemek için `COMPETITORS` dizisine `{ id, name, shortName, color, country, city, foundedYear, focus, strategy, size, techLag }` satırı eklemek yeterlidir (parça üreticisi için `parts: true` ve `focus` içinde parça kategorileri).
 

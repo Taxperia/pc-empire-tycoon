@@ -21,18 +21,27 @@ const SAMPLE: Record<CategoryId, ProductSpec> = {
   psu: { kind: 'psu', watts: 750, tier: 'gold', modular: 'full', fanMm: 140, formFactor: 'atx', protections: true },
   case: { kind: 'case', size: 'mid', material: 'glass', airflow: 'mesh', fans: 3, radiatorMm: 240, dustFilters: true, toolless: true, rgb: false },
   cooler: { kind: 'cooler', type: 'tower', heatpipes: 6, radiatorMm: 240, fanMm: 120, fans: 2, copperBase: true, rgb: false },
+  monitor: { kind: 'monitor', sizeIn: 27, aspect: '16:9', panel: 'ips', resolution: 'qhd', refreshHz: 144, hdr: true, adaptiveSync: true, curved: false, usbC: false, speakers: false, stand: 'height', vesa: true, kvm: false },
+  keyboard: { kind: 'keyboard', switchType: 'mechanical', switchFeel: 'tactile', layout: 'tkl', keycaps: 'pbt', caseMat: 'aluminum', connection: 'wired', pollingHz: 1000, hotSwap: true, rapidTrigger: false, gasket: true, macroKeys: false, mediaKeys: true, wristRest: false, rgb: true },
+  mouse: { kind: 'mouse', sensor: 'optical', dpi: 16000, pollingHz: 1000, buttons: 5, weightG: 60, shape: 'ergo', connection: 'wireless24', opticalSwitches: true, ptfeSkates: true, adjustableWeight: false, rgb: false },
+  headset: { kind: 'headset', driverMm: 50, connection: 'wireless24', mic: 'boom', material: 'aluminum', earpads: 'velour', batteryH: 30, anc: false, surround: true, rgb: false },
+  microphone: { kind: 'microphone', capsule: 'condenser', pattern: 'cardioid', sampleKHz: 48, bitDepth: 24, connection: 'usb', stand: 'boom', popFilter: true, shockMount: true, monitorJack: true },
+  webcam: { kind: 'webcam', resolution: 'fhd', fps: 60, sensor: 'medium', fovDeg: 78, mic: 'stereo', autofocus: true, hdr: false, privacyShutter: true, lowLight: true },
+  speakers: { kind: 'speakers', channels: '2.1', watts: 40, driverMm: 100, connection: 'bluetooth', material: 'wood', rgb: false },
+  gamepad: { kind: 'gamepad', layout: 'offset', sticks: 'hall', rumble: 'hd', connection: 'wireless24', pollingHz: 1000, batteryH: 25, triggerStops: true, backButtons: true, textured: true },
 };
 
 /** Categories in the design spec that later phases add (shown honestly as planned, not playable). */
 const PLANNED: Array<{ group: string; items: string[] }> = [
   { group: 'filter.systems', items: ['allInOne', 'handheld', 'nas'] },
-  { group: 'filter.peripherals', items: ['monitor', 'keyboard', 'mouse', 'headset'] },
+  { group: 'filter.peripherals', items: ['wheel', 'ups', 'printer'] },
   { group: 'filter.software', items: ['os', 'software'] },
 ];
 
 const GROUP: Record<CategoryId, string> = {
   cpu: 'filter.components', gpu: 'filter.components', desktop: 'filter.systems', laptop: 'filter.systems', server: 'filter.systems',
   motherboard: 'filter.components', ram: 'filter.components', storage: 'filter.components', psu: 'filter.components', case: 'filter.components', cooler: 'filter.components',
+  monitor: 'filter.peripherals', keyboard: 'filter.peripherals', mouse: 'filter.peripherals', headset: 'filter.peripherals', microphone: 'filter.peripherals', webcam: 'filter.peripherals', speakers: 'filter.peripherals', gamepad: 'filter.peripherals',
 };
 
 export function NewProduct({ state }: { state: GameState }) {

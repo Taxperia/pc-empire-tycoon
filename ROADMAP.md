@@ -40,9 +40,17 @@ v0.2.1 ile rakip PC üreticileri satıştaki gerçek parçaları (oyuncununkiler
 | Mini PC | §20 | 🟡 ayrı editör yok: masaüstünde mini kasa |
 | All-in-One, el tipi, NAS, süper bilgisayar | §20 | ⬜ |
 
-## Aşama 5 – Çevre birimleri · ⬜
+## Aşama 5 – Çevre birimleri · ✅ (v0.4.0)
 
-Monitör (§16), klavye (§17), fare (§18), kulaklık, mikrofon, webcam, hoparlör, gamepad, direksiyon, UPS, yazıcı (§19).
+| Özellik | Spec | Durum |
+|---|---|---|
+| Monitör | §16 | ✅ boyut, en-boy oranı, panel (CRT/TN/VA/IPS/OLED/Mini-LED), çözünürlük, yenileme hızı, ayak, HDR, uyarlanabilir senkron, kavis, USB-C, hoparlör, VESA, KVM. Parlaklık/renk gamı ayrı parametre değil, panel türünden geliyor |
+| Klavye | §17 | ✅ anahtar türü (membran/mekanik/optik/Hall) ve hissi, düzen, tuş kapağı, gövde, bağlantı, yoklama hızı, hot-swap, hızlı tetik, conta montaj, makro/medya tuşu, bilek desteği, RGB. Tuş tuş görsel klavye editörü yok |
+| Fare | §18 | ✅ sensör (top/optik/lazer), DPI, yoklama, tuş sayısı, ağırlık, şekil, bağlantı, optik anahtar, PTFE, ağırlık ayarı, RGB |
+| Kulaklık, mikrofon, webcam, hoparlör, gamepad | §19 | ✅ her biri kendi alanları, benchmarkları ve 3 pazar segmentiyle |
+| Rakipler | §40 | ✅ 6 kurgusal çevre birimi uzmanı (monitör, giriş aygıtları, ses) |
+| Direksiyon seti, UPS, yazıcı | §19 | ⬜ |
+| PC ile paket satış (monitör + klavye + fare) | §19 | ⬜ |
 
 ## Aşama 6 – Şirket operasyonları · ⬜
 
@@ -126,4 +134,4 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 
 ## Sıradaki adım önerisi
 
-Aşama 5: çevre birimleri (monitör, klavye, fare, kulaklık…). Paralelde: kaçan satışların rakiplere yönlenmesi, oyuncunun OEM fiyatını/tedarik anlaşmalarını yönetmesi ve uzun simülasyonlarda performans iyileştirmesi.
+Aşama 6: şirket operasyonları (fabrikalar, tedarik zinciri, depolar, kalite kontrol, garanti). Alternatif: Aşama 5'in eksikleri (direksiyon, UPS, yazıcı, PC ile paket satış). Paralelde: kaçan satışların rakiplere yönlenmesi, oyuncunun OEM fiyatını/tedarik anlaşmalarını yönetmesi ve uzun simülasyonlarda performans iyileştirmesi.

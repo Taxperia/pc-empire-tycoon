@@ -2,7 +2,7 @@
 
 Bilgisayar endüstrisinde geçen, çevrimdışı çalışan bir şirket yönetimi simülasyonu. Küçük bir ev ofisinden başlayıp işlemci, ekran kartı ve hazır bilgisayar tasarlayan, araştırma yapan, personel çalıştıran, üretim siparişi veren ve kurgusal rakiplerle aynı pazarda yarışan bir teknoloji şirketi yönetirsin.
 
-> Durum: **v0.3.0 – Aşama 1–4.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
+> Durum: **v0.4.0 – Aşama 1–5.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
 
 Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları ve görseller kurgusaldır. Gerçek bir oyunun, markanın veya ürünün kopyası değildir.
 
@@ -10,15 +10,15 @@ Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları 
 
 - Yeni oyun sihirbazı: şirket, kurucu (yetenek puanları), başlangıç yılı 1980–2025, sermaye, zorluk, gerçek/alternatif tarih, seed
 - Zaman: 360 günlük takvim, duraklat + 6 hız (Boşluk, 1–6 kısayolları)
-- 178 teknolojilik araştırma ağacı (7 kategori), paralel laboratuvarlar, gerçek tarih kilidi
-- Ürün editörleri: **CPU**, **GPU**, **masaüstü PC**, **anakart**, **RAM**, **SSD/HDD**, **PSU**, **kasa**, **soğutucu**, **dizüstü**, **sunucu** (canlı maliyet / güç / benchmark / uyumluluk / pazar tahmini)
+- 201 teknolojilik araştırma ağacı (8 kategori), paralel laboratuvarlar, gerçek tarih kilidi
+- Ürün editörleri: **CPU**, **GPU**, **masaüstü PC**, **anakart**, **RAM**, **SSD/HDD**, **PSU**, **kasa**, **soğutucu**, **dizüstü**, **sunucu**, **monitör**, **klavye**, **fare**, **kulaklık**, **mikrofon**, **web kamerası**, **hoparlör**, **oyun kumandası** (canlı maliyet / güç / benchmark / uyumluluk / pazar tahmini)
 - PC editörü kendi ve rakip parça ürünlerinden seçer; anakart–işlemci–RAM–kasa–soğutucu uyumluluğu kontrol edilir
 - Rakip PC'ler de gerçek parçalardan kurulur; senin CPU, GPU veya parçan seçilirse her satışta OEM geliri kazanırsın
 - Geliştirme → üretim siparişi → lansman → günlük satış → inceleme puanı
 - Personel (4 departman, moral, işe alma/çıkarma), 11 seviyeli ofis
 - Finans: gelir tablosu, nakit akışı, stok değeri, zarar devri, vergi, 3 banka, krediler, iflas
 - Dünya ekonomisi döngüsü (büyüme/yavaşlama/durgunluk/toparlanma) ve tarihsel şoklar
-- Logit tabanlı pazar (37 segment) ve aynı kurallarla ürün tasarlayan 24 kurgusal rakip (8'i parça üreticisi)
+- Logit tabanlı pazar (61 segment) ve aynı kurallarla ürün tasarlayan 30 kurgusal rakip (8'i parça, 6'sı çevre birimi üreticisi)
 - Haberler, otomatik kayıt, bozuk kayıtta yedekten kurtarma
 - Türkçe ve İngilizce arayüz, koyu / açık / AMOLED tema, arayüz ölçeği
 
