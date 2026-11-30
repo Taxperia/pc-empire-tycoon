@@ -10,6 +10,7 @@ import type { Capabilities } from './capabilities';
 import { computeCpu, validateCpu, type DesignContext, type DesignIssue } from './cpu';
 import { computeGpu, validateGpu } from './gpu';
 import { computePc, validatePc } from './pc';
+import { computePart, validatePart } from './parts';
 import { capsOf } from './state';
 import { engineeringPower } from './hr';
 
@@ -21,6 +22,8 @@ export function evaluate(spec: ProductSpec, ctx: DesignContext): { stats: Produc
       return computeGpu(spec, ctx);
     case 'desktop':
       return computePc(spec, ctx);
+    default:
+      return computePart(spec, ctx);
   }
 }
 
@@ -33,6 +36,8 @@ export function validate(spec: ProductSpec, caps: Capabilities, year: number): D
       return validateGpu(spec, caps);
     case 'desktop':
       return validatePc(spec, caps, year);
+    default:
+      return validatePart(spec, caps, year);
   }
 }
 

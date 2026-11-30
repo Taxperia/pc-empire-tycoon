@@ -224,3 +224,19 @@ export function declinedCost(introCost: number, years: number, decline = 0.7, fl
 export const PRICE_INDEX_ANCHORS: ReadonlyArray<[number, number]> = [
   [1980, 0.48], [1990, 0.76], [2000, 1.0], [2005, 1.13], [2010, 1.27], [2015, 1.38], [2020, 1.5], [2025, 1.82], [2030, 2.0],
 ];
+
+const RAM_ANCHORS: ReadonlyArray<[number, number]> = [
+  [1978, 0.0625 / 1024], [1990, 2 / 1024], [2000, 128 / 1024], [2005, 1], [2010, 4], [2015, 8], [2020, 16], [2025, 32], [2030, 64],
+];
+
+/** Typical system memory of an era (log-interpolated), in GB. */
+export function recommendedRamGB(year: number): number {
+  let prev = RAM_ANCHORS[0] as [number, number];
+  if (year <= prev[0]) return prev[1];
+  for (const a of RAM_ANCHORS) {
+    if (year <= a[0]) return Math.exp(Math.log(prev[1]) + ((Math.log(a[1]) - Math.log(prev[1])) * (year - prev[0])) / (a[0] - prev[0]));
+    prev = a;
+  }
+  return prev[1];
+}
+

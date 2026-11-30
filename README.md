@@ -2,7 +2,7 @@
 
 Bilgisayar endüstrisinde geçen, çevrimdışı çalışan bir şirket yönetimi simülasyonu. Küçük bir ev ofisinden başlayıp işlemci, ekran kartı ve hazır bilgisayar tasarlayan, araştırma yapan, personel çalıştıran, üretim siparişi veren ve kurgusal rakiplerle aynı pazarda yarışan bir teknoloji şirketi yönetirsin.
 
-> Durum: **v0.1.0 – Aşama 1–2 temeli.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
+> Durum: **v0.2.0 – Aşama 1–3.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
 
 Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları ve görseller kurgusaldır. Gerçek bir oyunun, markanın veya ürünün kopyası değildir.
 
@@ -10,13 +10,14 @@ Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları 
 
 - Yeni oyun sihirbazı: şirket, kurucu (yetenek puanları), başlangıç yılı 1980–2025, sermaye, zorluk, gerçek/alternatif tarih, seed
 - Zaman: 360 günlük takvim, duraklat + 6 hız (Boşluk, 1–6 kısayolları)
-- 132 teknolojilik araştırma ağacı (7 kategori), paralel laboratuvarlar, gerçek tarih kilidi
-- Ürün editörleri: **CPU**, **GPU**, **masaüstü PC** (canlı maliyet / güç / benchmark / uyumluluk / pazar tahmini)
+- 160 teknolojilik araştırma ağacı (7 kategori), paralel laboratuvarlar, gerçek tarih kilidi
+- Ürün editörleri: **CPU**, **GPU**, **masaüstü PC**, **anakart**, **RAM**, **SSD/HDD**, **PSU**, **kasa**, **soğutucu** (canlı maliyet / güç / benchmark / uyumluluk / pazar tahmini)
+- PC editörü kendi ve rakip parça ürünlerinden seçer; anakart–işlemci–RAM–kasa–soğutucu uyumluluğu kontrol edilir
 - Geliştirme → üretim siparişi → lansman → günlük satış → inceleme puanı
 - Personel (4 departman, moral, işe alma/çıkarma), 11 seviyeli ofis
 - Finans: gelir tablosu, nakit akışı, stok değeri, zarar devri, vergi, 3 banka, krediler, iflas
 - Dünya ekonomisi döngüsü (büyüme/yavaşlama/durgunluk/toparlanma) ve tarihsel şoklar
-- Logit tabanlı pazar (12 segment) ve aynı kurallarla ürün tasarlayan 16 kurgusal rakip
+- Logit tabanlı pazar (30 segment) ve aynı kurallarla ürün tasarlayan 24 kurgusal rakip (8'i parça üreticisi)
 - Haberler, otomatik kayıt, bozuk kayıtta yedekten kurtarma
 - Türkçe ve İngilizce arayüz, koyu / açık / AMOLED tema, arayüz ölçeği
 

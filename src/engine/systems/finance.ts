@@ -5,7 +5,7 @@
  * Production orders capitalise into inventory; COGS is recognised at sale at average cost.
  */
 import { clamp, finite, sum } from '../core/math';
-import { LEDGER_KEYS, type GameState, type Ledger, type LedgerKey, type Loan, type MonthlyReport } from '../core/types';
+import { CATEGORY_IDS, LEDGER_KEYS, type GameState, type Ledger, type LedgerKey, type Loan, type MonthlyReport } from '../core/types';
 import { BANKS, countryById } from '../data/world';
 import { marketShare } from './market';
 import { currentDate, newId, player, pushNews } from './state';
@@ -177,11 +177,7 @@ export function closeMonth(state: GameState): MonthlyReport {
     debt: totalDebt(state),
     companyValue: 0,
     unitsSold: state.products.filter((x) => x.companyId === p.id).reduce((s, x) => s + x.lastMonthUnits, 0),
-    marketShare: {
-      cpu: marketShare(state, p.id, 'cpu'),
-      gpu: marketShare(state, p.id, 'gpu'),
-      desktop: marketShare(state, p.id, 'desktop'),
-    },
+    marketShare: Object.fromEntries(CATEGORY_IDS.map((c) => [c, marketShare(state, p.id, c)])),
     reputation: p.reputation,
   };
   state.reports.push(report);

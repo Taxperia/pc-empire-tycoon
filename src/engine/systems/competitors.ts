@@ -6,7 +6,7 @@
  */
 import { clamp, round } from '../core/math';
 import { chance, int, pick, range } from '../core/rng';
-import type { CategoryId, Company, GameState, PcSpec, Product, Strategy } from '../core/types';
+import { CATEGORY_IDS, type CategoryId, type Company, type GameState, type PcSpec, type Product, type Strategy } from '../core/types';
 import { memById, storageById, storageMaxGB, STORAGE_SIZES } from '../data/hardware';
 import { COMPETITORS, SEGMENTS, type CompetitorDef } from '../data/world';
 import { designCpu, designGpu, type Tier } from './designs';
@@ -14,12 +14,19 @@ import { discontinue, launchProduct, makeProduct } from './lifecycle';
 import { analyzeMarket, segmentRefPrice } from './market';
 import { componentRef, recommendedRamGB, systemDraw } from './pc';
 import { designContext } from './products';
+import { designPart, isPartCategory } from './parts';
 import { capsOf, currentYear, pushNews } from './state';
 
 const SERIES_WORDS: Record<CategoryId, string[]> = {
   cpu: ['Axon', 'Pulse', 'Titan', 'Volt', 'Quark', 'Strata', 'Helix', 'Onyx'],
   gpu: ['Vortex', 'Prism', 'Nebula', 'Aether', 'Flux', 'Radiant', 'Halo'],
   desktop: ['Forge', 'Atlas', 'Orbit', 'Summit', 'Nova', 'Bastion', 'Vista'],
+  motherboard: ['Anvil', 'Keel', 'Spine', 'Lattice', 'Frame', 'Matrix'],
+  ram: ['Recall', 'Echo', 'Cache', 'Ember', 'Glint', 'Trace'],
+  storage: ['Vault', 'Archive', 'Depot', 'Strata', 'Ledger', 'Silo'],
+  psu: ['Surge', 'Current', 'Ampere', 'Dynamo', 'Flux', 'Spark'],
+  case: ['Shell', 'Citadel', 'Hull', 'Keep', 'Rampart', 'Cube'],
+  cooler: ['Glacier', 'Breeze', 'Tundra', 'Drift', 'Frost', 'Polar'],
 };
 
 const TIER_DIGIT: Record<Tier, number> = { budget: 3, mainstream: 5, enthusiast: 7, pro: 9 };
@@ -46,9 +53,9 @@ const MARGIN: Record<Strategy, number> = {
   aggressive: 1.25,
 };
 
-const CATEGORY_MARGIN: Record<CategoryId, number> = { cpu: 1.45, gpu: 1.15, desktop: 1 };
+const CATEGORY_MARGIN: Record<CategoryId, number> = { cpu: 1.45, gpu: 1.15, desktop: 1, motherboard: 1.1, ram: 1, storage: 1, psu: 1.1, case: 1.15, cooler: 1.2 };
 /** SG&A as a share of revenue (excluding R&D and marketing). */
-const OPEX_SHARE: Record<CategoryId, number> = { cpu: 0.16, gpu: 0.12, desktop: 0.06 };
+const OPEX_SHARE: Record<CategoryId, number> = { cpu: 0.16, gpu: 0.12, desktop: 0.06, motherboard: 0.08, ram: 0.06, storage: 0.07, psu: 0.08, case: 0.08, cooler: 0.08 };
 
 const CYCLE_DAYS: Record<Strategy, number> = {
   premium: 420,
@@ -65,12 +72,20 @@ const TIER_SEGMENT: Record<CategoryId, Record<Tier, string>> = {
   cpu: { budget: 'cpu-budget', mainstream: 'cpu-mainstream', enthusiast: 'cpu-enthusiast', pro: 'cpu-server' },
   gpu: { budget: 'gpu-budget', mainstream: 'gpu-mainstream', enthusiast: 'gpu-enthusiast', pro: 'gpu-pro' },
   desktop: { budget: 'pc-budget', mainstream: 'pc-office', enthusiast: 'pc-gaming', pro: 'pc-workstation' },
+  motherboard: { budget: 'mb-budget', mainstream: 'mb-mainstream', enthusiast: 'mb-enthusiast', pro: 'mb-enthusiast' },
+  ram: { budget: 'ram-budget', mainstream: 'ram-mainstream', enthusiast: 'ram-enthusiast', pro: 'ram-enthusiast' },
+  storage: { budget: 'storage-bulk', mainstream: 'storage-mainstream', enthusiast: 'storage-performance', pro: 'storage-performance' },
+  psu: { budget: 'psu-budget', mainstream: 'psu-mainstream', enthusiast: 'psu-enthusiast', pro: 'psu-enthusiast' },
+  case: { budget: 'case-budget', mainstream: 'case-mainstream', enthusiast: 'case-enthusiast', pro: 'case-enthusiast' },
+  cooler: { budget: 'cooler-budget', mainstream: 'cooler-mainstream', enthusiast: 'cooler-enthusiast', pro: 'cooler-enthusiast' },
 };
 
 export function tiersFor(c: Company): Tier[] {
   const ai = c.ai;
   if (!ai) return [];
   const base = STRATEGY_TIERS[ai.strategy];
+  // Part specialists cover the three DIY segments (their "pro" tier maps to the enthusiast segment).
+  if (ai.focus.every(isPartCategory)) return c.awareness > 0.5 ? ['budget', 'mainstream', 'enthusiast'] : base.filter((t) => t !== 'pro').concat(base.includes('pro') ? ['enthusiast'] : []).filter((t, i, a) => a.indexOf(t) === i);
   return c.awareness > 0.75 ? ['budget', 'mainstream', 'enthusiast', 'pro'] : base;
 }
 
@@ -87,7 +102,7 @@ export function createCompetitor(def: CompetitorDef, startYear: number, priceInd
     city: def.city,
     foundedYear: def.foundedYear,
     isPlayer: false,
-    specialization: def.focus[0] === 'desktop' ? 'pc' : def.focus[0] === 'gpu' ? 'gpu' : 'cpu',
+    specialization: def.parts ? 'general' : def.focus[0] === 'desktop' ? 'pc' : def.focus[0] === 'gpu' ? 'gpu' : 'cpu',
     cash: def.size * maturity * 400_000_000 * priceIndex,
     reputation: round(45 + def.size * 30 * maturity, 1),
     awareness: round(clamp(0.15 + def.size * 0.75 * maturity, 0.05, 0.92), 3),
@@ -147,8 +162,8 @@ function designPcFor(state: GameState, c: Company, tier: Tier): PcSpec | null {
   const spec: PcSpec = {
     kind: 'desktop',
     formFactor: tier === 'enthusiast' || tier === 'pro' ? 'full' : 'mid',
-    cpu: componentRef(cpu, false),
-    gpu: gpu ? componentRef(gpu, false) : null,
+    cpu: componentRef(cpu, false, year),
+    gpu: gpu ? componentRef(gpu, false, year) : null,
     ramGB,
     ramType: mem.id,
     storageType,
@@ -164,6 +179,11 @@ function designPcFor(state: GameState, c: Company, tier: Tier): PcSpec | null {
   return spec;
 }
 
+/** Lowest price a rival accepts: part makers must also cover their overhead. */
+function priceFloor(p: Product): number {
+  return p.stats.unitCost * (isPartCategory(p.category) ? 1.12 + OPEX_SHARE[p.category] : 1.08);
+}
+
 function priceFor(state: GameState, c: Company, p: Product, tier: Tier): number {
   const ai = c.ai;
   if (!ai) return p.stats.unitCost * 1.5;
@@ -171,7 +191,7 @@ function priceFor(state: GameState, c: Company, p: Product, tier: Tier): number 
   const ref = seg ? segmentRefPrice(state, seg) : 100 * state.economy.priceIndex;
   const raw = p.stats.unitCost * MARGIN[ai.strategy] * CATEGORY_MARGIN[p.category];
   const anchored = raw * 0.6 + ref * 0.4;
-  return round(Math.max(p.stats.unitCost * 1.08, clamp(anchored, ref * 0.35, ref * 3)), 2);
+  return round(Math.max(priceFloor(p), clamp(anchored, ref * 0.35, ref * 3)), 2);
 }
 
 export function releaseProduct(state: GameState, c: Company, cat: CategoryId, tier: Tier): Product | null {
@@ -180,7 +200,7 @@ export function releaseProduct(state: GameState, c: Company, cat: CategoryId, ti
   const caps = capsOf(state, c.id);
   if (!caps.categories.has(cat)) return null;
   const ctx = designContext(state, c.id);
-  const spec = cat === 'cpu' ? designCpu(caps, tier, ai.strategy, ctx) : cat === 'gpu' ? designGpu(caps, tier, ai.strategy, ctx) : designPcFor(state, c, tier);
+  const spec = cat === 'cpu' ? designCpu(caps, tier, ai.strategy, ctx) : cat === 'gpu' ? designGpu(caps, tier, ai.strategy, ctx) : cat === 'desktop' ? designPcFor(state, c, tier) : designPart(cat, caps, tier, ctx);
   if (!spec) return null;
   const gen = Math.max(1, currentYear(state) - 1975);
   const word = SERIES_WORDS[cat][(c.name.length + TIER_DIGIT[tier]) % SERIES_WORDS[cat].length] as string;
@@ -228,7 +248,7 @@ export function monthlyCompetitors(state: GameState): void {
       if (!seg) continue;
       const row = seg.products.find((r) => r.product.id === p.id);
       const leader = seg.products.reduce((b, r) => (r.share > b.share ? r : b), { share: 0, utility: -Infinity, product: p });
-      const floor = p.stats.unitCost * 1.05;
+      const floor = isPartCategory(p.category) ? priceFloor(p) : p.stats.unitCost * 1.05;
       const ageYears = (state.day - (p.launchedDay ?? state.day)) / 360;
       let price = p.price * (1 - 0.006 * Math.min(3, ageYears)); // natural price erosion
       if (row && leader.product.id !== p.id && leader.utility > row.utility + 0.3) {
@@ -285,7 +305,7 @@ export function seedCompetitorProducts(state: GameState): void {
   for (const c of state.companies) {
     const ai = c.ai;
     if (!ai) continue;
-    for (const cat of ['cpu', 'gpu', 'desktop'] as CategoryId[]) {
+    for (const cat of CATEGORY_IDS) {
       if (!ai.focus.includes(cat)) continue;
       for (const tier of tiersFor(c)) {
         const p = releaseProduct(state, c, cat, tier);

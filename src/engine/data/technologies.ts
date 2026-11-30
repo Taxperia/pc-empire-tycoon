@@ -198,6 +198,34 @@ add({ id: 'psu-bronze', category: 'systems', year: 2005, prereqs: [], unlocks: [
 add({ id: 'psu-gold', category: 'systems', year: 2008, prereqs: ['psu-bronze'], unlocks: [{ kind: 'feature', id: 'psu-gold' }], name: { key: 'tech.psu', params: { tier: 'Gold' } }, weight: 0.6 });
 add({ id: 'psu-platinum', category: 'systems', year: 2011, prereqs: ['psu-gold'], unlocks: [{ kind: 'feature', id: 'psu-platinum' }], name: { key: 'tech.psu', params: { tier: 'Platinum' } }, weight: 0.6 });
 
+// --- PC parts (phase 3): categories and part-specific features
+add({ id: 'ram-modules', category: 'memory', year: 1978, prereqs: ['mem-FPM'], unlocks: [{ kind: 'category', id: 'ram' }], name: { key: 'tech.ramModules' }, weight: 0.6 });
+add({ id: 'ram-xmp', category: 'memory', year: 2008, prereqs: ['mem-DDR3', 'ram-modules'], unlocks: [{ kind: 'feature', id: 'xmp' }], name: { key: 'tech.xmp' }, weight: 0.7 });
+add({ id: 'storage-hdd', category: 'storage', year: 1978, prereqs: [], unlocks: [{ kind: 'category', id: 'storage' }], name: { key: 'tech.hdd' }, weight: 0.6 });
+add({ id: 'hdd-10k', category: 'storage', year: 2003, prereqs: ['storage-hdd'], unlocks: [{ kind: 'feature', id: 'hdd-10k' }], name: { key: 'tech.hdd10k' }, weight: 0.7 });
+add({ id: 'nand-tlc', category: 'storage', year: 2013, prereqs: ['storage-ssd'], unlocks: [{ kind: 'feature', id: 'nand-tlc' }], name: { key: 'tech.nand', params: { id: 'TLC' } }, weight: 0.8 });
+add({ id: 'nand-qlc', category: 'storage', year: 2018, prereqs: ['nand-tlc'], unlocks: [{ kind: 'feature', id: 'nand-qlc' }], name: { key: 'tech.nand', params: { id: 'QLC' } }, weight: 0.8 });
+const pcie: Array<[number, number]> = [[1, 2004], [2, 2007], [3, 2011], [4, 2019], [5, 2022], [6, 2027]];
+pcie.forEach(([g, y], i) =>
+  add({ id: `pcie-${g}`, category: 'systems', year: y, prereqs: i ? [`pcie-${g - 1}`] : ['board-design'], unlocks: [{ kind: 'feature', id: `pcie-${g}` }], name: { key: 'tech.pcie', params: { n: g } }, weight: 0.8 }),
+);
+add({ id: 'board-design', category: 'systems', year: 1981, prereqs: [], unlocks: [{ kind: 'category', id: 'motherboard' }], name: { key: 'tech.boardDesign' }, weight: 0.7 });
+add({ id: 'board-oc', category: 'systems', year: 1998, prereqs: ['board-design'], unlocks: [{ kind: 'feature', id: 'overclock' }], name: { key: 'tech.boardOc' }, weight: 0.6 });
+add({ id: 'board-wifi', category: 'systems', year: 2003, prereqs: ['board-design'], unlocks: [{ kind: 'feature', id: 'wifi' }], name: { key: 'tech.wifi' }, weight: 0.6 });
+add({ id: 'board-m2', category: 'systems', year: 2015, prereqs: ['storage-nvme', 'pcie-3'], unlocks: [{ kind: 'feature', id: 'm2' }], name: { key: 'tech.m2' }, weight: 0.6 });
+add({ id: 'lan-10g', category: 'systems', year: 2015, prereqs: ['board-design'], unlocks: [{ kind: 'feature', id: 'lan-10g' }], name: { key: 'tech.lan', params: { n: '10' } }, weight: 0.6 });
+add({ id: 'lan-2.5g', category: 'systems', year: 2019, prereqs: ['board-design'], unlocks: [{ kind: 'feature', id: 'lan-2.5g' }], name: { key: 'tech.lan', params: { n: '2.5' } }, weight: 0.5 });
+add({ id: 'psu-design', category: 'systems', year: 1981, prereqs: [], unlocks: [{ kind: 'category', id: 'psu' }], name: { key: 'tech.psuDesign' }, weight: 0.6 });
+add({ id: 'psu-sfx', category: 'systems', year: 2005, prereqs: ['psu-design'], unlocks: [{ kind: 'feature', id: 'psu-sfx' }], name: { key: 'tech.psuSfx' }, weight: 0.5 });
+add({ id: 'psu-modular', category: 'systems', year: 2006, prereqs: ['psu-design'], unlocks: [{ kind: 'feature', id: 'psu-modular' }], name: { key: 'tech.psuModular' }, weight: 0.5 });
+add({ id: 'psu-titanium', category: 'systems', year: 2014, prereqs: ['psu-platinum'], unlocks: [{ kind: 'feature', id: 'psu-titanium' }], name: { key: 'tech.psu', params: { tier: 'Titanium' } }, weight: 0.6 });
+add({ id: 'case-design', category: 'systems', year: 1981, prereqs: [], unlocks: [{ kind: 'category', id: 'case' }], name: { key: 'tech.caseDesign' }, weight: 0.5 });
+add({ id: 'case-glass', category: 'systems', year: 2015, prereqs: ['case-design'], unlocks: [{ kind: 'feature', id: 'case-glass' }], name: { key: 'tech.caseGlass' }, weight: 0.5 });
+add({ id: 'case-mesh', category: 'systems', year: 2016, prereqs: ['case-design'], unlocks: [{ kind: 'feature', id: 'case-mesh' }], name: { key: 'tech.caseMesh' }, weight: 0.5 });
+add({ id: 'rgb', category: 'systems', year: 2016, prereqs: [], unlocks: [{ kind: 'feature', id: 'rgb' }], name: { key: 'tech.rgb' }, weight: 0.5 });
+add({ id: 'cooler-design', category: 'systems', year: 1993, prereqs: [], unlocks: [{ kind: 'category', id: 'cooler' }], name: { key: 'tech.coolerDesign' }, weight: 0.5 });
+add({ id: 'cool-dual', category: 'systems', year: 2009, prereqs: ['cool-tower'], unlocks: [{ kind: 'feature', id: 'cooler-dual' }], name: { key: 'tech.coolDual' }, weight: 0.6 });
+
 // --- manufacturing & quality (company-wide modifiers)
 [1985, 1995, 2005, 2015, 2025].forEach((y, i) =>
   add({ id: `qa-${i + 1}`, category: 'manufacturing', year: y, prereqs: i ? [`qa-${i}`] : [], unlocks: [{ kind: 'quality', value: 4 }], name: { key: 'tech.qa', params: { n: i + 1 } }, weight: 0.8 }),

@@ -52,7 +52,9 @@ export function Dashboard({ state }: { state: GameState }) {
     expenses: Math.round(r.ledger.cogs + operatingExpenses(r.ledger) + r.ledger.interest + r.ledger.tax),
     profit: Math.round(r.netProfit),
   }));
-  const share = CATEGORY_IDS.map((c) => ({ name: t(`cat.${c}`), share: +(((reports[reports.length - 1]?.marketShare[c] ?? 0) * 100).toFixed(2)) }));
+  // Core categories always; part categories once the player sells in them.
+  const shown = CATEGORY_IDS.filter((c) => ['cpu', 'gpu', 'desktop'].includes(c) || state.products.some((x) => x.companyId === state.playerId && x.category === c && x.status === 'onSale'));
+  const share = shown.map((c) => ({ name: t(`cat.${c}`), share: +(((reports[reports.length - 1]?.marketShare[c] ?? 0) * 100).toFixed(2)) }));
   const bestShare = Math.max(0, ...share.map((s) => s.share));
 
   const mine = state.products.filter((x) => x.companyId === p.id);

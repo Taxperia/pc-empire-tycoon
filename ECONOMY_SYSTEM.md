@@ -18,7 +18,8 @@ Bütün para hareketleri `src/engine/systems/finance.ts` üzerinden geçer. Kura
 ## Üretim maliyeti
 
 - **CPU/GPU kalıbı:** kalıp alanı = transistör / süreç yoğunluğu. Wafer başına kalıp sayısı kenar kaybıyla hesaplanır. Verim = e^(−alan · d0), d0 sürecin yaşıyla düşer (yeni süreç = düşük verim). Birim maliyet = wafer maliyeti / iyi kalıp + paketleme + test.
-- **Bellek / depolama:** GB başına maliyet yıllar içinde öğrenme eğrisiyle düşer (`declinedCost`).
+- **Bellek / depolama:** GB başına maliyet yıllar içinde öğrenme eğrisiyle düşer (`declinedCost`). DRAM GB maliyeti 2003'e kadar yılda ×0,6, sonra ×0,82 düşer (taban 0,02 $/GB).
+- **PC parçaları:** malzeme + özellik maliyeti; geliştirme maliyeti = gün × 650 $ × fiyat endeksi. Rakip parça üreticileri maliyetin altına satmaz: taban fiyat = maliyet × (1,12 + faaliyet gideri payı).
 - **Sözleşmeli üretim:** sipariş hacmi arttıkça birim fiyat düşer; teslim süresi hacme bağlı. Siparişler stoğa ortalama maliyetle aktifleştirilir; satışta SMM olarak giderleşir.
 
 ## Pazar (`market.ts`)
@@ -55,10 +56,10 @@ Kariyer modunda nakit 3 ay üst üste eksi → oyun sonu. Rakipler nakit −50M 
 
 ## Rakip ekonomisi
 
-Rakipler aynı maliyet ve pazar kurallarıyla çalışır; gelirlerinin kategoriye göre bir payını (CPU %16, GPU %12, PC %6) faaliyet gideri olarak öder ve ürün fiyatına göre pazarlama yaparlar.
+Rakipler aynı maliyet ve pazar kurallarıyla çalışır; gelirlerinin kategoriye göre bir payını (CPU %16, GPU %12, PC %6; parçalarda kategoriye göre daha düşük) faaliyet gideri olarak öder ve ürün fiyatına göre pazarlama yaparlar.
 
 ## Bilinen eksikler
 
 - Kaçan satışlar rakiplere yönlendirilmiyor.
-- Rakiplere OEM satış (oyuncunun CPU'sunu rakip PC'lerin alması) modellenmedi.
+- Rakiplere OEM satış (oyuncunun CPU'sunu veya parçalarını rakip PC'lerin alması) modellenmedi; rakip PC'ler genel parça kullanır.
 - Döviz, ülke bazlı pazarlar, gümrük ve lojistik Aşama 6–7'de.

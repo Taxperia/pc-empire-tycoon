@@ -13,19 +13,20 @@ Sapma: SQLite yerine sürümlü JSON (gerekçe ve geçiş planı [DATABASE_SCHEM
 
 Personel (4 departman, moral, adaylar), 11 seviye ofis, 132 teknolojilik araştırma ağacı, CPU editörü, geliştirme, sözleşmeli üretim, lansman ve satış, finans ve bankacılık, rakip yapay zekâsı (temel). Ek olarak bu aşamada GPU ve masaüstü PC editörleri de geldi.
 
-## Aşama 3 – Donanım editörleri · 🟡
+## Aşama 3 – Donanım editörleri · ✅ (v0.2.0)
 
 | Özellik | Spec | Durum |
 |---|---|---|
 | GPU | §9 | ✅ (bağlantı noktaları, sürücü/yazılım özellikleri hariç) |
-| Anakart | §10 | ⬜ |
-| RAM | §11 | ⬜ (PC içinde seçilebilir bileşen olarak var) |
-| SSD / HDD | §12 | ⬜ (PC içinde bileşen olarak var) |
-| PSU | §13 | ⬜ (PC içinde bileşen olarak var) |
-| Kasa | §14 | ⬜ (PC içinde 3 form faktörü) |
-| Soğutma | §15 | ⬜ (PC içinde 3 tip, GPU'da 4 tip) |
+| Anakart | §10 | ✅ (bellek türü, form faktörü, yonga seti, VRM, yuvalar, PCIe, M.2, USB, Wi-Fi, LAN, OC, RGB). Soket yok: uyum bellek türü üzerinden |
+| RAM | §11 | ✅ (tür, modül kapasitesi, kit, hız sınıfı, gecikme, soğutucu, ECC, RGB) |
+| SSD / HDD | §12 | ✅ (HDD/SATA SSD/NVMe, kapasite, devir, önbellek, NAND türü, DRAM, kanal, PCIe) |
+| PSU | §13 | ✅ (güç, 80 Plus sınıfı, modülerlik, fan, ATX/SFX, korumalar) |
+| Kasa | §14 | ✅ (boyut, malzeme, hava akışı, fan, radyatör, filtre, aletsiz montaj, RGB) |
+| Soğutma | §15 | ✅ (düşük profil, kule, çift kule, AIO; ısı borusu, radyatör, fan, bakır taban) |
+| PC editörü gerçek parçalardan seçer | §16 | ✅ (kendi ve rakip ürünleri; genel parça seçeneği duruyor) |
 
-Plan: her bileşen bağımsız ürün olur; PC editörü oyuncunun ve rakiplerin bileşen ürünlerinden seçer.
+Bilinen eksikler: parçaların rakip PC üreticilerine OEM satışı yok; yapay zekâ PC üreticileri hâlâ genel parça kullanıyor.
 
 ## Aşama 4 – Bilgisayar sistemleri · 🟡
 
@@ -117,4 +118,4 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 
 ## Sıradaki adım önerisi
 
-Aşama 3: anakart, RAM, SSD, PSU, kasa ve soğutucuyu ayrı ürün editörlerine dönüştürmek; ardından PC editörünü bu ürünlerden seçecek şekilde güncellemek. Paralelde rakiplerin kaçan satışları devralması ve OEM satış.
+Aşama 4: dizüstü, mini PC, iş istasyonu ve sunucu editörleri. Paralelde: parçaların OEM satışı (rakip PC üreticilerinin oyuncunun anakart/RAM/SSD'sini alması), yapay zekâ PC'lerinin gerçek parça kullanması ve kaçan satışların rakiplere yönlenmesi.

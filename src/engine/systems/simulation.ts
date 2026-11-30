@@ -17,7 +17,7 @@ import { closeMarketMonth, dailySales, monthlyBrand } from './market';
 import { dailyResearch } from './research';
 import { player } from './state';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface NewGameOptions {
   company: {
@@ -98,7 +98,9 @@ export function createGame(opts: NewGameOptions): GameState {
 
   // Rivals: existing companies, biggest first, up to the requested count.
   const existing = COMPETITORS.filter((d) => d.foundedYear <= settings.startYear).sort((a, b) => b.size - a.size);
-  for (const def of existing.slice(0, Math.max(0, settings.competitorCount))) {
+  const core = existing.filter((d) => !d.parts).slice(0, Math.max(0, settings.competitorCount));
+  // Part specialists are small and always present so every part market has incumbents.
+  for (const def of [...core, ...existing.filter((d) => d.parts)]) {
     state.companies.push(createCompetitor(def, settings.startYear, economy.priceIndex));
   }
   seedCompetitorProducts(state);

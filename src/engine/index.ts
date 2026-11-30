@@ -10,6 +10,7 @@ export * from './systems/products';
 export * from './systems/cpu';
 export * from './systems/gpu';
 export * from './systems/pc';
+export * from './systems/parts';
 export * from './systems/designs';
 export * from './systems/market';
 export * from './systems/finance';

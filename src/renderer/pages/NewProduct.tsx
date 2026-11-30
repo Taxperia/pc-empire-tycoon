@@ -1,7 +1,7 @@
 /** Product category picker (spec §56) leading into the editor. */
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
-import { CATEGORY_IDS, capsOf, type CategoryId, type CpuSpec, type GameState, type GpuSpec, type PcSpec } from '@engine/index';
+import { CATEGORY_IDS, capsOf, type CategoryId, type GameState, type ProductSpec } from '@engine/index';
 import { ProductArt } from '@/components/ProductArt';
 import { Badge, Segmented, cx } from '@/components/ui';
 import { useTechName } from '@/components/NewsLine';
@@ -9,21 +9,29 @@ import { useT } from '@/i18n';
 import { ProductEditor } from './ProductEditor';
 import { categoryTech } from './editor/locks';
 
-const SAMPLE: Record<CategoryId, CpuSpec | GpuSpec | PcSpec> = {
+const SAMPLE: Record<CategoryId, ProductSpec> = {
   cpu: { kind: 'cpu', target: 'desktop', arch: 'x86-64', uarchGen: 10, nodeNm: 7, cores: 8, smt: true, baseGHz: 3, boostGHz: 4.5, l2KBPerCore: 512, l3MB: 32, memType: 'DDR4', memChannels: 2, tdpW: 105, igpu: false, chiplet: true, cache3d: false, npu: false },
   gpu: { kind: 'gpu', target: 'consumer', uarchGen: 7, nodeNm: 7, shaders: 4096, baseMHz: 1500, boostMHz: 1900, memType: 'GDDR6', vramGB: 8, busWidth: 256, rtCores: true, aiCores: false, cooler: 'axial', fans: 3, tbpW: 250 },
   desktop: { kind: 'desktop', formFactor: 'mid', cpu: null, gpu: { productId: '', companyId: '', name: '', unitCost: 0, powerW: 200, bench: {} }, ramGB: 16, ramType: 'DDR4', storageType: 'nvme', storageGB: 1000, psuW: 650, psuTier: 'gold', cooler: 'tower', os: true },
+  motherboard: { kind: 'motherboard', memType: 'DDR4', formFactor: 'atx', chipset: 'performance', vrmPhases: 12, memSlots: 4, pcieGen: 4, m2Slots: 2, usbPorts: 8, wifi: true, lan: '2.5g', overclock: true, rgb: false },
+  ram: { kind: 'ram', memType: 'DDR4', moduleGB: 16, modules: 2, speedBin: 2, timing: 'standard', heatsink: true, ecc: false, rgb: false },
+  storage: { kind: 'storage', type: 'nvme', capacityGB: 1000, rpm: 7200, cacheMB: 64, nand: 'tlc', dram: true, channels: 8, pcieGen: 4 },
+  psu: { kind: 'psu', watts: 750, tier: 'gold', modular: 'full', fanMm: 140, formFactor: 'atx', protections: true },
+  case: { kind: 'case', size: 'mid', material: 'glass', airflow: 'mesh', fans: 3, radiatorMm: 240, dustFilters: true, toolless: true, rgb: false },
+  cooler: { kind: 'cooler', type: 'tower', heatpipes: 6, radiatorMm: 240, fanMm: 120, fans: 2, copperBase: true, rgb: false },
 };
 
 /** Categories in the design spec that later phases add (shown honestly as planned, not playable). */
 const PLANNED: Array<{ group: string; items: string[] }> = [
-  { group: 'filter.components', items: ['motherboard', 'ram', 'ssd', 'hdd', 'psu', 'case', 'cooler'] },
   { group: 'filter.systems', items: ['laptop', 'server', 'workstation', 'miniPc'] },
   { group: 'filter.peripherals', items: ['monitor', 'keyboard', 'mouse', 'headset'] },
   { group: 'filter.software', items: ['os', 'software'] },
 ];
 
-const GROUP: Record<CategoryId, string> = { cpu: 'filter.components', gpu: 'filter.components', desktop: 'filter.systems' };
+const GROUP: Record<CategoryId, string> = {
+  cpu: 'filter.components', gpu: 'filter.components', desktop: 'filter.systems',
+  motherboard: 'filter.components', ram: 'filter.components', storage: 'filter.components', psu: 'filter.components', case: 'filter.components', cooler: 'filter.components',
+};
 
 export function NewProduct({ state }: { state: GameState }) {
   const t = useT();
@@ -74,7 +82,7 @@ export function NewProduct({ state }: { state: GameState }) {
       </div>
       <div className="rounded-card border border-dashed border-line p-4">
         <div className="mb-3 text-sm font-semibold text-muted">{t('cat.plannedTitle')}</div>
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           {PLANNED.filter((g) => filter === 'all' || g.group === filter).map((g) => (
             <div key={g.group}>
               <div className="mb-1 text-xs uppercase tracking-wide text-muted/70">{t(g.group)}</div>

@@ -27,9 +27,19 @@ Shader sayısı, frekans, bellek türü (SDR → GDDR7, HBM), VRAM, veri yolu, s
 
 ## Masaüstü PC (`systems/pc.ts`)
 
-CPU ve GPU kendi ürünlerinden (üretim maliyetiyle) veya rakiplerin satıştaki ürünlerinden (OEM, %25 indirimli) seçilir. Ayrıca soğutucu, kasa, RAM miktarı, depolama türü/kapasitesi, PSU gücü ve verimlilik sınıfı, işletim sistemi lisansı.
+CPU ve GPU kendi ürünlerinden (üretim maliyetiyle) veya rakiplerin satıştaki ürünlerinden (OEM, %25 indirimli) seçilir. Anakart, soğutucu, kasa, RAM, depolama ve PSU yuvalarının her biri ya **genel parça** (tedarikçiden, eski davranış) ya da satıştaki gerçek bir parça ürünüdür. Parça takılınca o yuvanın genel ayarları gizlenir ve değerler parçadan gelir (`syncPcParts`). İşletim sistemi lisansı ayrıca seçilir.
 
-Uyumluluk kontrolleri: işlemci yok, RAM nesli uyuşmuyor, RAM kapasitesi geçersiz, PSU yetersiz / sınırda, soğutucu yetersiz, kasa ısıyı atamıyor, dönemine göre az RAM, ekran kartı ve iGPU yok (uyarı).
+Uyumluluk kontrolleri: işlemci yok, RAM nesli uyuşmuyor, RAM kapasitesi geçersiz, PSU yetersiz / sınırda, soğutucu yetersiz, kasa ısıyı atamıyor, dönemine göre az RAM, ekran kartı ve iGPU yok (uyarı). Parçalarla ek olarak: anakart bellek türü işlemciyle uyuşmuyor, RAM modülü yuva sayısını aşıyor, anakart kasaya sığmıyor, NVMe için M.2 yuvası yok, VRM işlemciyi zor besliyor (uyarı), radyatör kasaya sığmıyor, ATX PSU mini kasada (uyarı).
+
+## PC parçaları (`systems/parts.ts`)
+
+Altı parça kategorisi (anakart, RAM, SSD/HDD, PSU, kasa, soğutucu) tek bir alan şemasıyla (`PART_FIELDS`) tanımlanır. Her alanın adımı (tasarım / ek özellikler), kontrol türü, biçimi ve seçenekleri vardır; seçenekler yıla bağlı olabilir ve bir teknolojiye kilitlenebilir. Aynı şema şunları besler:
+
+- editör arayüzü (`PartOptions.tsx`): alanlar, kilit açıklamaları, biçimlendirme;
+- doğrulama (`validatePart`): seçenek var mı, araştırıldı mı, ek kurallar (OC için performans yonga seti, SFX en fazla 1000 W);
+- otomatik tasarımcı (`designPart`): şablonlar ve yapay zekâ rakipler için katman başına seçenek aralığından pay alır.
+
+Hesaplayıcılar her parçayı benchmark'lara, maliyete, güce, ısıya ve dayanıklılığa çevirir: VRM fazı başına ~25 W, PSU verimi sınıfa göre %72–92, kasa ve soğutucu ısı atma kapasitesi (W), RAM hız çarpanı ve SSD sıralı hızı PC hesaplarına `ComponentRef.attrs` ile taşınır.
 
 Çıktılar: sistem oyun / ofis / içerik üretimi testleri, sistem gücü, birim maliyet.
 
@@ -39,4 +49,4 @@ Uyumluluk kontrolleri: işlemci yok, RAM nesli uyuşmuyor, RAM kapasitesi geçer
 
 ## Planlanan editörler
 
-Anakart, RAM, SSD/HDD, PSU, kasa, soğutma (Aşama 3); dizüstü, sunucu, iş istasyonu (Aşama 4); monitör, klavye, fare ve diğer çevre birimleri (Aşama 5); işletim sistemi ve yazılım (Aşama 8). Bkz. [ROADMAP.md](ROADMAP.md).
+Dizüstü, sunucu, iş istasyonu (Aşama 4); monitör, klavye, fare ve diğer çevre birimleri (Aşama 5); işletim sistemi ve yazılım (Aşama 8). Bkz. [ROADMAP.md](ROADMAP.md).

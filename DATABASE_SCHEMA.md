@@ -18,7 +18,9 @@ Tarayıcıda (`npm run dev`) aynı içerik localStorage'a yazılır.
 
 ## Format
 
-Kayıt dosyası `GameState` nesnesinin kendisidir (JSON); kök düzeyindeki `version` alanı kayıt sürümünü taşır (şu an `1`).
+Kayıt dosyası `GameState` nesnesinin kendisidir (JSON); kök düzeyindeki `version` alanı kayıt sürümünü taşır (şu an `2`).
+
+Sürüm geçişleri: `0→1` pazar birikimi alanı; `1→2` (v0.2.0) parça kategorileri: başlangıçtan önceki yıllara ait parça teknolojileri araştırılmış sayılır, kurulmuş olması gereken parça üreticisi rakipler dünyaya eklenir. PC ürünleri isteğe bağlı `spec.parts` alanında takılı parça referanslarını (`ComponentRef` + `attrs`) taşır.
 
 `deserialize`: sürüm oyunun bildiğinden yeniyse reddeder, eskiyse `MIGRATIONS` zincirini sırayla uygular, ardından `validateState` zorunlu alanları ve oyuncu şirketini kontrol eder, nakit/stok/fiyat gibi sayıları sonlu ve geçerli değerlere çeker. Ana dosya okunamazsa `.bak` denenir ve kullanıcıya bildirilir.
 

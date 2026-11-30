@@ -1,7 +1,7 @@
 /** Market analysis and competitors (spec §34, §40, §59 first slice). */
 import { useMemo, useState } from 'react';
 import { BENCHMARKS, CATEGORY_IDS, analyzeMarket, marketShare, type CategoryId, type GameState } from '@engine/index';
-import { Badge, Bar, Card, Segmented, cx } from '@/components/ui';
+import { Badge, Bar, Card, Select, cx } from '@/components/ui';
 import { NewsLine } from '@/components/NewsLine';
 import { useT } from '@/i18n';
 import { compact, int, money, pct } from '@/lib/format';
@@ -22,11 +22,11 @@ export function Market({ state }: { state: GameState }) {
     <div className="animate-in space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-semibold">{t('nav.market')}</h2>
-        <div className="w-96">
-          <Segmented<CategoryId> value={cat} onChange={setCat} options={CATEGORY_IDS.map((c) => ({ value: c, label: t(`cat.${c}`) }))} />
+        <div className="w-72">
+          <Select<CategoryId> value={cat} onChange={setCat} options={CATEGORY_IDS.map((c) => ({ value: c, label: t(`cat.${c}`) }))} />
         </div>
       </div>
-      <div className="grid grid-cols-4 gap-3">
+      <div className={cx('grid gap-3', views.length === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
         {views.map((v) => (
           <Card key={v.segment.id}>
             <div className="text-xs text-muted">{t(`seg.${v.segment.id}`)}</div>

@@ -1,8 +1,11 @@
 import type { RngState } from './rng';
 
 /** Product categories implemented in the engine. New categories plug in through the registry in systems/products. */
-export type CategoryId = 'cpu' | 'gpu' | 'desktop';
-export const CATEGORY_IDS: readonly CategoryId[] = ['cpu', 'gpu', 'desktop'];
+export type CategoryId = 'cpu' | 'gpu' | 'desktop' | 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler';
+export const CATEGORY_IDS: readonly CategoryId[] = ['cpu', 'gpu', 'desktop', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'];
+/** Stand-alone PC parts (phase 3). They sell to the DIY market and can be fitted into systems. */
+export type PartCategory = 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler';
+export const PART_CATEGORIES: readonly PartCategory[] = ['motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'];
 
 export type GameMode = 'career' | 'sandbox';
 export type HistoryMode = 'historical' | 'alternative';
@@ -165,7 +168,84 @@ export interface ComponentRef {
   igpu?: boolean;
   powerW: number;
   bench: Record<string, number>;
+  /** Part attributes a system needs for compatibility and performance (see systems/parts). */
+  attrs?: Record<string, number | string>;
 }
+
+export interface MotherboardSpec {
+  kind: 'motherboard';
+  memType: string;
+  formFactor: 'itx' | 'matx' | 'atx' | 'eatx';
+  chipset: 'basic' | 'mainstream' | 'performance' | 'workstation';
+  vrmPhases: number;
+  memSlots: number;
+  pcieGen: number; // 0 = legacy expansion bus
+  m2Slots: number;
+  usbPorts: number;
+  wifi: boolean;
+  lan: '1g' | '2.5g' | '10g';
+  overclock: boolean;
+  rgb: boolean;
+}
+
+export interface RamSpec {
+  kind: 'ram';
+  memType: string;
+  moduleGB: number;
+  modules: number;
+  speedBin: number; // 0 = standard speed, 1..3 faster bins
+  timing: 'relaxed' | 'standard' | 'tight';
+  heatsink: boolean;
+  ecc: boolean;
+  rgb: boolean;
+}
+
+export interface StorageSpec {
+  kind: 'storage';
+  type: string; // storage id: hdd | sata_ssd | nvme
+  capacityGB: number;
+  rpm: number; // HDD only
+  cacheMB: number; // HDD only
+  nand: 'slc' | 'mlc' | 'tlc' | 'qlc'; // SSD only
+  dram: boolean; // SSD only
+  channels: number; // SSD only
+  pcieGen: number; // NVMe only
+}
+
+export interface PsuSpec {
+  kind: 'psu';
+  watts: number;
+  tier: 'basic' | 'bronze' | 'gold' | 'platinum' | 'titanium';
+  modular: 'none' | 'semi' | 'full';
+  fanMm: number;
+  formFactor: 'atx' | 'sfx';
+  protections: boolean;
+}
+
+export interface CaseSpec {
+  kind: 'case';
+  size: 'mini' | 'mid' | 'full';
+  material: 'steel' | 'aluminum' | 'glass';
+  airflow: 'closed' | 'vented' | 'mesh';
+  fans: number;
+  radiatorMm: number;
+  dustFilters: boolean;
+  toolless: boolean;
+  rgb: boolean;
+}
+
+export interface CoolerSpec {
+  kind: 'cooler';
+  type: 'lowProfile' | 'tower' | 'dualTower' | 'aio';
+  heatpipes: number; // air coolers
+  radiatorMm: number; // AIO
+  fanMm: number;
+  fans: number;
+  copperBase: boolean;
+  rgb: boolean;
+}
+
+export type PartSpec = MotherboardSpec | RamSpec | StorageSpec | PsuSpec | CaseSpec | CoolerSpec;
 
 export interface PcSpec {
   kind: 'desktop';
@@ -177,12 +257,14 @@ export interface PcSpec {
   storageType: string;
   storageGB: number;
   psuW: number;
-  psuTier: 'basic' | 'bronze' | 'gold' | 'platinum';
+  psuTier: 'basic' | 'bronze' | 'gold' | 'platinum' | 'titanium';
   cooler: 'stock' | 'tower' | 'aio';
   os: boolean;
+  /** Real part products fitted into the system. A missing slot uses a generic part. */
+  parts?: Partial<Record<PartCategory, ComponentRef>>;
 }
 
-export type ProductSpec = CpuSpec | GpuSpec | PcSpec;
+export type ProductSpec = CpuSpec | GpuSpec | PcSpec | PartSpec;
 
 export interface ProductStats {
   /** Named in-game benchmark scores (original suites; see data/benchmarks). */

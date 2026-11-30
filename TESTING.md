@@ -25,9 +25,19 @@ npm run build       # tip kontrolü + üretim derlemesi
 | Uçtan uca | Şirket kur → işe al → araştır → CPU tasarla → geliştir → üret → sat → kaydet → yükle → aynı sonuç |
 | Kayıt | Bozuk veya gelecek sürüm kayıt reddediliyor |
 
+## Parça testleri (`tests/parts.test.ts`, 10 test)
+
+| Alan | Ne doğrulanıyor |
+|---|---|
+| Parça tasarımcısı | 1985, 1995, 2005, 2015, 2025'te her kategori ve katman için hatasız tasarım, sonlu istatistikler, pozitif maliyet |
+| Kilitler | Araştırılmamış seçenek (ör. 2000'de Titanium PSU) reddediliyor |
+| PC + parçalar | Anakart–işlemci bellek türü ve kasa–anakart boyut uyuşmazlığı yakalanıyor |
+| Kayıt geçişi | Sürüm 1 kayıt, parça teknolojileri ve parça üreticileriyle sürüm 2'ye yükseliyor |
+| Çeviri kapsamı | Her parça alanı, seçenek, teknoloji, benchmark ve segment iki dilde de çevrili |
+
 ## Arayüz testi
 
-v0.1'de arayüz, Playwright + headless Chrome ile elle yazılmış bir senaryoyla denendi: yeni oyun → işe alım → CPU tasarımı → geliştirme → sipariş → lansman → satış; tüm sayfalarda konsol hatası yok; İngilizce arayüzde çevrilmemiş anahtar yok. Bu senaryonun depoya kalıcı E2E testi olarak eklenmesi planlı (Aşama 10).
+v0.2'de parça editörleri (RAM, PSU, anakart: tüm adımlar) ve PC editöründe parça seçimi Türkçe ve İngilizce olarak aynı yöntemle denendi; ham anahtar sızıntısı ve sayfa hatası yok. v0.1'de arayüz, Playwright + headless Chrome ile elle yazılmış bir senaryoyla denendi: yeni oyun → işe alım → CPU tasarımı → geliştirme → sipariş → lansman → satış; tüm sayfalarda konsol hatası yok; İngilizce arayüzde çevrilmemiş anahtar yok. Bu senaryonun depoya kalıcı E2E testi olarak eklenmesi planlı (Aşama 10).
 
 ## Yeni özellik eklerken
 

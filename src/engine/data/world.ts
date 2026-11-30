@@ -27,6 +27,20 @@ export const BENCHMARKS: readonly BenchmarkDef[] = [
   { id: 'sysGaming', category: 'desktop', unit: 'pts' },
   { id: 'sysOffice', category: 'desktop', unit: 'pts' },
   { id: 'sysCreate', category: 'desktop', unit: 'pts' },
+  { id: 'boardFeatures', category: 'motherboard', unit: 'pts' },
+  { id: 'boardPower', category: 'motherboard', unit: 'pts' },
+  { id: 'ramWork', category: 'ram', unit: 'pts' },
+  { id: 'ramSpeed', category: 'ram', unit: 'pts' },
+  { id: 'storMix', category: 'storage', unit: 'pts' },
+  { id: 'storSeq', category: 'storage', unit: 'pts' },
+  { id: 'storRand', category: 'storage', unit: 'pts' },
+  { id: 'storCap', category: 'storage', unit: 'pts' },
+  { id: 'psuScore', category: 'psu', unit: 'pts' },
+  { id: 'psuPower', category: 'psu', unit: 'pts' },
+  { id: 'caseCooling', category: 'case', unit: 'pts' },
+  { id: 'caseBuild', category: 'case', unit: 'pts' },
+  { id: 'coolCapacity', category: 'cooler', unit: 'pts' },
+  { id: 'coolQuiet', category: 'cooler', unit: 'pts' },
 ];
 
 // ---------------------------------------------------------------- market segments
@@ -66,6 +80,26 @@ export const SEGMENTS: readonly SegmentDef[] = [
   { id: 'pc-office', category: 'desktop', baseUnits: 3_200_000, refPrice: 700, bench: { sysOffice: 1 }, expect: 0.6, perfW: 1.4, priceW: 2.2, brandW: 1.3, qualityW: 1.3, efficiencyW: 0.5 },
   { id: 'pc-gaming', category: 'desktop', baseUnits: 1_300_000, refPrice: 1400, bench: { sysGaming: 0.8, sysCreate: 0.2 }, expect: 0.9, perfW: 2.8, priceW: 1.4, brandW: 1.0, qualityW: 0.8, efficiencyW: 0.1 },
   { id: 'pc-workstation', category: 'desktop', baseUnits: 400_000, refPrice: 3000, bench: { sysCreate: 0.8, sysOffice: 0.2 }, expect: 0.9, perfW: 2.6, priceW: 1.0, brandW: 1.4, qualityW: 1.4, efficiencyW: 0.2 },
+
+  // DIY part markets (upgrades and self-built systems).
+  { id: 'mb-budget', category: 'motherboard', baseUnits: 2_200_000, refPrice: 70, bench: { boardFeatures: 1 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.8, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'mb-mainstream', category: 'motherboard', baseUnits: 1_800_000, refPrice: 130, bench: { boardFeatures: 0.7, boardPower: 0.3 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 1.0, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'mb-enthusiast', category: 'motherboard', baseUnits: 500_000, refPrice: 300, bench: { boardFeatures: 0.5, boardPower: 0.5 }, expect: 0.95, perfW: 3.0, priceW: 1.2, brandW: 1.2, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'ram-budget', category: 'ram', baseUnits: 3_000_000, refPrice: 45, bench: { ramWork: 1 }, expect: 0.45, perfW: 1.4, priceW: 3.0, brandW: 0.6, qualityW: 0.6, efficiencyW: 0 },
+  { id: 'ram-mainstream', category: 'ram', baseUnits: 2_400_000, refPrice: 100, bench: { ramWork: 0.6, ramSpeed: 0.4 }, expect: 0.7, perfW: 2.2, priceW: 2.0, brandW: 0.8, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'ram-enthusiast', category: 'ram', baseUnits: 600_000, refPrice: 240, bench: { ramSpeed: 0.7, ramWork: 0.3 }, expect: 0.95, perfW: 3.0, priceW: 1.3, brandW: 1.0, qualityW: 0.9, efficiencyW: 0 },
+  { id: 'storage-bulk', category: 'storage', baseUnits: 2_800_000, refPrice: 70, bench: { storCap: 1 }, expect: 0.5, perfW: 1.6, priceW: 2.6, brandW: 0.8, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'storage-mainstream', category: 'storage', baseUnits: 2_600_000, refPrice: 110, bench: { storMix: 1 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 1.0, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'storage-performance', category: 'storage', baseUnits: 700_000, refPrice: 230, bench: { storSeq: 0.5, storRand: 0.5 }, expect: 0.95, perfW: 3.0, priceW: 1.3, brandW: 1.1, qualityW: 1.1, efficiencyW: 0 },
+  { id: 'psu-budget', category: 'psu', baseUnits: 1_800_000, refPrice: 35, bench: { psuPower: 1 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.6, qualityW: 0.8, efficiencyW: 0 },
+  { id: 'psu-mainstream', category: 'psu', baseUnits: 1_500_000, refPrice: 75, bench: { psuScore: 1 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 1.0, qualityW: 1.2, efficiencyW: 0 },
+  { id: 'psu-enthusiast', category: 'psu', baseUnits: 450_000, refPrice: 180, bench: { psuScore: 1 }, expect: 0.95, perfW: 2.8, priceW: 1.2, brandW: 1.2, qualityW: 1.4, efficiencyW: 0 },
+  { id: 'case-budget', category: 'case', baseUnits: 1_800_000, refPrice: 40, bench: { caseCooling: 1 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.6, qualityW: 0.6, efficiencyW: 0 },
+  { id: 'case-mainstream', category: 'case', baseUnits: 1_500_000, refPrice: 80, bench: { caseCooling: 0.6, caseBuild: 0.4 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 0.9, qualityW: 0.9, efficiencyW: 0 },
+  { id: 'case-enthusiast', category: 'case', baseUnits: 450_000, refPrice: 180, bench: { caseBuild: 0.5, caseCooling: 0.5 }, expect: 0.95, perfW: 2.8, priceW: 1.2, brandW: 1.1, qualityW: 1.0, efficiencyW: 0 },
+  { id: 'cooler-budget', category: 'cooler', baseUnits: 1_200_000, refPrice: 22, bench: { coolCapacity: 1 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.6, qualityW: 0.6, efficiencyW: 0 },
+  { id: 'cooler-mainstream', category: 'cooler', baseUnits: 1_000_000, refPrice: 50, bench: { coolCapacity: 0.6, coolQuiet: 0.4 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 0.9, qualityW: 0.9, efficiencyW: 0 },
+  { id: 'cooler-enthusiast', category: 'cooler', baseUnits: 400_000, refPrice: 130, bench: { coolCapacity: 0.6, coolQuiet: 0.4 }, expect: 0.95, perfW: 2.8, priceW: 1.2, brandW: 1.1, qualityW: 1.0, efficiencyW: 0 },
 ];
 
 /** Era price level per category relative to year-2000 prices (early PCs were luxury items). */
@@ -73,6 +107,12 @@ export const ERA_PRICE: Record<CategoryId, ReadonlyArray<[number, number]>> = {
   cpu: [[1978, 1], [2030, 1]],
   gpu: [[1978, 1], [2030, 1]],
   desktop: [[1978, 4], [1990, 2.2], [2000, 1], [2010, 0.9], [2030, 0.9]],
+  motherboard: [[1978, 2.5], [1995, 1.2], [2000, 1], [2030, 1.1]],
+  ram: [[1978, 4], [1995, 2], [2000, 1.5], [2005, 1], [2030, 1]],
+  storage: [[1978, 4], [1995, 1.6], [2000, 1], [2030, 1]],
+  psu: [[1978, 1.5], [2000, 1], [2030, 1.1]],
+  case: [[1978, 1.5], [2000, 1], [2030, 1.1]],
+  cooler: [[1978, 1], [2030, 1.2]],
 };
 
 /** Technology adoption of each category over time (logistic midpoint & slope in years). */
@@ -80,6 +120,12 @@ export const ADOPTION: Record<CategoryId, { mid: number; slope: number; growth: 
   cpu: { mid: 1994, slope: 5, growth: 0.012 },
   gpu: { mid: 2001, slope: 3.5, growth: 0.02 },
   desktop: { mid: 1993, slope: 5, growth: 0.004 },
+  motherboard: { mid: 1996, slope: 4, growth: 0.004 },
+  ram: { mid: 1992, slope: 5, growth: 0.008 },
+  storage: { mid: 1993, slope: 5, growth: 0.012 },
+  psu: { mid: 1997, slope: 4, growth: 0.004 },
+  case: { mid: 1997, slope: 4, growth: 0.004 },
+  cooler: { mid: 2001, slope: 4, growth: 0.01 },
 };
 
 // ---------------------------------------------------------------- countries
@@ -128,6 +174,8 @@ export interface CompetitorDef {
   /** Relative size at founding: drives starting cash, awareness and reputation. */
   size: number; // 0.2..1
   techLag: number;
+  /** Part specialist: added on top of the selected number of core rivals. */
+  parts?: boolean;
 }
 
 export const COMPETITORS: readonly CompetitorDef[] = [
@@ -147,6 +195,15 @@ export const COMPETITORS: readonly CompetitorDef[] = [
   { id: 'nimbus', name: 'Nimbus PC', shortName: 'NPC', color: '#06B6D4', country: 'NL', city: 'Eindhoven', foundedYear: 2004, focus: ['desktop'], strategy: 'efficiency', size: 0.3, techLag: 1 },
   { id: 'arclight', name: 'Arclight Graphics', shortName: 'ARC', color: '#D946EF', country: 'CA', city: 'Toronto', foundedYear: 1985, focus: ['gpu'], strategy: 'premium', size: 0.45, techLag: 1 },
   { id: 'tessara', name: 'Tessara Labs', shortName: 'TSL', color: '#10B981', country: 'IL', city: 'Haifa', foundedYear: 2012, focus: ['cpu', 'gpu'], strategy: 'research', size: 0.3, techLag: 0 },
+  // Part specialists: always present in addition to the chosen number of core rivals.
+  { id: 'mnemos', name: 'Mnemos Memory', shortName: 'MNM', color: '#F43F5E', country: 'KR', city: 'Seoul', foundedYear: 1983, focus: ['ram'], strategy: 'budget', size: 0.35, techLag: 0, parts: true },
+  { id: 'ferrite', name: 'Ferrite Storage', shortName: 'FRS', color: '#78716C', country: 'US', city: 'Boston', foundedYear: 1979, focus: ['storage'], strategy: 'enterprise', size: 0.4, techLag: 0, parts: true },
+  { id: 'pyxis', name: 'Pyxis Data', shortName: 'PYX', color: '#38BDF8', country: 'TW', city: 'Hsinchu', foundedYear: 2009, focus: ['storage', 'ram'], strategy: 'aggressive', size: 0.25, techLag: 0, parts: true },
+  { id: 'voltaris', name: 'Voltaris Power', shortName: 'VLT', color: '#FACC15', country: 'TW', city: 'Taipei', foundedYear: 1984, focus: ['psu'], strategy: 'efficiency', size: 0.25, techLag: 0, parts: true },
+  { id: 'frostline', name: 'Frostline Thermal', shortName: 'FRT', color: '#67E8F9', country: 'DE', city: 'Hamburg', foundedYear: 1994, focus: ['cooler'], strategy: 'premium', size: 0.2, techLag: 0, parts: true },
+  { id: 'monolith', name: 'Monolith Chassis', shortName: 'MCH', color: '#A3A3A3', country: 'TW', city: 'Taichung', foundedYear: 1986, focus: ['case', 'psu'], strategy: 'budget', size: 0.25, techLag: 0, parts: true },
+  { id: 'keystone', name: 'Keystone Mainboards', shortName: 'KMB', color: '#2DD4BF', country: 'TW', city: 'Taipei', foundedYear: 1986, focus: ['motherboard'], strategy: 'gamer', size: 0.35, techLag: 0, parts: true },
+  { id: 'orbis', name: 'Orbis Electronics', shortName: 'ORB', color: '#FB923C', country: 'CN', city: 'Shenzhen', foundedYear: 1992, focus: ['motherboard', 'cooler', 'case'], strategy: 'aggressive', size: 0.3, techLag: 1, parts: true },
 ];
 
 // ---------------------------------------------------------------- offices

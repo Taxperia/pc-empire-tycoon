@@ -203,5 +203,8 @@ export function computeCpu(spec: CpuSpec, ctx: DesignContext): CpuDerived {
 /** Memory cost per GB at a given year, used by systems and by the editor's memory hints. */
 export function memoryCostPerGB(memType: string, year: number, priceIndex: number): number {
   const m = memById(memType);
-  return declinedCost(m.costPerGB, year - m.year, 0.7, 0.15) * priceIndex;
+  // DRAM prices fell ~40%/year until the early 2000s and ~18%/year since.
+  let f = 1;
+  for (let y = m.year + 1; y <= year; y++) f *= y < 2003 ? 0.6 : 0.82;
+  return m.costPerGB * Math.max(0.02, f) * priceIndex;
 }

@@ -4,7 +4,17 @@
  */
 import { finite } from '../core/math';
 import type { GameState } from '../core/types';
+import { TECHS } from '../data/technologies';
+import { COMPETITORS } from '../data/world';
+import { createCompetitor } from './competitors';
 import { SAVE_VERSION } from './simulation';
+
+/** Technologies added with the phase-3 part categories (save version 2). */
+const PHASE3_TECHS = new Set([
+  'ram-modules', 'ram-xmp', 'storage-hdd', 'hdd-10k', 'nand-tlc', 'nand-qlc', 'pcie-1', 'pcie-2', 'pcie-3', 'pcie-4', 'pcie-5', 'pcie-6',
+  'board-design', 'board-oc', 'board-wifi', 'board-m2', 'lan-10g', 'lan-2.5g', 'psu-design', 'psu-sfx', 'psu-modular', 'psu-titanium',
+  'case-design', 'case-glass', 'case-mesh', 'rgb', 'cooler-design', 'cool-dual',
+]);
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 
@@ -12,6 +22,18 @@ type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 const MIGRATIONS: Record<number, Migration> = {
   // 0 -> 1: pre-release saves had no market accumulator.
   0: (raw) => ({ ...raw, market: { units: {}, current: {}, totalUnits: {}, ...(raw.market as object) }, version: 1 }),
+  // 1 -> 2: PC part categories. Older companies get the new public technologies and the part specialists join the world.
+  1: (raw) => {
+    const s = raw as unknown as GameState;
+    const year = s.settings.startYear + Math.floor(s.day / 360);
+    const known = new Set(s.researched);
+    for (const t of TECHS) if (PHASE3_TECHS.has(t.id) && t.year < year) known.add(t.id);
+    const companies = [...s.companies];
+    for (const def of COMPETITORS) {
+      if (def.parts && def.foundedYear <= year && !companies.some((c) => c.id === def.id)) companies.push(createCompetitor(def, year, s.economy.priceIndex));
+    }
+    return { ...raw, researched: [...known], companies, version: 2 };
+  },
 };
 
 export function serialize(state: GameState): string {

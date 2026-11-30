@@ -1,7 +1,8 @@
 /** Product portfolio and product detail (spec §58–59). */
 import { Package, Rocket, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BENCHMARKS, orderQuote, suggestedPrice, type GameState, type Product } from '@engine/index';
+import { BENCHMARKS, PART_FIELDS, isFieldVisible, orderQuote, suggestedPrice, type GameState, type Product } from '@engine/index';
+import { formatPartValue, partFieldLabel } from './editor/PartOptions';
 import { ProductArt } from '@/components/ProductArt';
 import { Badge, Bar, Button, Card, Empty, Field, NumberInput, Progress, Stat, Tabs, cx } from '@/components/ui';
 import { useT } from '@/i18n';
@@ -26,7 +27,12 @@ function SpecTable({ p }: { p: Product }) {
       [t('gpu.memType'), s.memType], [t('gpu.vram'), memSize(s.vramGB)], [t('gpu.bus'), `${s.busWidth}-bit`], [t('gpu.cooler'), t(`gpu.cooler.${s.cooler}`)], [t('gpu.tbp'), `${s.tbpW} W`],
       [t('gpu.rt'), s.rtCores ? '✓' : '—'], [t('gpu.ai'), s.aiCores ? '✓' : '—'],
     );
+  } else if (s.kind !== 'desktop') {
+    for (const f of PART_FIELDS[s.kind]) {
+      if (isFieldVisible(s, f)) rows.push([partFieldLabel(t, s.kind, f.key), formatPartValue(t, f, (s as unknown as Record<string, unknown>)[f.key])]);
+    }
   } else {
+    for (const [cat, ref] of Object.entries(s.parts ?? {})) if (ref) rows.push([t(`cat.${cat}`), ref.name]);
     rows.push(
       [t('pc.cpu'), s.cpu?.name ?? '—'], [t('pc.gpu'), s.gpu?.name ?? (s.cpu?.igpu ? t('pc.useIgpu') : t('pc.basicGraphics'))], [t('pc.ram', { type: s.ramType }), memSize(s.ramGB)],
       [t('pc.storageType'), `${t(`storage.${s.storageType}`)} · ${storageSize(s.storageGB)}`], [t('pc.psu'), `${s.psuW} W ${t(`pc.psu.${s.psuTier}`)}`], [t('pc.case'), t(`pc.case.${s.formFactor}`)], [t('pc.os'), s.os ? '✓' : '—'],

@@ -41,7 +41,10 @@ Durumlar: **Planlandı** · **Geliştiriliyor** · **Test ediliyor** · **Tamaml
 | Canlı pazar tahmini (segment, inceleme, satış) | Test ediliyor |
 | Parametrik SVG ürün görselleri | Tamamlandı |
 | Özgün benchmark paketleri (16 test) | Tamamlandı |
-| Anakart, RAM, SSD, HDD, PSU, kasa, soğutucu editörleri | Planlandı |
+| Anakart, RAM, SSD/HDD, PSU, kasa, soğutucu editörleri | Tamamlandı |
+| PC editöründe gerçek parça seçimi ve parça uyumluluğu | Tamamlandı |
+| Parça pazarı dengesi (fiyat, segment, rakip parça üreticileri) | Test ediliyor |
+| Parçaların rakip PC üreticilerine OEM satışı | Planlandı |
 | Dizüstü, sunucu, iş istasyonu, mini PC | Planlandı |
 | Monitör, klavye, fare ve diğer çevre birimleri | Planlandı |
 | İşletim sistemi ve yazılım | Planlandı |

@@ -2,6 +2,24 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
+## [0.2.0] – 2026-11-30
+
+Aşama 3: PC parçaları.
+
+### Eklendi
+- Anakart, RAM, SSD/HDD, PSU, kasa ve CPU soğutucu ürün editörleri (şema tabanlı; tasarım ve ek özellik adımları, kilitler, canlı tahmin)
+- Her parça için parametrik SVG görseli
+- PC editöründe her yuva için genel parça ya da kendi/rakip parça ürünü seçimi; 7 yeni parça uyumluluk kontrolü
+- 28 yeni teknoloji (PCIe 1–6, NAND TLC/QLC, Wi-Fi, 10G/2.5G LAN, modüler/SFX/Titanium PSU, cam/mesh kasa, RGB, çift kule soğutucu…)
+- 14 yeni benchmark, 18 yeni pazar segmenti, 8 kurgusal parça üreticisi rakip
+- Pazar ekranında kategori seçici; genel bakışta satış yapılan parça kategorilerinin pazar payı
+- Parça testleri (her dönemde geçerli tasarım, parça uyumluluğu, kayıt geçişi, çeviri kapsamı)
+
+### Değişti
+- Kayıt sürümü 2 (eski kayıtlar otomatik yükseltilir)
+- DRAM maliyet eğrisi ve rakip parça fiyat tabanı yeniden dengelendi
+- PSU sınıflarına Titanium eklendi
+
 ## [0.1.0] – 2026-11-30
 
 İlk oynanabilir temel (Aşama 1–2).
