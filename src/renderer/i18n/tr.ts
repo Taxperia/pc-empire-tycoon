@@ -890,4 +890,7 @@ export const tr: Record<string, string> = {
   'pc.partFitted': "gerçek ürün",
   'pc.genericPart': "Genel parça (tedarikçiden)",
   'pc.psu.titanium': "Titanium",
+  // OEM supply
+  'product.oem': "OEM: rakip sistemlerde {n} adet (geçen ay {m}), gelir {v}",
+  'product.oemUsers': "Kullanan sistemler: {list}",
 };

@@ -329,6 +329,12 @@ export interface Product {
   missedUnits: number;
   /** AI products are produced to order; the player's need inventory. */
   infiniteStock: boolean;
+  /** Units sold to other companies' PCs as an OEM component (optional: added in v0.3). */
+  oemUnitsSold?: number;
+  oemRevenue?: number;
+  oemMonthUnits?: number;
+  oemMonthRevenue?: number;
+  oemLastMonthUnits?: number;
 }
 
 // ---------------------------------------------------------------- economy & finance

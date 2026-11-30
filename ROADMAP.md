@@ -26,7 +26,7 @@ Personel (4 departman, moral, adaylar), 11 seviye ofis, 132 teknolojilik araşt�
 | Soğutma | §15 | ✅ (düşük profil, kule, çift kule, AIO; ısı borusu, radyatör, fan, bakır taban) |
 | PC editörü gerçek parçalardan seçer | §16 | ✅ (kendi ve rakip ürünleri; genel parça seçeneği duruyor) |
 
-Bilinen eksikler: parçaların rakip PC üreticilerine OEM satışı yok; yapay zekâ PC üreticileri hâlâ genel parça kullanıyor.
+v0.2.1 ile rakip PC üreticileri satıştaki gerçek parçaları (oyuncununkiler dahil) kullanıyor ve her PC satışında bileşen üreticisine OEM geliri gidiyor.
 
 ## Aşama 4 – Bilgisayar sistemleri · 🟡
 
@@ -118,4 +118,4 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 
 ## Sıradaki adım önerisi
 
-Aşama 4: dizüstü, mini PC, iş istasyonu ve sunucu editörleri. Paralelde: parçaların OEM satışı (rakip PC üreticilerinin oyuncunun anakart/RAM/SSD'sini alması), yapay zekâ PC'lerinin gerçek parça kullanması ve kaçan satışların rakiplere yönlenmesi.
+Aşama 4: dizüstü, mini PC, iş istasyonu ve sunucu editörleri. Paralelde: kaçan satışların rakiplere yönlenmesi ve oyuncunun OEM fiyatını/tedarik anlaşmalarını kendisinin yönetmesi.

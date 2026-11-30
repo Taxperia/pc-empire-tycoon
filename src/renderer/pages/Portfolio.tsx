@@ -1,7 +1,7 @@
 /** Product portfolio and product detail (spec §58–59). */
 import { Package, Rocket, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BENCHMARKS, PART_FIELDS, isFieldVisible, orderQuote, suggestedPrice, type GameState, type Product } from '@engine/index';
+import { BENCHMARKS, PART_FIELDS, isFieldVisible, orderQuote, pcComponents, suggestedPrice, type GameState, type Product } from '@engine/index';
 import { formatPartValue, partFieldLabel } from './editor/PartOptions';
 import { ProductArt } from '@/components/ProductArt';
 import { Badge, Bar, Button, Card, Empty, Field, NumberInput, Progress, Stat, Tabs, cx } from '@/components/ui';
@@ -185,6 +185,7 @@ function Detail({ p, state }: { p: Product; state: GameState }) {
             <Stat label={t('product.review')} value={p.reviewScore !== null ? `${p.reviewScore.toFixed(1)}/10` : '—'} tone={p.reviewScore !== null ? (p.reviewScore >= 7 ? 'ok' : p.reviewScore < 4.5 ? 'bad' : undefined) : undefined} />
           </div>
           {p.missedUnits > 0 && <div className="mt-2 text-xs text-warn">{t('product.missed', { n: int(p.missedUnits) })}</div>}
+          <OemLine p={p} state={state} />
         </div>
       </div>
       <div className="px-4">
@@ -251,6 +252,22 @@ export function Portfolio({ state }: { state: GameState }) {
         </div>
       </div>
       {current && <Detail p={current} state={state} />}
+    </div>
+  );
+}
+
+/** Systems from other companies that use this product as a component, and what they bought. */
+function OemLine({ p, state }: { p: Product; state: GameState }) {
+  const t = useT();
+  const users = state.products.filter(
+    (x) => x.status === 'onSale' && x.spec.kind === 'desktop' && x.companyId !== p.companyId && pcComponents(x.spec).some((r) => r.productId === p.id),
+  );
+  if (p.category === 'desktop' || (!users.length && !p.oemUnitsSold)) return null;
+  const names = users.slice(0, 4).map((x) => x.name).join(', ') + (users.length > 4 ? ` +${users.length - 4}` : '');
+  return (
+    <div className="mt-2 text-xs text-muted">
+      {t('product.oem', { n: int(p.oemUnitsSold ?? 0), m: int(p.oemLastMonthUnits ?? 0), v: money(p.oemRevenue ?? 0) })}
+      {users.length > 0 && <> · {t('product.oemUsers', { list: names })}</>}
     </div>
   );
 }

@@ -6,15 +6,15 @@
  */
 import { clamp, round } from '../core/math';
 import { chance, int, pick, range } from '../core/rng';
-import { CATEGORY_IDS, type CategoryId, type Company, type GameState, type PcSpec, type Product, type Strategy } from '../core/types';
+import { CATEGORY_IDS, type CategoryId, type Company, type ComponentRef, type GameState, type PartCategory, type PcSpec, type Product, type Strategy } from '../core/types';
 import { memById, storageById, storageMaxGB, STORAGE_SIZES } from '../data/hardware';
 import { COMPETITORS, SEGMENTS, type CompetitorDef } from '../data/world';
 import { designCpu, designGpu, type Tier } from './designs';
 import { discontinue, launchProduct, makeProduct } from './lifecycle';
 import { analyzeMarket, segmentRefPrice } from './market';
-import { componentRef, recommendedRamGB, systemDraw } from './pc';
+import { componentRef, recommendedRamGB, syncPcParts, systemDraw, validatePc } from './pc';
 import { designContext } from './products';
-import { designPart, isPartCategory } from './parts';
+import { CASE_FITS, designPart, isPartCategory, partAttrs } from './parts';
 import { capsOf, currentYear, pushNews } from './state';
 
 const SERIES_WORDS: Record<CategoryId, string[]> = {
@@ -141,7 +141,8 @@ function designPcFor(state: GameState, c: Company, tier: Tier): PcSpec | null {
   const caps = capsOf(state, c.id);
   const year = currentYear(state);
   const pi = state.economy.priceIndex;
-  const onSale = state.products.filter((p) => p.status === 'onSale' && p.companyId !== state.playerId && p.companyId !== c.id);
+  // Rivals buy from everyone, the player included, as long as the player has stock to ship.
+  const onSale = state.products.filter((p) => p.status === 'onSale' && p.companyId !== c.id && (p.infiniteStock || p.inventory > 0));
   const cpus = onSale.filter((p) => p.spec.kind === 'cpu' && p.spec.target === 'desktop');
   const gpus = onSale.filter((p) => p.spec.kind === 'gpu');
   const exp = { budget: 1, mainstream: 1.2, enthusiast: 2, pro: 2.5 }[tier];
@@ -176,7 +177,56 @@ function designPcFor(state: GameState, c: Company, tier: Tier): PcSpec | null {
   const cpuW = cpu.stats.powerW;
   spec.cooler = cpuW > 200 && caps.features.has('cooler-aio') ? 'aio' : cpuW > 95 && caps.features.has('cooler-tower') ? 'tower' : 'stock';
   spec.psuW = Math.max(150, Math.ceil((systemDraw(spec) * 1.4) / 50) * 50);
-  return spec;
+  return fitParts(state, spec, onSale, tier, segRef, caps, year);
+}
+
+const PART_BENCH: Record<PartCategory, string> = {
+  motherboard: 'boardFeatures', ram: 'ramSpeed', storage: 'storMix', psu: 'psuScore', case: 'caseCooling', cooler: 'coolCapacity',
+};
+const PART_BUDGET: Record<PartCategory, number> = { motherboard: 0.14, ram: 0.12, storage: 0.12, psu: 0.09, case: 0.08, cooler: 0.07 };
+
+/**
+ * Rival system builders fit real part products (from part makers or the player) where one fits the
+ * design; any slot without a suitable product keeps a generic part. A combination that fails the
+ * compatibility check falls back to generic parts entirely.
+ */
+function fitParts(state: GameState, base: PcSpec, onSale: Product[], tier: Tier, segRef: number, caps: ReturnType<typeof capsOf>, year: number): PcSpec {
+  const exp = { budget: 0.6, mainstream: 1, enthusiast: 1.6, pro: 2 }[tier];
+  const cpuMem = base.cpu?.memType;
+  const cpuW = base.cpu?.powerW ?? 0;
+  const attrs = new Map<string, Record<string, number | string>>();
+  const a = (p: Product) => {
+    let v = attrs.get(p.id);
+    if (!v) attrs.set(p.id, (v = partAttrs(p.spec as Parameters<typeof partAttrs>[0], year)));
+    return v;
+  };
+  const choose = (cat: PartCategory, ok: (x: Record<string, number | string>) => boolean): Product | null =>
+    pickComponent(onSale.filter((p) => p.category === cat && ok(a(p))), PART_BENCH[cat], exp, segRef * PART_BUDGET[cat] * 1.6);
+
+  const parts: NonNullable<PcSpec['parts']> = {};
+  const ref = (p: Product): ComponentRef => componentRef(p, false, year);
+  const cs = choose('case', (x) => x.size === base.formFactor);
+  if (cs) parts.case = ref(cs);
+  const fits = CASE_FITS[base.formFactor];
+  const board = choose('motherboard', (x) => x.memType === cpuMem && fits.includes(x.formFactor as never) && Number(x.vrmW) >= cpuW);
+  if (board) parts.motherboard = ref(board);
+  const ramWant = base.ramGB;
+  const slots = board ? Number(a(board).memSlots) : 8;
+  const ram = choose('ram', (x) => x.memType === cpuMem && Number(x.modules) <= slots && Number(x.totalGB) >= ramWant / 2 && Number(x.totalGB) <= ramWant * 2);
+  if (ram) parts.ram = ref(ram);
+  const m2 = board ? Number(a(board).m2Slots) > 0 : true;
+  const storage = choose('storage', (x) => (x.type === base.storageType || (x.type === 'nvme' ? m2 : true)) && (x.type !== 'nvme' || m2));
+  if (storage) parts.storage = ref(storage);
+  const radMax = cs ? Number(a(cs).radiatorMm) : 360;
+  const cooler = cpuW > 0 ? choose('cooler', (x) => Number(x.capacity) >= cpuW * 1.1 && Number(x.radiatorMm) <= radMax) : null;
+  if (cooler) parts.cooler = ref(cooler);
+  const draw = systemDraw(syncPcParts({ ...base, parts }));
+  const psu = choose('psu', (x) => Number(x.watts) >= draw * 1.3 && Number(x.watts) <= draw * 3 && x.formFactor === 'atx');
+  if (psu) parts.psu = ref(psu);
+  if (!Object.keys(parts).length) return base;
+  const fitted = syncPcParts({ ...base, parts });
+  if (validatePc(fitted, caps, year).some((i) => i.level === 'error')) return base;
+  return fitted;
 }
 
 /** Lowest price a rival accepts: part makers must also cover their overhead. */
@@ -262,12 +312,12 @@ export function monthlyCompetitors(state: GameState): void {
     }
 
     // 3) Expenses, R&D and solvency.
-    const revenue = mine.reduce((s, p) => s + p.monthUnits * p.price, 0);
+    const revenue = mine.reduce((s, p) => s + p.monthUnits * p.price + (p.oemMonthRevenue ?? 0), 0);
     const def = COMPETITORS.find((d) => d.id === c.id);
     const size = def?.size ?? 0.4;
     const fixed = size * 3_000_000 * state.economy.priceIndex;
     const rd = revenue * (ai.strategy === 'research' ? 0.14 : 0.08);
-    const opexShare = mine.reduce((s, p) => s + p.monthUnits * p.price * OPEX_SHARE[p.category], 0);
+    const opexShare = mine.reduce((s, p) => s + (p.monthUnits * p.price + (p.oemMonthRevenue ?? 0)) * OPEX_SHARE[p.category], 0);
     const marketing = mine.reduce((s, p) => s + p.marketingPerMonth, 0);
     c.cash -= fixed + rd + marketing + opexShare;
     if (c.cash < -size * 50_000_000 * state.economy.priceIndex) {
@@ -302,11 +352,12 @@ function spawnEntrants(state: GameState): void {
 
 /** World setup: give every rival an initial, staggered product line-up. */
 export function seedCompetitorProducts(state: GameState): void {
-  for (const c of state.companies) {
-    const ai = c.ai;
-    if (!ai) continue;
-    for (const cat of CATEGORY_IDS) {
-      if (!ai.focus.includes(cat)) continue;
+  // Systems are built from components that already exist, so desktops go last.
+  const order = [...CATEGORY_IDS.filter((c) => c !== 'desktop'), 'desktop' as const];
+  for (const cat of order) {
+    for (const c of state.companies) {
+      const ai = c.ai;
+      if (!ai || !ai.focus.includes(cat)) continue;
       for (const tier of tiersFor(c)) {
         const p = releaseProduct(state, c, cat, tier);
         if (!p) continue;
@@ -316,12 +367,6 @@ export function seedCompetitorProducts(state: GameState): void {
         ai.lastRelease[cat] = -age;
       }
     }
-  }
-  // Desktop makers need components that exist: run a second pass after CPUs/GPUs are on sale.
-  for (const c of state.companies) {
-    if (!c.ai?.focus.includes('desktop')) continue;
-    const hasPc = state.products.some((p) => p.companyId === c.id && p.category === 'desktop');
-    if (!hasPc) for (const tier of tiersFor(c)) releaseProduct(state, c, 'desktop', tier);
   }
   state.news = [];
 }

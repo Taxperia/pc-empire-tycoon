@@ -44,7 +44,8 @@ Durumlar: **Planlandı** · **Geliştiriliyor** · **Test ediliyor** · **Tamaml
 | Anakart, RAM, SSD/HDD, PSU, kasa, soğutucu editörleri | Tamamlandı |
 | PC editöründe gerçek parça seçimi ve parça uyumluluğu | Tamamlandı |
 | Parça pazarı dengesi (fiyat, segment, rakip parça üreticileri) | Test ediliyor |
-| Parçaların rakip PC üreticilerine OEM satışı | Planlandı |
+| Rakip PC'lerin gerçek parça kullanması ve OEM satışı (oyuncu dahil) | Test ediliyor |
+| OEM fiyatını ve tedarik anlaşmalarını oyuncunun yönetmesi | Planlandı |
 | Dizüstü, sunucu, iş istasyonu, mini PC | Planlandı |
 | Monitör, klavye, fare ve diğer çevre birimleri | Planlandı |
 | İşletim sistemi ve yazılım | Planlandı |

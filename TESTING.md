@@ -25,13 +25,14 @@ npm run build       # tip kontrolü + üretim derlemesi
 | Uçtan uca | Şirket kur → işe al → araştır → CPU tasarla → geliştir → üret → sat → kaydet → yükle → aynı sonuç |
 | Kayıt | Bozuk veya gelecek sürüm kayıt reddediliyor |
 
-## Parça testleri (`tests/parts.test.ts`, 10 test)
+## Parça testleri (`tests/parts.test.ts`, 11 test)
 
 | Alan | Ne doğrulanıyor |
 |---|---|
 | Parça tasarımcısı | 1985, 1995, 2005, 2015, 2025'te her kategori ve katman için hatasız tasarım, sonlu istatistikler, pozitif maliyet |
 | Kilitler | Araştırılmamış seçenek (ör. 2000'de Titanium PSU) reddediliyor |
 | PC + parçalar | Anakart–işlemci bellek türü ve kasa–anakart boyut uyuşmazlığı yakalanıyor |
+| OEM | Rakip sistemler gerçek parça kullanıyor; oyuncunun parçası stoktan düşüyor, en az maliyetinden satılıyor |
 | Kayıt geçişi | Sürüm 1 kayıt, parça teknolojileri ve parça üreticileriyle sürüm 2'ye yükseliyor |
 | Çeviri kapsamı | Her parça alanı, seçenek, teknoloji, benchmark ve segment iki dilde de çevrili |
 

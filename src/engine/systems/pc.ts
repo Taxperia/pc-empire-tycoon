@@ -23,6 +23,9 @@ const COOLER_LIMIT: Record<PcSpec['cooler'], number> = { stock: 95, tower: 200, 
 /** OEM price when buying another company's component. */
 export const OEM_DISCOUNT = 0.75;
 
+/** OEM price for another company's component: list price minus the OEM discount, never below cost + 25% (the maker still has overhead and R&D to pay). */
+export const oemPrice = (p: Product): number => Math.max(p.price * OEM_DISCOUNT, p.stats.unitCost * 1.25);
+
 export function componentRef(p: Product, ownerIsBuyer: boolean, year = 2000): ComponentRef {
   const spec = p.spec;
   const part = spec.kind !== 'cpu' && spec.kind !== 'gpu' && spec.kind !== 'desktop';
@@ -30,7 +33,7 @@ export function componentRef(p: Product, ownerIsBuyer: boolean, year = 2000): Co
     productId: p.id,
     companyId: p.companyId,
     name: p.name,
-    unitCost: round(ownerIsBuyer ? p.stats.unitCost : p.price * OEM_DISCOUNT, 2),
+    unitCost: round(ownerIsBuyer ? p.stats.unitCost : oemPrice(p), 2),
     memType: spec.kind === 'cpu' ? spec.memType : undefined,
     igpu: spec.kind === 'cpu' ? spec.igpu : undefined,
     powerW: p.stats.powerW,

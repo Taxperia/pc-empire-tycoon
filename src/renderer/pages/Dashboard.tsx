@@ -60,7 +60,7 @@ export function Dashboard({ state }: { state: GameState }) {
   const mine = state.products.filter((x) => x.companyId === p.id);
   const dev = mine.filter((x) => x.status === 'development');
   const top = mine.filter((x) => x.status === 'onSale').sort((a, b) => b.lastMonthUnits - a.lastMonthUnits).slice(0, 5);
-  const lowStock = mine.filter((x) => x.status === 'onSale' && x.inventory < x.lastMonthUnits * 0.5);
+  const lowStock = mine.filter((x) => x.status === 'onSale' && x.inventory < (x.lastMonthUnits + (x.oemLastMonthUnits ?? 0)) * 0.5);
   const morale = state.employees.length ? state.employees.reduce((s, e) => s + e.morale, 0) / state.employees.length : null;
 
   return (

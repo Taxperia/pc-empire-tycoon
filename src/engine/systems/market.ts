@@ -7,7 +7,7 @@
 import { clamp, finite, logistic, median } from '../core/math';
 import { next } from '../core/rng';
 import { DAYS_PER_MONTH, yearFrac } from '../core/time';
-import type { CategoryId, Company, GameState, Product } from '../core/types';
+import type { CategoryId, Company, ComponentRef, GameState, PcSpec, Product } from '../core/types';
 import { ADOPTION, DIFFICULTY, ERA_PRICE, SEGMENTS, type SegmentDef } from '../data/world';
 import { recordPlayerSale } from './finance';
 
@@ -109,6 +109,7 @@ function stochasticRound(state: GameState, x: number): number {
 export function dailySales(state: GameState): void {
   const views = analyzeMarket(state);
   const companies = new Map(state.companies.map((c) => [c.id, c]));
+  const byId = new Map(state.products.map((p) => [p.id, p]));
   for (const v of views) {
     const daily = v.size / DAYS_PER_MONTH;
     for (const row of v.products) {
@@ -134,7 +135,48 @@ export function dailySales(state: GameState): void {
       bucket[p.category] = (bucket[p.category] ?? 0) + sold;
       if (company.isPlayer) recordPlayerSale(state, revenue, sold * unitCost);
       else company.cash += revenue - sold * unitCost;
+      if (p.spec.kind === 'desktop') supplyComponents(state, p, sold, byId, companies);
     }
+  }
+}
+
+/** Every component in a system: processor, graphics card and fitted parts. */
+export function pcComponents(spec: PcSpec): ComponentRef[] {
+  return [spec.cpu, spec.gpu, ...Object.values(spec.parts ?? {})].filter((r): r is ComponentRef => !!r);
+}
+
+/**
+ * OEM supply: when a system sells, each component bought from another company is sold by its
+ * maker at the OEM price agreed when the system was designed. The player's components come out of
+ * their stock; if the shelf is empty the system maker falls back to a generic part and the player
+ * loses that sale. Rivals build to order.
+ */
+function supplyComponents(state: GameState, pc: Product, units: number, byId: Map<string, Product>, companies: Map<string, Company>): void {
+  if (pc.spec.kind !== 'desktop') return;
+  for (const ref of pcComponents(pc.spec)) {
+    if (ref.companyId === pc.companyId) continue;
+    const part = byId.get(ref.productId);
+    const maker = companies.get(ref.companyId);
+    if (!part || !maker || maker.bankrupt) continue;
+    let n = units;
+    if (!part.infiniteStock) {
+      n = Math.min(units, part.inventory);
+      part.missedUnits += units - n;
+      if (n <= 0) continue;
+      part.inventory -= n;
+    }
+    const revenue = n * ref.unitCost;
+    const unitCost = part.infiniteStock ? part.stats.unitCost : part.avgUnitCost;
+    part.oemUnitsSold = (part.oemUnitsSold ?? 0) + n;
+    part.oemRevenue = (part.oemRevenue ?? 0) + revenue;
+    part.oemMonthUnits = (part.oemMonthUnits ?? 0) + n;
+    part.oemMonthRevenue = (part.oemMonthRevenue ?? 0) + revenue;
+    part.revenue += revenue;
+    part.grossProfit += revenue - n * unitCost;
+    const bucket = (state.market.current[maker.id] ??= {});
+    bucket[part.category] = (bucket[part.category] ?? 0) + n;
+    if (maker.isPlayer) recordPlayerSale(state, revenue, n * unitCost);
+    else maker.cash += revenue - n * unitCost;
   }
 }
 
@@ -200,6 +242,11 @@ export function closeMarketMonth(state: GameState): void {
   for (const p of state.products) {
     p.lastMonthUnits = p.monthUnits;
     p.monthUnits = 0;
+    if (p.oemMonthUnits !== undefined) {
+      p.oemLastMonthUnits = p.oemMonthUnits;
+      p.oemMonthUnits = 0;
+      p.oemMonthRevenue = 0;
+    }
     p.missedUnits = 0;
   }
 }

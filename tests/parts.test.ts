@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceDays, applyCommand, componentRef, designContext, player,
   capabilitiesOf, capsOf, computePart, deserialize, designPart, PART_CATEGORIES, PART_FIELDS, serialize, techsUpToYear, validatePart,
   validatePc, type ComponentRef, type GameState, type PcSpec,
 } from '../src/engine';
@@ -65,6 +66,27 @@ describe('PC with fitted parts', () => {
     const keys = validatePc(spec, caps, 2020).map((i) => i.key);
     expect(keys).toContain('issue.pcBoardMem');
     expect(keys).toContain('issue.pcBoardFit');
+  });
+});
+
+describe('OEM supply', () => {
+  it('rival systems fit real parts and pay the maker of each component', () => {
+    const s = newGame({ startYear: 2010 });
+    const rivalPcs = s.products.filter((p) => p.category === 'desktop' && p.status === 'onSale');
+    expect(rivalPcs.some((p) => Object.keys((p.spec as PcSpec).parts ?? {}).length > 0)).toBe(true);
+
+    const spec = designPart('ram', capsOf(s, s.playerId), 'mainstream', designContext(s, s.playerId))!;
+    const id = (applyCommand(s, { type: 'product.create', spec, name: 'Kit', series: '' }) as { id: string }).id;
+    const ram = s.products.find((p) => p.id === id)!;
+    Object.assign(ram, { status: 'onSale', launchedDay: s.day, inventory: 1_000_000, avgUnitCost: ram.stats.unitCost, price: ram.stats.unitCost * 1.4 });
+    const pc = rivalPcs[0]!;
+    (pc.spec as PcSpec).parts = { ...(pc.spec as PcSpec).parts, ram: componentRef(ram, false, 2010) };
+    const cash = player(s).cash;
+    advanceDays(s, 20);
+    expect(ram.oemUnitsSold ?? 0).toBeGreaterThan(0);
+    expect(ram.inventory).toBeLessThan(1_000_000);
+    expect(ram.oemRevenue! / ram.oemUnitsSold!).toBeGreaterThanOrEqual(ram.stats.unitCost);
+    expect(player(s).cash).toBeGreaterThan(cash - 1_000_000);
   });
 });
 

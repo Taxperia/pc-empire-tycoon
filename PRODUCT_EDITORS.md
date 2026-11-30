@@ -45,6 +45,8 @@ Hesaplayıcılar her parçayı benchmark'lara, maliyete, güce, ısıya ve dayan
 
 ## Rakipler aynı editörü kullanır
 
+Rakip PC'ler de gerçek parçalardan kurulur (`fitParts`): kasa, anakart (bellek türü, form faktörü, VRM), RAM (yuva, kapasite), depolama (M.2), soğutucu (güç, radyatör) ve PSU (güç) uyumlu olanlar arasından seçilir; birleşim uyumluluk kontrolünden geçmezse genel parçalara dönülür.
+
 `designs.ts` içindeki `designCpu/designGpu` (ve PC karşılığı) hem şablonları hem rakip yapay zekâsının ürünlerini üretir; dönemin TDP zarfı ve teknoloji seviyesiyle sınırlıdır.
 
 ## Planlanan editörler

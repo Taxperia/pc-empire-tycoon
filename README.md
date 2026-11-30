@@ -2,7 +2,7 @@
 
 Bilgisayar endüstrisinde geçen, çevrimdışı çalışan bir şirket yönetimi simülasyonu. Küçük bir ev ofisinden başlayıp işlemci, ekran kartı ve hazır bilgisayar tasarlayan, araştırma yapan, personel çalıştıran, üretim siparişi veren ve kurgusal rakiplerle aynı pazarda yarışan bir teknoloji şirketi yönetirsin.
 
-> Durum: **v0.2.0 – Aşama 1–3.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
+> Durum: **v0.2.1 – Aşama 1–3.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
 
 Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları ve görseller kurgusaldır. Gerçek bir oyunun, markanın veya ürünün kopyası değildir.
 
@@ -13,6 +13,7 @@ Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları 
 - 160 teknolojilik araştırma ağacı (7 kategori), paralel laboratuvarlar, gerçek tarih kilidi
 - Ürün editörleri: **CPU**, **GPU**, **masaüstü PC**, **anakart**, **RAM**, **SSD/HDD**, **PSU**, **kasa**, **soğutucu** (canlı maliyet / güç / benchmark / uyumluluk / pazar tahmini)
 - PC editörü kendi ve rakip parça ürünlerinden seçer; anakart–işlemci–RAM–kasa–soğutucu uyumluluğu kontrol edilir
+- Rakip PC'ler de gerçek parçalardan kurulur; senin CPU, GPU veya parçan seçilirse her satışta OEM geliri kazanırsın
 - Geliştirme → üretim siparişi → lansman → günlük satış → inceleme puanı
 - Personel (4 departman, moral, işe alma/çıkarma), 11 seviyeli ofis
 - Finans: gelir tablosu, nakit akışı, stok değeri, zarar devri, vergi, 3 banka, krediler, iflas

@@ -2,6 +2,18 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
+## [0.2.1] – 2026-11-30
+
+### Eklendi
+- Rakip PC üreticileri satıştaki gerçek parçaları kullanıyor (oyuncunun stoğu olan ürünleri dahil)
+- OEM satışı: bir sistem satıldıkça içindeki CPU, GPU ve parçaların üreticisi gelir elde ediyor; oyuncunun bileşenleri stoktan düşüyor
+- Portföyde OEM satış adedi, geliri ve ürünü kullanan rakip sistemler
+- OEM testi
+
+### Değişti
+- OEM fiyatına maliyet + %25 tabanı
+- Başlangıçta rakip PC'ler, parçalar piyasaya çıktıktan sonra tasarlanıyor
+
 ## [0.2.0] – 2026-11-30
 
 Aşama 3: PC parçaları.

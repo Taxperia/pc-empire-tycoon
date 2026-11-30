@@ -890,4 +890,7 @@ export const en: Record<string, string> = {
   'pc.partFitted': "real product",
   'pc.genericPart': "Generic part (from a supplier)",
   'pc.psu.titanium': "Titanium",
+  // OEM supply
+  'product.oem': "OEM: {n} units in rival systems (last month {m}), revenue {v}",
+  'product.oemUsers': "Used in: {list}",
 };

@@ -58,8 +58,11 @@ Kariyer modunda nakit 3 ay üst üste eksi → oyun sonu. Rakipler nakit −50M 
 
 Rakipler aynı maliyet ve pazar kurallarıyla çalışır; gelirlerinin kategoriye göre bir payını (CPU %16, GPU %12, PC %6; parçalarda kategoriye göre daha düşük) faaliyet gideri olarak öder ve ürün fiyatına göre pazarlama yaparlar.
 
+## OEM tedarik
+
+Rakip PC üreticileri sistem tasarlarken satıştaki CPU, GPU ve parçalardan (oyuncunun stoğu olan ürünleri dahil) fiyat/performansa göre seçer; uygun ürün yoksa o yuvada genel parça kalır. OEM fiyatı tasarım anında sabitlenir: liste fiyatının %75'i, ama maliyetin %25 üstünden az değil. Sistem her satıldığında her bileşen üreticisi o kadar adet satmış olur: rakipler siparişe göre üretir, oyuncunun bileşeni stoktan düşer. Oyuncunun stoğu bitmişse rakip genel parçaya geçer ve satış kaçırılmış sayılır. OEM satışları kategori pazar payına sayılır, portföyde ayrıca gösterilir.
+
 ## Bilinen eksikler
 
 - Kaçan satışlar rakiplere yönlendirilmiyor.
-- Rakiplere OEM satış (oyuncunun CPU'sunu veya parçalarını rakip PC'lerin alması) modellenmedi; rakip PC'ler genel parça kullanır.
 - Döviz, ülke bazlı pazarlar, gümrük ve lojistik Aşama 6–7'de.
