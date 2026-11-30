@@ -46,7 +46,11 @@ Durumlar: **Planlandı** · **Geliştiriliyor** · **Test ediliyor** · **Tamaml
 | Parça pazarı dengesi (fiyat, segment, rakip parça üreticileri) | Test ediliyor |
 | Rakip PC'lerin gerçek parça kullanması ve OEM satışı (oyuncu dahil) | Test ediliyor |
 | OEM fiyatını ve tedarik anlaşmalarını oyuncunun yönetmesi | Planlandı |
-| Dizüstü, sunucu, iş istasyonu, mini PC | Planlandı |
+| Dizüstü editörü (soğutma/throttle, batarya, ağırlık, ekran) | Tamamlandı |
+| Sunucu editörü (soket, ECC, disk, rack, GPU hızlandırıcı) | Tamamlandı |
+| Mobil işlemci hedefi ve rakiplerin mobil CPU hattı | Tamamlandı |
+| Dizüstü ve sunucu pazar dengesi | Test ediliyor |
+| Ayrı iş istasyonu / mini PC / All-in-One editörleri | Planlandı |
 | Monitör, klavye, fare ve diğer çevre birimleri | Planlandı |
 | İşletim sistemi ve yazılım | Planlandı |
 | Ürün karşılaştırma ekranı | Planlandı |

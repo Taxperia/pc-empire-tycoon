@@ -8,7 +8,7 @@ Araştırılmamış seçenekler kilitli görünür ve "Gerekli: …" ipucu göst
 
 | Seçenek | Etkisi |
 |---|---|
-| Hedef (masaüstü/sunucu) | Uygun segment |
+| Hedef (masaüstü/dizüstü/sunucu) | Uygun segment; dizüstü (mobil) işlemciler perakende satılmaz, dizüstülere OEM olarak girer |
 | ISA (x86-16/32/64, ARM64, RISC-V) | Yazılım uyumluluğu (yıllara göre), verimlilik, adres alanı (32 bit → 4 GB sınırı) |
 | Mikro mimari (1–14. nesil) | IPC ve çekirdek başına transistör |
 | Süreç (3000 nm → 1.4 nm) | Yoğunluk, frekans tavanı, voltaj, wafer maliyeti, verim |
@@ -43,6 +43,18 @@ Hesaplayıcılar her parçayı benchmark'lara, maliyete, güce, ısıya ve dayan
 
 Çıktılar: sistem oyun / ofis / içerik üretimi testleri, sistem gücü, birim maliyet.
 
+## Dizüstü (`systems/laptop.ts`)
+
+İşlemci ve ekran kartı ürünlerden seçilir (mobil işlemciler ◆ ile öne çıkar); geri kalan her şey şemadan (`LAPTOP_FIELDS`) gelir: ekran (boyut, TN/IPS/OLED, çözünürlük, yenileme), gövde malzemesi, RAM (lehimli olabilir), depolama ve SSD yuvası, fan ve ısı borusu, GPU güç limiti (TGP), batarya, klavye, kamera, Wi-Fi, parmak izi, Thunderbolt, USB-C şarj, MUX ve işletim sistemi. Ekran, kamera ve okuyucu gibi tedarikçi parçaları yıla göre açılır; ince metal gövde, ayrık GPU, USB-C şarj ve MUX araştırma ister.
+
+Model: soğutma kapasitesi (fan, ısı borusu, malzeme) işlemci + GPU ısısını karşılamazsa ikisi de yavaşlar. Batarya süresi = Wh / hafif kullanım tüketimi (ekran boyutu, panel, çözünürlük, yenileme, işlemci, MUX). Ağırlık ve kalınlık batarya, soğutma, GPU ve malzemeden hesaplanır. Benchmarklar: dizüstü oyun/ofis/içerik, batarya, taşınabilirlik, ekran kalitesi. Segmentler: bütçe, ince ve hafif, oyuncu, mobil iş istasyonu.
+
+## Sunucu (`systems/server.ts`)
+
+İşlemci (soket sayısı kadar) ve isteğe bağlı GPU hızlandırıcı (kart sayısı kadar) ürünlerden seçilir. Şema (`SERVER_FIELDS`): form faktörü (kule, 1U, 2U, 4U, blade), soket (1/2/4), soket başına bellek modülü, modül kapasitesi, ECC, disk sayısı/türü/kapasitesi, RAID, ağ (1–100 GbE), hızlandırıcı sayısı (0–8), yedekli PSU, hot-swap, BMC. Form faktörü soket, modül, disk ve GPU sınırlarını ve soğutmayı belirler. Birden fazla soket yalnızca sunucu işlemcisiyle çalışır.
+
+Benchmarklar: işlem gücü, bellek, depolama, yapay zekâ eğitimi, kesintisiz çalışma, rack yoğunluğu (U başına işlem). Segmentler: küçük işletme, kurumsal, yapay zekâ.
+
 ## Rakipler aynı editörü kullanır
 
 Rakip PC'ler de gerçek parçalardan kurulur (`fitParts`): kasa, anakart (bellek türü, form faktörü, VRM), RAM (yuva, kapasite), depolama (M.2), soğutucu (güç, radyatör) ve PSU (güç) uyumlu olanlar arasından seçilir; birleşim uyumluluk kontrolünden geçmezse genel parçalara dönülür.
@@ -51,4 +63,4 @@ Rakip PC'ler de gerçek parçalardan kurulur (`fitParts`): kasa, anakart (bellek
 
 ## Planlanan editörler
 
-Dizüstü, sunucu, iş istasyonu (Aşama 4); monitör, klavye, fare ve diğer çevre birimleri (Aşama 5); işletim sistemi ve yazılım (Aşama 8). Bkz. [ROADMAP.md](ROADMAP.md).
+Monitör, klavye, fare ve diğer çevre birimleri (Aşama 5); işletim sistemi ve yazılım (Aşama 8). Bkz. [ROADMAP.md](ROADMAP.md).

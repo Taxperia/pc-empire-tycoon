@@ -36,6 +36,15 @@ npm run build       # tip kontrolü + üretim derlemesi
 | Kayıt geçişi | Sürüm 1 kayıt, parça teknolojileri ve parça üreticileriyle sürüm 2'ye yükseliyor |
 | Çeviri kapsamı | Her parça alanı, seçenek, teknoloji, benchmark ve segment iki dilde de çevrili |
 
+## Sistem testleri (`tests/systems.test.ts`, 8 test)
+
+| Alan | Ne doğrulanıyor |
+|---|---|
+| Tasarımcılar | 1992, 2005, 2018'de her katmanda hatasız dizüstü ve sunucu, sonlu istatistikler |
+| Dizüstü | Zayıf soğutma throttle yapar; büyük batarya daha uzun sürer ama taşınabilirliği düşürür |
+| Sunucu | Masaüstü işlemciyle çok soket ve kartsız hızlandırıcı reddedilir; daha çok soket daha hızlı ve pahalı |
+| Rakipler | Rakip dizüstüleri mobil işlemci kullanır, mobil işlemciler OEM satar, sunucular satışta |
+
 ## Arayüz testi
 
 v0.2'de parça editörleri (RAM, PSU, anakart: tüm adımlar) ve PC editöründe parça seçimi Türkçe ve İngilizce olarak aynı yöntemle denendi; ham anahtar sızıntısı ve sayfa hatası yok. v0.1'de arayüz, Playwright + headless Chrome ile elle yazılmış bir senaryoyla denendi: yeni oyun → işe alım → CPU tasarımı → geliştirme → sipariş → lansman → satış; tüm sayfalarda konsol hatası yok; İngilizce arayüzde çevrilmemiş anahtar yok. Bu senaryonun depoya kalıcı E2E testi olarak eklenmesi planlı (Aşama 10).

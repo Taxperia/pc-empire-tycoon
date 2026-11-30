@@ -2,6 +2,22 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
+## [0.3.0] – 2026-11-30
+
+Aşama 4: dizüstü ve sunucu.
+
+### Eklendi
+- Dizüstü editörü: ekran, gövde, RAM, depolama, soğutma, TGP, batarya, klavye, kamera ve bağlantı özellikleri; soğutma/throttle, batarya süresi, ağırlık ve kalınlık modeli
+- Sunucu editörü: kule/rack/blade, 1–4 soket, bellek, ECC, diskler, RAID, ağ, 0–8 GPU hızlandırıcı, yedekli PSU, hot-swap, BMC
+- CPU editöründe mobil (dizüstü) hedef; rakip CPU üreticilerinin mobil işlemci hattı (yalnızca OEM)
+- 18 yeni teknoloji, 12 benchmark, 7 pazar segmenti; rakip sistem üreticileri dizüstü ve sunucu satıyor
+- Dizüstü ve sunucu görselleri, TR/EN çeviriler, 9 yeni test
+
+### Değişti
+- Kayıt sürümü 3 (eski kayıtlar otomatik yükseltilir)
+- Alan şeması parçalar, dizüstüler ve sunucular için ortak (`normalizeFields`, `validateFields`, `designFields`, `SchemaFields`)
+- OEM tedariki adetli: sunucu soket ve kart sayısı kadar bileşen alır
+
 ## [0.2.1] – 2026-11-30
 
 ### Eklendi

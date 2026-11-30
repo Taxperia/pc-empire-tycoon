@@ -60,6 +60,8 @@ Rakipler aynı maliyet ve pazar kurallarıyla çalışır; gelirlerinin kategori
 
 ## OEM tedarik
 
+Dizüstü ve sunucular da aynı kuralla tedarik eder; sunucu her satışta soket sayısı kadar işlemci ve kart sayısı kadar hızlandırıcı alır. Mobil işlemcilerin perakende pazarı yoktur, gelirleri tamamen OEM'dendir.
+
 Rakip PC üreticileri sistem tasarlarken satıştaki CPU, GPU ve parçalardan (oyuncunun stoğu olan ürünleri dahil) fiyat/performansa göre seçer; uygun ürün yoksa o yuvada genel parça kalır. OEM fiyatı tasarım anında sabitlenir: liste fiyatının %75'i, ama maliyetin %25 üstünden az değil. Sistem her satıldığında her bileşen üreticisi o kadar adet satmış olur: rakipler siparişe göre üretir, oyuncunun bileşeni stoktan düşer. Oyuncunun stoğu bitmişse rakip genel parçaya geçer ve satış kaçırılmış sayılır. OEM satışları kategori pazar payına sayılır, portföyde ayrıca gösterilir.
 
 ## Bilinen eksikler

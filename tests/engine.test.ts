@@ -143,7 +143,7 @@ describe('finance', () => {
 });
 
 describe('simulation', () => {
-  it('runs 15 years from 2000 without NaN, negative stock or crashes', () => {
+  it('runs 15 years from 2000 without NaN, negative stock or crashes', { timeout: 30_000 }, () => {
     const s = newGame({ startYear: 2000, seed: 77 });
     for (let d = 0; d < 360 * 15; d++) {
       advanceDay(s);

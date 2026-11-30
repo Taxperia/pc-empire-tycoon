@@ -4,7 +4,7 @@ import type React from 'react';
  * count and chiplets change the CPU package, fan count / cooler type / length change the GPU,
  * form factor / cooler / GPU presence change the PC.
  */
-import type { CaseSpec, CoolerSpec, CpuSpec, GpuSpec, MotherboardSpec, PcSpec, ProductSpec, PsuSpec, RamSpec, StorageSpec } from '@engine/index';
+import type { CaseSpec, CoolerSpec, CpuSpec, GpuSpec, LaptopSpec, MotherboardSpec, PcSpec, ProductSpec, PsuSpec, RamSpec, ServerSpec, StorageSpec } from '@engine/index';
 
 export type ArtView = 'front' | 'back';
 
@@ -38,6 +38,10 @@ export function ProductArt({ spec, color = '#4F8CFF', brand = '', model = '', vi
       return <CaseArt spec={spec} color={color} view={view} animate={animate} className={className} />;
     case 'cooler':
       return <CoolerArt spec={spec} color={color} brand={brand} view={view} animate={animate} className={className} />;
+    case 'laptop':
+      return <LaptopArt spec={spec} color={color} brand={brand} view={view} className={className} />;
+    case 'server':
+      return <ServerArt spec={spec} color={color} brand={brand} view={view} animate={animate} className={className} />;
   }
 }
 
@@ -450,6 +454,82 @@ function CoolerArt({ spec, color, brand, view, animate, className }: { spec: Coo
         <Fan key={i} cx={dual ? 100 + i * 100 : 150} cy={115} r={Math.min(70, spec.fanMm * 0.5)} animate={animate} />
       ))}
       {spec.rgb && <rect x="90" y="22" width="120" height="6" rx="3" fill={color} />}
+    </svg>
+  );
+}
+
+const SHELL: Record<LaptopSpec['material'], string> = { plastic: '#1A2029', aluminum: '#4A5361', magnesium: '#2E3440' };
+
+function LaptopArt({ spec, color, brand, view, className }: { spec: LaptopSpec; color: string; brand: string; view: ArtView; className?: string }) {
+  const w = 150 + spec.screenIn * 8;
+  const x0 = (320 - w) / 2;
+  const shell = SHELL[spec.material];
+  if (view === 'back') {
+    // Underside: vents over the fans, battery outline and feet.
+    const vents = spec.fans * 7;
+    return (
+      <svg viewBox="0 0 320 240" className={className} role="img" aria-label="Laptop underside">
+        <rect x={x0} y="40" width={w} height="160" rx="12" fill={shell} stroke="#3A4556" strokeWidth="2" />
+        {Array.from({ length: vents }).map((_, i) => <rect key={i} x={x0 + 20 + i * ((w - 40) / vents)} y="58" width={(w - 40) / vents - 3} height="34" rx="2" fill="#0B0F15" />)}
+        <rect x={x0 + 24} y="110" width={w - 48} height={30 + spec.batteryWh * 0.4} rx="6" fill="none" stroke="#5B6575" strokeDasharray="4 3" />
+        <text x={x0 + w / 2} y={128 + spec.batteryWh * 0.2} textAnchor="middle" fontFamily={FONT} fontSize="11" fill="#94A3B8">{spec.batteryWh} Wh</text>
+        {[0, 1].map((i) => <rect key={i} x={i ? x0 + w - 40 : x0 + 16} y="186" width="24" height="6" rx="3" fill="#0B0F15" />)}
+      </svg>
+    );
+  }
+  const screenH = w * (spec.screenIn >= 16 ? 0.6 : 0.58);
+  const bezel = spec.material === 'plastic' ? 10 : 6;
+  const res: Record<LaptopSpec['resolution'], number> = { vga: 6, xga: 8, hd: 10, fhd: 12, qhd: 14, uhd: 16 };
+  return (
+    <svg viewBox="0 0 320 240" className={className} role="img" aria-label="Laptop">
+      <rect x={x0} y={196 - screenH} width={w} height={screenH} rx="8" fill={shell} stroke="#3A4556" strokeWidth="2" />
+      <rect x={x0 + bezel} y={196 - screenH + bezel} width={w - bezel * 2} height={screenH - bezel * 2} rx="3" fill={spec.panel === 'oled' ? '#05070A' : '#0E1622'} />
+      {Array.from({ length: res[spec.resolution] }).map((_, i) => (
+        <rect key={i} x={x0 + bezel + 10} y={196 - screenH + bezel + 10 + i * ((screenH - bezel * 2 - 20) / res[spec.resolution])} width={(w - bezel * 2 - 20) * (0.3 + ((i * 37) % 60) / 100)} height="2" rx="1" fill={color} opacity={0.15 + (spec.panel === 'oled' ? 0.25 : 0.1)} />
+      ))}
+      {spec.webcam !== 'none' && <circle cx={x0 + w / 2} cy={196 - screenH + bezel / 2} r="2" fill="#475569" />}
+      <path d={`M${x0 - 14} 198 L${x0 + w + 14} 198 L${x0 + w + 4} 212 L${x0 - 4} 212 Z`} fill={shell} stroke="#3A4556" strokeWidth="2" />
+      <rect x={x0 + w / 2 - 22} y="200" width="44" height="4" rx="2" fill="#0B0F15" />
+      {spec.keyboard !== 'basic' && <rect x={x0 + 8} y="198" width={w - 16} height="1.5" fill={spec.keyboard === 'rgb' ? '#A855F7' : '#93C5FD'} opacity="0.7" />}
+      <text x={x0 + w / 2} y={196 - bezel / 2 - 1} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="7" fill="#94A3B8">{brand.slice(0, 10)}</text>
+    </svg>
+  );
+}
+
+function ServerArt({ spec, color, brand, view, animate, className }: { spec: ServerSpec; color: string; brand: string; view: ArtView; animate: boolean; className?: string }) {
+  if (spec.formFactor === 'tower') return <PcArt spec={{ kind: 'desktop', formFactor: 'full', cpu: spec.cpu, gpu: spec.gpus ? spec.gpu : null, ramGB: 0, ramType: spec.ramType, storageType: spec.driveType, storageGB: spec.driveGB, psuW: 0, psuTier: 'gold', cooler: 'tower', os: true }} color={color} view={view} animate={animate} className={className} />;
+  const units = spec.formFactor === 'blade' ? 1 : Number(spec.formFactor.replace('u', ''));
+  const uh = 34;
+  const h = units * uh;
+  const y0 = (240 - h) / 2;
+  const w = 290;
+  const x0 = 15;
+  if (view === 'back') {
+    return (
+      <svg viewBox="0 0 320 240" className={className} role="img" aria-label="Server rear">
+        <rect x={x0} y={y0} width={w} height={h} rx="3" fill="#161B22" stroke="#3A4556" strokeWidth="2" />
+        {Array.from({ length: spec.redundantPsu ? 2 : 1 }).map((_, i) => <rect key={i} x={x0 + w - 60 - i * 54} y={y0 + 4} width="50" height={Math.min(h - 8, 26)} rx="2" fill="#0B0F15" stroke="#4B5563" />)}
+        {Array.from({ length: spec.nic === '1g' ? 2 : 4 }).map((_, i) => <rect key={i} x={x0 + 12 + i * 16} y={y0 + 8} width="12" height="10" fill={spec.nic === '1g' ? '#64748B' : '#38BDF8'} />)}
+        {Array.from({ length: Math.min(spec.gpus, 8) }).map((_, i) => <rect key={i} x={x0 + 12 + i * 22} y={y0 + h - 22} width="18" height="14" fill={color} opacity="0.6" />)}
+      </svg>
+    );
+  }
+  const bays = Math.min(spec.drives, units * 12);
+  const perRow = Math.min(12, Math.max(4, Math.ceil(bays / units)));
+  return (
+    <svg viewBox="0 0 320 240" className={className} role="img" aria-label="Rack server">
+      <rect x={x0} y={y0} width={w} height={h} rx="3" fill="#1A2029" stroke="#3A4556" strokeWidth="2" />
+      <rect x={x0} y={y0} width="10" height={h} fill="#2B3442" />
+      <rect x={x0 + w - 10} y={y0} width="10" height={h} fill="#2B3442" />
+      {Array.from({ length: bays }).map((_, i) => {
+        const row = Math.floor(i / perRow);
+        const col = i % perRow;
+        const bw = (w - 90) / perRow;
+        return <rect key={i} x={x0 + 18 + col * bw} y={y0 + 5 + row * uh} width={bw - 3} height={uh - 10} rx="2" fill="#0B0F15" stroke={spec.hotSwap ? '#4B5563' : '#1F2937'} />;
+      })}
+      <circle cx={x0 + w - 30} cy={y0 + 12} r="3" fill="#22C55E" />
+      {spec.bmc && <circle cx={x0 + w - 42} cy={y0 + 12} r="3" fill="#3B82F6" />}
+      <text x={x0 + w - 22} y={y0 + h - 8} textAnchor="end" fontFamily={FONT} fontWeight="800" fontSize="10" fill={color}>{brand.slice(0, 10)}</text>
     </svg>
   );
 }

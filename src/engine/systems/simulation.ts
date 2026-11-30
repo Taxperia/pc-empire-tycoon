@@ -17,7 +17,7 @@ import { closeMarketMonth, dailySales, monthlyBrand } from './market';
 import { dailyResearch } from './research';
 import { player } from './state';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface NewGameOptions {
   company: {

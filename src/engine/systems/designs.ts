@@ -38,18 +38,19 @@ const snapDown = (value: number, options: readonly number[]): number => {
 const snapNear = (value: number, options: readonly number[]): number =>
   options.reduce((best, o) => (Math.abs(Math.log(o / value)) < Math.abs(Math.log(best / value)) ? o : best), options[0] as number);
 
-export function designCpu(caps: Capabilities, tier: Tier, strategy: Strategy, ctx: DesignContext): CpuSpec | null {
+/** `mobile` designs a laptop processor: same technology, a fraction of the desktop power envelope. */
+export function designCpu(caps: Capabilities, tier: Tier, strategy: Strategy, ctx: DesignContext, mobile = false): CpuSpec | null {
   if (caps.nodes.length === 0 || caps.cpuUarch === 0 || caps.memTypes.length === 0 || caps.isas.length === 0) return null;
   const nodeNm = caps.nodes[caps.nodes.length - 1] as number;
   const node = nodeByNm(nodeNm);
-  const server = tier === 'pro';
-  const target: CpuSpec['target'] = server ? 'server' : 'desktop';
+  const server = tier === 'pro' && !mobile;
+  const target: CpuSpec['target'] = mobile ? 'laptop' : server ? 'server' : 'desktop';
   const preferArm = strategy === 'efficiency' && caps.isas.includes('arm64') && ctx.year >= 2020;
   const arch = preferArm ? 'arm64' : (['x86-64', 'x86-32', 'x86-16'].find((a) => caps.isas.includes(a)) ?? (caps.isas[0] as string));
-  const chiplet = caps.features.has('chiplet') && (server || tier === 'enthusiast');
+  const chiplet = !mobile && caps.features.has('chiplet') && (server || tier === 'enthusiast');
   const limit = cpuCoreLimit(caps, target, chiplet);
   const share = { budget: 0.25, mainstream: 0.5, enthusiast: 1, pro: 1 }[tier];
-  let cores = Math.max(1, Math.round(limit * share));
+  let cores = Math.max(1, Math.round(limit * share * (mobile ? 0.6 : 1)));
   if (cores > 2 && cores % 2) cores += 1;
   cores = Math.min(cores, limit);
   const clockShare = { budget: 0.82, mainstream: 0.92, enthusiast: 1, pro: 0.75 }[tier] * (strategy === 'efficiency' ? 0.9 : 1);
@@ -71,15 +72,15 @@ export function designCpu(caps: Capabilities, tier: Tier, strategy: Strategy, ct
     memType: caps.memTypes[caps.memTypes.length - 1] as string,
     memChannels,
     tdpW: 10_000,
-    igpu: caps.features.has('igpu') && (tier === 'budget' || tier === 'mainstream'),
+    igpu: caps.features.has('igpu') && (mobile || tier === 'budget' || tier === 'mainstream'),
     chiplet,
-    cache3d: caps.features.has('cache3d') && tier === 'enthusiast' && (strategy === 'gamer' || strategy === 'performance'),
+    cache3d: !mobile && caps.features.has('cache3d') && tier === 'enthusiast' && (strategy === 'gamer' || strategy === 'performance'),
     npu: caps.features.has('npu') && !server && strategy !== 'budget',
   };
   if (spec.cache3d) spec.l3MB = Math.round(spec.l3MB + 64);
   const uncapped = computeCpu(spec, ctx).stats.powerW;
   const tdpShare = { budget: 0.8, mainstream: 0.85, enthusiast: 1, pro: 0.9 }[tier] * (strategy === 'efficiency' ? 0.75 : 1);
-  const envelope = eraTdp(ctx.year) * TIER_TDP[tier] * (strategy === 'efficiency' ? 0.75 : 1);
+  const envelope = eraTdp(ctx.year) * TIER_TDP[tier] * (strategy === 'efficiency' ? 0.75 : 1) * (mobile ? 0.3 : 1);
   const tdp = Math.min(uncapped * tdpShare, envelope);
   spec.tdpW = tdp >= 10 ? Math.round(tdp / 5) * 5 : Math.max(1, Math.round(tdp * 2) / 2);
   // Rate the base clock at what the power limit can actually sustain.

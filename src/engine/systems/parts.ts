@@ -21,29 +21,30 @@ import { eraTdp, type Tier } from './designs';
 
 export type Requirement = { kind: 'feature'; id: string } | { kind: 'memType'; id: string } | { kind: 'storage'; id: string };
 
-export type FieldFormat = 'key' | 'gb' | 'storage' | 'w' | 'mm' | 'raw' | 'rpm' | 'mb' | 'pcie' | 'x' | 'bin' | 'mem';
+export type FieldFormat = 'key' | 'gb' | 'storage' | 'w' | 'mm' | 'raw' | 'rpm' | 'mb' | 'pcie' | 'x' | 'bin' | 'mem' | 'inch' | 'hz' | 'wh';
 
 export interface OptionDef {
   value: string | number | boolean;
   requires?: Requirement;
 }
 
-export interface FieldDef {
+export interface FieldDef<S = PartSpec> {
   key: string;
-  step: 'design' | 'features';
+  /** Editor step the field appears on. */
+  step: string;
   control: 'segmented' | 'select' | 'toggle';
   format: FieldFormat;
-  options: (spec: PartSpec, year: number) => OptionDef[];
-  visible?: (spec: PartSpec) => boolean;
+  options: (spec: S, year: number) => OptionDef[];
+  visible?: (spec: S) => boolean;
   /** Share of the available option range the automatic designer picks per tier (budget, mainstream, enthusiast, pro). */
   tierShare?: readonly [number, number, number, number];
 }
 
 export const PART_STEPS = ['identity', 'design', 'features', 'review'] as const;
 
-const feat = (id: string): Requirement => ({ kind: 'feature', id });
-const bool = (requires?: Requirement): (() => OptionDef[]) => () => [{ value: false }, { value: true, requires }];
-const vals = (list: ReadonlyArray<string | number>, req?: (v: string | number) => Requirement | undefined): OptionDef[] =>
+export const feat = (id: string): Requirement => ({ kind: 'feature', id });
+export const bool = (requires?: Requirement): (() => OptionDef[]) => () => [{ value: false }, { value: true, requires }];
+export const vals = (list: ReadonlyArray<string | number>, req?: (v: string | number) => Requirement | undefined): OptionDef[] =>
   list.map((value) => ({ value, requires: req?.(value) }));
 
 export function hasRequirement(caps: Capabilities, r: Requirement | undefined): boolean {
@@ -134,10 +135,55 @@ export const PART_FIELDS: Record<PartCategory, readonly FieldDef[]> = {
   ],
 };
 
-const fieldValue = (spec: PartSpec, key: string): unknown => (spec as unknown as Record<string, unknown>)[key];
+const fieldValue = (spec: object, key: string): unknown => (spec as Record<string, unknown>)[key];
 
-export function isFieldVisible(spec: PartSpec, f: FieldDef): boolean {
+export function isFieldVisible<S>(spec: S, f: FieldDef<S>): boolean {
   return f.visible ? f.visible(spec) : true;
+}
+
+/** Snaps every schema field to an available, researched option (keeps the closest legal value). */
+export function normalizeFields<S extends object>(fields: readonly FieldDef<S>[], spec: S, caps: Capabilities, year: number): S {
+  const out = { ...spec } as Record<string, unknown>;
+  for (const f of fields) {
+    const opts = f.options(out as S, year).filter((o) => hasRequirement(caps, o.requires));
+    if (!opts.length) continue;
+    const cur = out[f.key];
+    if (opts.some((o) => o.value === cur)) continue;
+    if (typeof cur === 'number') {
+      const nums = opts.map((o) => o.value as number);
+      out[f.key] = nums.reduce((b, v) => (Math.abs(v - cur) < Math.abs(b - cur) ? v : b), nums[0] as number);
+    } else {
+      out[f.key] = opts[0]?.value;
+    }
+  }
+  return out as S;
+}
+
+/** Every visible field must hold an existing option whose technology is researched. */
+export function validateFields<S extends object>(fields: readonly FieldDef<S>[], spec: S, caps: Capabilities, year: number): DesignIssue[] {
+  const issues: DesignIssue[] = [];
+  for (const f of fields) {
+    if (!isFieldVisible(spec, f)) continue;
+    const v = fieldValue(spec, f.key);
+    const opt = f.options(spec, year).find((o) => o.value === v);
+    if (!opt) issues.push({ level: 'error', key: 'issue.badOption', params: { field: f.key } });
+    else if (!hasRequirement(caps, opt.requires)) issues.push({ level: 'error', key: 'issue.lockedOption', params: { field: f.key } });
+  }
+  return issues;
+}
+
+/** Fills schema fields for a tier: each field takes its tier's share of the available option range. */
+export function designFields<S extends object>(fields: readonly FieldDef<S>[], base: S, caps: Capabilities, tier: Tier, year: number): S {
+  const out = { ...base } as Record<string, unknown>;
+  for (const f of fields) {
+    const opts = f.options(out as S, year).filter((o) => hasRequirement(caps, o.requires));
+    if (!opts.length) continue;
+    if (!f.tierShare) continue;
+    const share = f.tierShare[TIER_INDEX[tier]] as number;
+    if (f.control === 'toggle') out[f.key] = share >= 0.5 && opts.some((o) => o.value === true);
+    else out[f.key] = opts[Math.round(share * (opts.length - 1))]?.value;
+  }
+  return normalizeFields(fields, out as S, caps, year);
 }
 
 // ---------------------------------------------------------------- defaults & designer
@@ -160,22 +206,8 @@ export function defaultPartSpec(cat: PartCategory, caps: Capabilities): PartSpec
   }
 }
 
-/** Snaps every field to an available, researched option (keeps the closest legal value). */
 export function normalizePart(spec: PartSpec, caps: Capabilities, year: number): PartSpec {
-  const out = { ...spec } as unknown as Record<string, unknown>;
-  for (const f of PART_FIELDS[spec.kind]) {
-    const opts = f.options(out as unknown as PartSpec, year).filter((o) => hasRequirement(caps, o.requires));
-    if (!opts.length) continue;
-    const cur = out[f.key];
-    if (opts.some((o) => o.value === cur)) continue;
-    if (typeof cur === 'number') {
-      const nums = opts.map((o) => o.value as number);
-      out[f.key] = nums.reduce((b, v) => (Math.abs(v - cur) < Math.abs(b - cur) ? v : b), nums[0] as number);
-    } else {
-      out[f.key] = opts[0]?.value;
-    }
-  }
-  return out as unknown as PartSpec;
+  return normalizeFields(PART_FIELDS[spec.kind] as readonly FieldDef<PartSpec>[], spec, caps, year);
 }
 
 const TIER_INDEX: Record<Tier, number> = { budget: 0, mainstream: 1, enthusiast: 2, pro: 3 };
@@ -183,17 +215,7 @@ const TIER_INDEX: Record<Tier, number> = { budget: 0, mainstream: 1, enthusiast:
 /** Automatic part designer (AI companies and editor templates). */
 export function designPart(cat: PartCategory, caps: Capabilities, tier: Tier, ctx: DesignContext): PartSpec | null {
   if (!caps.categories.has(cat)) return null;
-  const out = defaultPartSpec(cat, caps) as unknown as Record<string, unknown>;
-  for (const f of PART_FIELDS[cat]) {
-    const opts = f.options(out as unknown as PartSpec, ctx.year).filter((o) => hasRequirement(caps, o.requires));
-    if (!opts.length) continue;
-    const share = f.tierShare?.[TIER_INDEX[tier]] ?? 0.5;
-    if (f.control === 'toggle') {
-      out[f.key] = share >= 0.5 && opts.some((o) => o.value === true);
-    } else {
-      out[f.key] = opts[Math.round(share * (opts.length - 1))]?.value;
-    }
-  }
+  const out = designFields(PART_FIELDS[cat], defaultPartSpec(cat, caps), caps, tier, ctx.year) as unknown as Record<string, unknown>;
   if (cat === 'ram') {
     const r = out as unknown as RamSpec;
     const want = recommendedRamGB(ctx.year) * { budget: 0.5, mainstream: 1, enthusiast: 2, pro: 4 }[tier];
@@ -206,14 +228,7 @@ export function designPart(cat: PartCategory, caps: Capabilities, tier: Tier, ct
 // ---------------------------------------------------------------- validation
 
 export function validatePart(spec: PartSpec, caps: Capabilities, year: number): DesignIssue[] {
-  const issues: DesignIssue[] = [];
-  for (const f of PART_FIELDS[spec.kind]) {
-    if (!isFieldVisible(spec, f)) continue;
-    const v = fieldValue(spec, f.key);
-    const opt = f.options(spec, year).find((o) => o.value === v);
-    if (!opt) issues.push({ level: 'error', key: 'issue.badOption', params: { field: f.key } });
-    else if (!hasRequirement(caps, opt.requires)) issues.push({ level: 'error', key: 'issue.lockedOption', params: { field: f.key } });
-  }
+  const issues = validateFields(PART_FIELDS[spec.kind] as readonly FieldDef<PartSpec>[], spec, caps, year);
   if (spec.kind === 'motherboard' && spec.overclock && !['performance', 'workstation'].includes(spec.chipset)) {
     issues.push({ level: 'error', key: 'issue.ocChipset' });
   }

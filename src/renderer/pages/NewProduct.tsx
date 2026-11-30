@@ -13,6 +13,8 @@ const SAMPLE: Record<CategoryId, ProductSpec> = {
   cpu: { kind: 'cpu', target: 'desktop', arch: 'x86-64', uarchGen: 10, nodeNm: 7, cores: 8, smt: true, baseGHz: 3, boostGHz: 4.5, l2KBPerCore: 512, l3MB: 32, memType: 'DDR4', memChannels: 2, tdpW: 105, igpu: false, chiplet: true, cache3d: false, npu: false },
   gpu: { kind: 'gpu', target: 'consumer', uarchGen: 7, nodeNm: 7, shaders: 4096, baseMHz: 1500, boostMHz: 1900, memType: 'GDDR6', vramGB: 8, busWidth: 256, rtCores: true, aiCores: false, cooler: 'axial', fans: 3, tbpW: 250 },
   desktop: { kind: 'desktop', formFactor: 'mid', cpu: null, gpu: { productId: '', companyId: '', name: '', unitCost: 0, powerW: 200, bench: {} }, ramGB: 16, ramType: 'DDR4', storageType: 'nvme', storageGB: 1000, psuW: 650, psuTier: 'gold', cooler: 'tower', os: true },
+  laptop: { kind: 'laptop', cpu: null, gpu: null, screenIn: 14, panel: 'ips', resolution: 'qhd', refreshHz: 120, material: 'aluminum', fans: 2, heatpipes: 4, batteryWh: 70, tgpW: 80, ramType: 'DDR5', ramGB: 16, solderedRam: false, storageType: 'nvme', storageGB: 1000, ssdSlots: 2, keyboard: 'backlit', webcam: 'fhd', fingerprint: true, wifi: true, thunderbolt: true, usbcCharge: true, mux: false, os: true },
+  server: { kind: 'server', cpu: null, gpu: null, formFactor: '2u', sockets: 2, ramType: 'DDR5', dimmsPerSocket: 8, moduleGB: 32, ecc: true, drives: 12, driveType: 'nvme', driveGB: 4000, raid: true, gpus: 0, nic: '25g', redundantPsu: true, bmc: true, hotSwap: true },
   motherboard: { kind: 'motherboard', memType: 'DDR4', formFactor: 'atx', chipset: 'performance', vrmPhases: 12, memSlots: 4, pcieGen: 4, m2Slots: 2, usbPorts: 8, wifi: true, lan: '2.5g', overclock: true, rgb: false },
   ram: { kind: 'ram', memType: 'DDR4', moduleGB: 16, modules: 2, speedBin: 2, timing: 'standard', heatsink: true, ecc: false, rgb: false },
   storage: { kind: 'storage', type: 'nvme', capacityGB: 1000, rpm: 7200, cacheMB: 64, nand: 'tlc', dram: true, channels: 8, pcieGen: 4 },
@@ -23,13 +25,13 @@ const SAMPLE: Record<CategoryId, ProductSpec> = {
 
 /** Categories in the design spec that later phases add (shown honestly as planned, not playable). */
 const PLANNED: Array<{ group: string; items: string[] }> = [
-  { group: 'filter.systems', items: ['laptop', 'server', 'workstation', 'miniPc'] },
+  { group: 'filter.systems', items: ['allInOne', 'handheld', 'nas'] },
   { group: 'filter.peripherals', items: ['monitor', 'keyboard', 'mouse', 'headset'] },
   { group: 'filter.software', items: ['os', 'software'] },
 ];
 
 const GROUP: Record<CategoryId, string> = {
-  cpu: 'filter.components', gpu: 'filter.components', desktop: 'filter.systems',
+  cpu: 'filter.components', gpu: 'filter.components', desktop: 'filter.systems', laptop: 'filter.systems', server: 'filter.systems',
   motherboard: 'filter.components', ram: 'filter.components', storage: 'filter.components', psu: 'filter.components', case: 'filter.components', cooler: 'filter.components',
 };
 

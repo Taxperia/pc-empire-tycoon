@@ -16,6 +16,12 @@ const PHASE3_TECHS = new Set([
   'case-design', 'case-glass', 'case-mesh', 'rgb', 'cooler-design', 'cool-dual',
 ]);
 
+/** Technologies added with laptops and servers (save version 3). */
+const PHASE4_TECHS = new Set([
+  'laptop-design', 'laptop-dgpu', 'laptop-thin', 'usbc-pd', 'laptop-mux', 'server-design', 'server-smp', 'server-quad', 'server-rack', 'server-blade',
+  'server-hotswap', 'server-redundant', 'server-bmc', 'nic-10g', 'nic-25g', 'nic-100g', 'server-gpu', 'server-ai',
+]);
+
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 
 /** migrations[n] upgrades version n to n+1. */
@@ -33,6 +39,19 @@ const MIGRATIONS: Record<number, Migration> = {
       if (def.parts && def.foundedYear <= year && !companies.some((c) => c.id === def.id)) companies.push(createCompetitor(def, year, s.economy.priceIndex));
     }
     return { ...raw, researched: [...known], companies, version: 2 };
+  },
+  // 2 -> 3: laptops and servers. Public technologies of past years are known; system makers gain their new product lines.
+  2: (raw) => {
+    const s = raw as unknown as GameState;
+    const year = s.settings.startYear + Math.floor(s.day / 360);
+    const known = new Set(s.researched);
+    for (const t of TECHS) if (PHASE4_TECHS.has(t.id) && t.year < year) known.add(t.id);
+    const companies = s.companies.map((c) => {
+      const def = COMPETITORS.find((d) => d.id === c.id);
+      if (!c.ai || !def) return c;
+      return { ...c, ai: { ...c.ai, focus: [...new Set([...c.ai.focus, ...def.focus])] } };
+    });
+    return { ...raw, researched: [...known], companies, version: 3 };
   },
 };
 

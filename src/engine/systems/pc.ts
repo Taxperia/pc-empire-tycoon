@@ -5,7 +5,7 @@
  * penalties that lower quality and reviews.
  */
 import { clamp, finite, round } from '../core/math';
-import type { ComponentRef, PartCategory, PcSpec, Product, ProductStats } from '../core/types';
+import type { ComponentRef, PartCategory, PartSpec, PcSpec, Product, ProductStats } from '../core/types';
 import { declinedCost, memById, recommendedRamGB, storageById, storageMaxGB } from '../data/hardware';
 import type { Capabilities } from './capabilities';
 import { memoryCostPerGB, type DesignContext, type DesignIssue } from './cpu';
@@ -28,7 +28,7 @@ export const oemPrice = (p: Product): number => Math.max(p.price * OEM_DISCOUNT,
 
 export function componentRef(p: Product, ownerIsBuyer: boolean, year = 2000): ComponentRef {
   const spec = p.spec;
-  const part = spec.kind !== 'cpu' && spec.kind !== 'gpu' && spec.kind !== 'desktop';
+  const part = spec.kind !== 'cpu' && spec.kind !== 'gpu' && spec.kind !== 'desktop' && spec.kind !== 'laptop' && spec.kind !== 'server';
   return {
     productId: p.id,
     companyId: p.companyId,
@@ -36,9 +36,10 @@ export function componentRef(p: Product, ownerIsBuyer: boolean, year = 2000): Co
     unitCost: round(ownerIsBuyer ? p.stats.unitCost : oemPrice(p), 2),
     memType: spec.kind === 'cpu' ? spec.memType : undefined,
     igpu: spec.kind === 'cpu' ? spec.igpu : undefined,
+    target: spec.kind === 'cpu' || spec.kind === 'gpu' ? spec.target : undefined,
     powerW: p.stats.powerW,
     bench: { ...p.stats.bench },
-    ...(part ? { attrs: partAttrs(spec, year) } : {}),
+    ...(part ? { attrs: partAttrs(spec as PartSpec, year) } : {}),
   };
 }
 

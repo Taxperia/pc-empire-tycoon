@@ -13,6 +13,8 @@ import { computePc, validatePc } from './pc';
 import { computePart, validatePart } from './parts';
 import { capsOf } from './state';
 import { engineeringPower } from './hr';
+import { computeLaptop, validateLaptop } from './laptop';
+import { computeServer, validateServer } from './server';
 
 export function evaluate(spec: ProductSpec, ctx: DesignContext): { stats: ProductStats; issues: DesignIssue[] } {
   switch (spec.kind) {
@@ -22,6 +24,10 @@ export function evaluate(spec: ProductSpec, ctx: DesignContext): { stats: Produc
       return computeGpu(spec, ctx);
     case 'desktop':
       return computePc(spec, ctx);
+    case 'laptop':
+      return computeLaptop(spec, ctx);
+    case 'server':
+      return computeServer(spec, ctx);
     default:
       return computePart(spec, ctx);
   }
@@ -36,6 +42,10 @@ export function validate(spec: ProductSpec, caps: Capabilities, year: number): D
       return validateGpu(spec, caps);
     case 'desktop':
       return validatePc(spec, caps, year);
+    case 'laptop':
+      return validateLaptop(spec, caps, year);
+    case 'server':
+      return validateServer(spec, caps, year);
     default:
       return validatePart(spec, caps, year);
   }

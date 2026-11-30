@@ -35,7 +35,8 @@ export function CpuOptions({ step, spec, caps, year, onChange }: { step: string;
       return (
         <div className="space-y-4">
           <Field label={t('cpu.target')}>
-            <Segmented<CpuSpec['target']> value={spec.target} onChange={(target) => set({ target })} options={[{ value: 'desktop', label: t('cpu.target.desktop') }, { value: 'server', label: t('cpu.target.server') }]} />
+            <Segmented<CpuSpec['target']> value={spec.target} onChange={(target) => set({ target })} options={[{ value: 'desktop', label: t('cpu.target.desktop') }, { value: 'laptop', label: t('cpu.target.laptop') }, { value: 'server', label: t('cpu.target.server') }]} />
+            {spec.target === 'laptop' && <p className="mt-1 text-xs text-muted">{t('cpu.target.laptopHelp')}</p>}
           </Field>
           <Field label={t('cpu.isa')} hint={t('cpu.isaHint')}>
             <Select

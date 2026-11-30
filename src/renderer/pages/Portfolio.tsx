@@ -1,7 +1,7 @@
 /** Product portfolio and product detail (spec §58–59). */
 import { Package, Rocket, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BENCHMARKS, PART_FIELDS, isFieldVisible, orderQuote, pcComponents, suggestedPrice, type GameState, type Product } from '@engine/index';
+import { BENCHMARKS, LAPTOP_FIELDS, PART_FIELDS, SERVER_FIELDS, isFieldVisible, type FieldDef, orderQuote, pcComponents, suggestedPrice, type GameState, type Product } from '@engine/index';
 import { formatPartValue, partFieldLabel } from './editor/PartOptions';
 import { ProductArt } from '@/components/ProductArt';
 import { Badge, Bar, Button, Card, Empty, Field, NumberInput, Progress, Stat, Tabs, cx } from '@/components/ui';
@@ -27,6 +27,13 @@ function SpecTable({ p }: { p: Product }) {
       [t('gpu.memType'), s.memType], [t('gpu.vram'), memSize(s.vramGB)], [t('gpu.bus'), `${s.busWidth}-bit`], [t('gpu.cooler'), t(`gpu.cooler.${s.cooler}`)], [t('gpu.tbp'), `${s.tbpW} W`],
       [t('gpu.rt'), s.rtCores ? '✓' : '—'], [t('gpu.ai'), s.aiCores ? '✓' : '—'],
     );
+  } else if (s.kind === 'laptop' || s.kind === 'server') {
+    rows.push([t('pc.cpu'), s.kind === 'server' && s.sockets > 1 ? `${s.sockets} × ${s.cpu?.name ?? '—'}` : (s.cpu?.name ?? '—')]);
+    if (s.gpu && (s.kind === 'laptop' || s.gpus > 0)) rows.push([t('pc.gpu'), s.kind === 'server' ? `${s.gpus} × ${s.gpu.name}` : s.gpu.name]);
+    const fields = (s.kind === 'laptop' ? LAPTOP_FIELDS : SERVER_FIELDS) as readonly FieldDef<typeof s>[];
+    for (const f of fields) {
+      if (isFieldVisible(s, f)) rows.push([t(`sys.${s.kind}.${f.key}`), formatPartValue(t, f as unknown as FieldDef, (s as unknown as Record<string, unknown>)[f.key])]);
+    }
   } else if (s.kind !== 'desktop') {
     for (const f of PART_FIELDS[s.kind]) {
       if (isFieldVisible(s, f)) rows.push([partFieldLabel(t, s.kind, f.key), formatPartValue(t, f, (s as unknown as Record<string, unknown>)[f.key])]);

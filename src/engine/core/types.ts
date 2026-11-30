@@ -1,8 +1,11 @@
 import type { RngState } from './rng';
 
 /** Product categories implemented in the engine. New categories plug in through the registry in systems/products. */
-export type CategoryId = 'cpu' | 'gpu' | 'desktop' | 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler';
-export const CATEGORY_IDS: readonly CategoryId[] = ['cpu', 'gpu', 'desktop', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'];
+export type CategoryId = 'cpu' | 'gpu' | 'desktop' | 'laptop' | 'server' | 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler';
+export const CATEGORY_IDS: readonly CategoryId[] = ['cpu', 'gpu', 'desktop', 'laptop', 'server', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'];
+/** Complete systems assembled from component products (phase 4 adds laptops and servers). */
+export type SystemCategory = 'desktop' | 'laptop' | 'server';
+export const SYSTEM_CATEGORIES: readonly SystemCategory[] = ['desktop', 'laptop', 'server'];
 /** Stand-alone PC parts (phase 3). They sell to the DIY market and can be fitted into systems. */
 export type PartCategory = 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooler';
 export const PART_CATEGORIES: readonly PartCategory[] = ['motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'];
@@ -166,6 +169,8 @@ export interface ComponentRef {
   unitCost: number;
   memType?: string;
   igpu?: boolean;
+  /** Processor/graphics target market (desktop, laptop, server; consumer, professional). */
+  target?: string;
   powerW: number;
   bench: Record<string, number>;
   /** Part attributes a system needs for compatibility and performance (see systems/parts). */
@@ -264,7 +269,61 @@ export interface PcSpec {
   parts?: Partial<Record<PartCategory, ComponentRef>>;
 }
 
-export type ProductSpec = CpuSpec | GpuSpec | PcSpec | PartSpec;
+export interface LaptopSpec {
+  kind: 'laptop';
+  cpu: ComponentRef | null;
+  gpu: ComponentRef | null;
+  screenIn: number;
+  panel: 'tn' | 'ips' | 'oled';
+  resolution: 'vga' | 'xga' | 'hd' | 'fhd' | 'qhd' | 'uhd';
+  refreshHz: number;
+  material: 'plastic' | 'aluminum' | 'magnesium';
+  fans: number;
+  heatpipes: number;
+  batteryWh: number;
+  /** Power limit given to the discrete GPU (W). */
+  tgpW: number;
+  ramType: string;
+  ramGB: number;
+  solderedRam: boolean;
+  storageType: string;
+  storageGB: number;
+  ssdSlots: number;
+  keyboard: 'basic' | 'backlit' | 'rgb';
+  webcam: 'none' | 'vga' | 'hd' | 'fhd';
+  fingerprint: boolean;
+  wifi: boolean;
+  thunderbolt: boolean;
+  usbcCharge: boolean;
+  mux: boolean;
+  os: boolean;
+}
+
+export interface ServerSpec {
+  kind: 'server';
+  cpu: ComponentRef | null;
+  /** Accelerator card fitted `gpus` times (none when gpus = 0). */
+  gpu: ComponentRef | null;
+  formFactor: 'tower' | '1u' | '2u' | '4u' | 'blade';
+  sockets: number;
+  ramType: string;
+  dimmsPerSocket: number;
+  moduleGB: number;
+  ecc: boolean;
+  drives: number;
+  driveType: string;
+  driveGB: number;
+  raid: boolean;
+  gpus: number;
+  nic: '1g' | '10g' | '25g' | '100g';
+  redundantPsu: boolean;
+  bmc: boolean;
+  hotSwap: boolean;
+}
+
+export type SystemSpec = PcSpec | LaptopSpec | ServerSpec;
+
+export type ProductSpec = CpuSpec | GpuSpec | PcSpec | LaptopSpec | ServerSpec | PartSpec;
 
 export interface ProductStats {
   /** Named in-game benchmark scores (original suites; see data/benchmarks). */

@@ -5,6 +5,7 @@
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Copy, Hammer, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  LAPTOP_STEPS, SERVER_STEPS, defaultLaptopSpec, defaultServerSpec, designLaptop, designServer,
   assessDesign, capsOf, currentYear, defaultPartSpec, designContext, designCpu, designGpu, designPart, isPartCategory, makeProduct, player, previewMarket, BENCHMARKS, PART_STEPS,
   type CategoryId, type DesignIssue, type GameState, type PcSpec, type ProductSpec, type Tier,
 } from '@engine/index';
@@ -17,15 +18,16 @@ import { CPU_STEPS, CpuOptions } from './editor/CpuOptions';
 import { GPU_STEPS, GpuOptions } from './editor/GpuOptions';
 import { PC_STEPS, PcOptions } from './editor/PcOptions';
 import { PartOptions } from './editor/PartOptions';
+import { LaptopOptions, ServerOptions } from './editor/SystemOptions';
 
 const STEPS: Record<CategoryId, readonly string[]> = {
-  cpu: CPU_STEPS, gpu: GPU_STEPS, desktop: PC_STEPS,
+  cpu: CPU_STEPS, gpu: GPU_STEPS, desktop: PC_STEPS, laptop: LAPTOP_STEPS, server: SERVER_STEPS,
   motherboard: PART_STEPS, ram: PART_STEPS, storage: PART_STEPS, psu: PART_STEPS, case: PART_STEPS, cooler: PART_STEPS,
 };
 
 /** Default model name word per category. */
 const NAME_WORD: Record<CategoryId, string> = {
-  cpu: 'Core', gpu: 'Vision', desktop: 'Station', motherboard: 'Board', ram: 'Memory', storage: 'Drive', psu: 'Power', case: 'Tower', cooler: 'Cooler',
+  cpu: 'Core', gpu: 'Vision', desktop: 'Station', laptop: 'Book', server: 'Rack', motherboard: 'Board', ram: 'Memory', storage: 'Drive', psu: 'Power', case: 'Tower', cooler: 'Cooler',
 };
 
 export function templateSpec(state: GameState, category: CategoryId, tier: Tier): ProductSpec | null {
@@ -34,6 +36,8 @@ export function templateSpec(state: GameState, category: CategoryId, tier: Tier)
   if (category === 'cpu') return designCpu(caps, tier, 'premium', ctx);
   if (category === 'gpu') return designGpu(caps, tier, 'premium', ctx);
   if (isPartCategory(category)) return designPart(category, caps, tier, ctx) ?? defaultPartSpec(category, caps);
+  if (category === 'laptop') return designLaptop(state, state.playerId, tier) ?? defaultLaptopSpec(caps);
+  if (category === 'server') return designServer(state, state.playerId, tier) ?? defaultServerSpec(caps);
   const pc: PcSpec = {
     kind: 'desktop',
     formFactor: 'mid',
@@ -125,7 +129,11 @@ export function ProductEditor({ state, category, onExit }: { state: GameState; c
       cores: ['Cores', 'clock', 'base'],
       memory: ['Mem', 'l2', 'l3', 'vram', 'bus', 'Ram', 'storage', 'Storage'],
       power: ['tdp', 'Psu'],
-      processor: ['NoCpu', 'Ram'],
+      processor: ['NoCpu', 'Ram', 'Dgpu', 'srvSocket', 'srvNoGpu'],
+      display: ['Option'],
+      internals: ['lapThrottle', 'lapBattery'],
+      chassis: ['srvHot'],
+      memstore: ['Option', 'Ram'],
       features: ['Feature'],
       cooling: ['cooler'],
       design: ['Option', 'psu', 'oc', 'sfx'],
@@ -273,6 +281,8 @@ export function ProductEditor({ state, category, onExit }: { state: GameState; c
             {category === 'cpu' && spec.kind === 'cpu' && <CpuOptions step={step} spec={spec} caps={caps} year={year} onChange={setSpec} />}
             {category === 'gpu' && spec.kind === 'gpu' && <GpuOptions step={step} spec={spec} caps={caps} onChange={setSpec} />}
             {category === 'desktop' && spec.kind === 'desktop' && <PcOptions step={step} spec={spec} caps={caps} state={state} year={year} onChange={setSpec} />}
+            {category === 'laptop' && spec.kind === 'laptop' && step !== 'identity' && step !== 'review' && <LaptopOptions step={step} spec={spec} caps={caps} state={state} year={year} onChange={setSpec} />}
+            {category === 'server' && spec.kind === 'server' && step !== 'identity' && step !== 'review' && <ServerOptions step={step} spec={spec} caps={caps} state={state} year={year} onChange={setSpec} />}
             {spec.kind === category && isPartCategory(spec.kind) && step !== 'identity' && step !== 'review' && <PartOptions step={step} spec={spec as Parameters<typeof PartOptions>[0]['spec']} caps={caps} year={year} onChange={setSpec} />}
           </div>
           <div className="flex items-center gap-2 border-t border-line p-3">

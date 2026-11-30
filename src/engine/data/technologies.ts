@@ -226,6 +226,28 @@ add({ id: 'rgb', category: 'systems', year: 2016, prereqs: [], unlocks: [{ kind:
 add({ id: 'cooler-design', category: 'systems', year: 1993, prereqs: [], unlocks: [{ kind: 'category', id: 'cooler' }], name: { key: 'tech.coolerDesign' }, weight: 0.5 });
 add({ id: 'cool-dual', category: 'systems', year: 2009, prereqs: ['cool-tower'], unlocks: [{ kind: 'feature', id: 'cooler-dual' }], name: { key: 'tech.coolDual' }, weight: 0.6 });
 
+// --- laptops and servers (phase 4)
+const sys = (id: string, year: number, prereqs: string[], unlock: Unlock, key: string, weight = 0.6, params?: Record<string, string | number>): void =>
+  add({ id, category: 'systems', year, prereqs, unlocks: [unlock], name: { key, params }, weight });
+sys('laptop-design', 1985, [], { kind: 'category', id: 'laptop' }, 'tech.laptopDesign', 0.8);
+sys('laptop-dgpu', 1999, ['laptop-design'], { kind: 'feature', id: 'laptop-dgpu' }, 'tech.laptopDgpu');
+sys('laptop-thin', 2008, ['laptop-design'], { kind: 'feature', id: 'laptop-thin' }, 'tech.laptopThin');
+sys('usbc-pd', 2016, ['laptop-design'], { kind: 'feature', id: 'usbc-pd' }, 'tech.usbcPd', 0.5);
+sys('laptop-mux', 2017, ['laptop-dgpu'], { kind: 'feature', id: 'mux' }, 'tech.mux', 0.5);
+sys('server-design', 1990, [], { kind: 'category', id: 'server' }, 'tech.serverDesign', 0.8);
+sys('server-smp', 1995, ['server-design'], { kind: 'feature', id: 'server-smp' }, 'tech.serverSmp');
+sys('server-quad', 1998, ['server-smp'], { kind: 'feature', id: 'server-quad' }, 'tech.serverQuad', 0.7);
+sys('server-rack', 1994, ['server-design'], { kind: 'feature', id: 'server-rack' }, 'tech.serverRack');
+sys('server-blade', 2002, ['server-rack'], { kind: 'feature', id: 'server-blade' }, 'tech.serverBlade', 0.7);
+sys('server-hotswap', 1996, ['server-design'], { kind: 'feature', id: 'server-hotswap' }, 'tech.serverHotswap', 0.5);
+sys('server-redundant', 1997, ['server-design'], { kind: 'feature', id: 'server-redundant' }, 'tech.serverRedundant', 0.5);
+sys('server-bmc', 1998, ['server-design'], { kind: 'feature', id: 'server-bmc' }, 'tech.serverBmc', 0.5);
+sys('nic-10g', 2004, ['server-design'], { kind: 'feature', id: 'nic-10g' }, 'tech.nic', 0.6, { n: '10' });
+sys('nic-25g', 2016, ['nic-10g'], { kind: 'feature', id: 'nic-25g' }, 'tech.nic', 0.6, { n: '25' });
+sys('nic-100g', 2019, ['nic-25g'], { kind: 'feature', id: 'nic-100g' }, 'tech.nic', 0.7, { n: '100' });
+sys('server-gpu', 2009, ['server-rack'], { kind: 'feature', id: 'server-gpu' }, 'tech.serverGpu', 0.8);
+sys('server-ai', 2016, ['server-gpu'], { kind: 'feature', id: 'server-ai' }, 'tech.serverAi', 0.9);
+
 // --- manufacturing & quality (company-wide modifiers)
 [1985, 1995, 2005, 2015, 2025].forEach((y, i) =>
   add({ id: `qa-${i + 1}`, category: 'manufacturing', year: y, prereqs: i ? [`qa-${i}`] : [], unlocks: [{ kind: 'quality', value: 4 }], name: { key: 'tech.qa', params: { n: i + 1 } }, weight: 0.8 }),

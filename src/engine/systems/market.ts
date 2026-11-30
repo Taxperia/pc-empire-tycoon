@@ -10,6 +10,7 @@ import { DAYS_PER_MONTH, yearFrac } from '../core/time';
 import type { CategoryId, Company, ComponentRef, GameState, PcSpec, Product } from '../core/types';
 import { ADOPTION, DIFFICULTY, ERA_PRICE, SEGMENTS, type SegmentDef } from '../data/world';
 import { recordPlayerSale } from './finance';
+import { systemComponents } from './sourcing';
 
 export function interpolate(anchors: ReadonlyArray<[number, number]>, x: number): number {
   let prev = anchors[0] as [number, number];
@@ -135,14 +136,14 @@ export function dailySales(state: GameState): void {
       bucket[p.category] = (bucket[p.category] ?? 0) + sold;
       if (company.isPlayer) recordPlayerSale(state, revenue, sold * unitCost);
       else company.cash += revenue - sold * unitCost;
-      if (p.spec.kind === 'desktop') supplyComponents(state, p, sold, byId, companies);
+      if (p.spec.kind === 'desktop' || p.spec.kind === 'laptop' || p.spec.kind === 'server') supplyComponents(state, p, sold, byId, companies);
     }
   }
 }
 
-/** Every component in a system: processor, graphics card and fitted parts. */
+/** Every component in a desktop: processor, graphics card and fitted parts. */
 export function pcComponents(spec: PcSpec): ComponentRef[] {
-  return [spec.cpu, spec.gpu, ...Object.values(spec.parts ?? {})].filter((r): r is ComponentRef => !!r);
+  return systemComponents(spec).map((c) => c.ref);
 }
 
 /**
@@ -152,16 +153,16 @@ export function pcComponents(spec: PcSpec): ComponentRef[] {
  * loses that sale. Rivals build to order.
  */
 function supplyComponents(state: GameState, pc: Product, units: number, byId: Map<string, Product>, companies: Map<string, Company>): void {
-  if (pc.spec.kind !== 'desktop') return;
-  for (const ref of pcComponents(pc.spec)) {
+  for (const { ref, qty } of systemComponents(pc.spec)) {
     if (ref.companyId === pc.companyId) continue;
     const part = byId.get(ref.productId);
     const maker = companies.get(ref.companyId);
     if (!part || !maker || maker.bankrupt) continue;
-    let n = units;
+    const want = units * qty;
+    let n = want;
     if (!part.infiniteStock) {
-      n = Math.min(units, part.inventory);
-      part.missedUnits += units - n;
+      n = Math.min(want, part.inventory);
+      part.missedUnits += want - n;
       if (n <= 0) continue;
       part.inventory -= n;
     }

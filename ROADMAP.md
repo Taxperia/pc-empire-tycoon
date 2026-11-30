@@ -28,9 +28,17 @@ Personel (4 departman, moral, adaylar), 11 seviye ofis, 132 teknolojilik araşt�
 
 v0.2.1 ile rakip PC üreticileri satıştaki gerçek parçaları (oyuncununkiler dahil) kullanıyor ve her PC satışında bileşen üreticisine OEM geliri gidiyor.
 
-## Aşama 4 – Bilgisayar sistemleri · 🟡
+## Aşama 4 – Bilgisayar sistemleri · ✅ (v0.3.0)
 
-Hazır masaüstü, uyumluluk ve sistem benchmarkları ✅. Dizüstü (§21), sunucu, iş istasyonu, mini PC ⬜.
+| Özellik | Spec | Durum |
+|---|---|---|
+| Hazır masaüstü, uyumluluk, sistem benchmarkları | §20 | ✅ |
+| Dizüstü editörü | §21 | ✅ ekran boyutu/panel/çözünürlük/yenileme, gövde malzemesi, RAM (lehimli), depolama ve SSD yuvası, fan, ısı borusu, TGP, batarya, klavye, kamera, Wi-Fi, parmak izi, Thunderbolt, USB-C şarj, MUX, işletim sistemi. Hoparlör, mikrofon, menteşe, tamir edilebilirlik puanı yok |
+| Mobil işlemciler | §21 | ✅ CPU editöründe "Dizüstü" hedefi; rakip CPU üreticileri mobil hat çıkarır, yalnızca OEM satılır |
+| Sunucu editörü | §26 | ✅ kule/1U/2U/4U/blade, 1–4 soket, bellek modülü, ECC, disk sayısı/türü, RAID, yedekli PSU, hot-swap, BMC, 1–100 GbE, 0–8 GPU hızlandırıcı |
+| İş istasyonu | §20 | 🟡 ayrı editör yok: masaüstü "pro" ve mobil iş istasyonu segmentleriyle karşılanıyor |
+| Mini PC | §20 | 🟡 ayrı editör yok: masaüstünde mini kasa |
+| All-in-One, el tipi, NAS, süper bilgisayar | §20 | ⬜ |
 
 ## Aşama 5 – Çevre birimleri · ⬜
 
@@ -118,4 +126,4 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 
 ## Sıradaki adım önerisi
 
-Aşama 4: dizüstü, mini PC, iş istasyonu ve sunucu editörleri. Paralelde: kaçan satışların rakiplere yönlenmesi ve oyuncunun OEM fiyatını/tedarik anlaşmalarını kendisinin yönetmesi.
+Aşama 5: çevre birimleri (monitör, klavye, fare, kulaklık…). Paralelde: kaçan satışların rakiplere yönlenmesi, oyuncunun OEM fiyatını/tedarik anlaşmalarını yönetmesi ve uzun simülasyonlarda performans iyileştirmesi.

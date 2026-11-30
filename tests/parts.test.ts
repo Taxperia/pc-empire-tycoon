@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LAPTOP_FIELDS, SERVER_FIELDS, defaultLaptopSpec, defaultServerSpec,
   advanceDays, applyCommand, componentRef, designContext, player,
   capabilitiesOf, capsOf, computePart, deserialize, designPart, PART_CATEGORIES, PART_FIELDS, serialize, techsUpToYear, validatePart,
   validatePc, type ComponentRef, type GameState, type PcSpec,
@@ -99,7 +100,7 @@ describe('save migration', () => {
     raw.researched = raw.researched.filter((t) => t !== 'psu-design' && t !== 'board-design');
     raw.companies = raw.companies.filter((c) => !specialists.has(c.id));
     const loaded = deserialize(JSON.stringify(raw));
-    expect(loaded.version).toBe(2);
+    expect(loaded.version).toBe(3);
     expect(loaded.researched).toContain('psu-design');
     expect(loaded.companies.some((c) => specialists.has(c.id))).toBe(true);
   });
@@ -115,6 +116,22 @@ describe('part translations', () => {
         const spec = designPart(cat, caps, 'mainstream', { year: 2030, priceIndex: 1, materialCost: 1, costMult: 1, powerMult: 1, quality: 60 })!;
         for (const f of PART_FIELDS[cat]) {
           if (!dict[`part.${cat}.${f.key}`]) missing.push(`part.${cat}.${f.key}`);
+          if (f.format !== 'key') continue;
+          for (const o of f.options(spec, 2030)) if (!dict[`opt.${f.key}.${String(o.value)}`]) missing.push(`opt.${f.key}.${String(o.value)}`);
+        }
+      }
+      expect(missing).toEqual([]);
+    }
+  });
+
+  it('every laptop and server field and option has a label in both languages', () => {
+    const caps = capabilitiesOf(techsUpToYear(2030));
+    for (const dict of [tr, en]) {
+      const missing: string[] = [];
+      for (const [kind, fields] of [['laptop', LAPTOP_FIELDS], ['server', SERVER_FIELDS]] as const) {
+        const spec = (kind === 'laptop' ? defaultLaptopSpec(caps) : defaultServerSpec(caps)) as never;
+        for (const f of fields as readonly { key: string; format: string; options: (s: never, y: number) => Array<{ value: unknown }> }[]) {
+          if (!dict[`sys.${kind}.${f.key}`]) missing.push(`sys.${kind}.${f.key}`);
           if (f.format !== 'key') continue;
           for (const o of f.options(spec, 2030)) if (!dict[`opt.${f.key}.${String(o.value)}`]) missing.push(`opt.${f.key}.${String(o.value)}`);
         }

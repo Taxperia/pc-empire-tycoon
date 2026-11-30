@@ -42,6 +42,12 @@ export function formatPartValue(t: T, f: FieldDef, v: unknown): string {
       return n === 0 ? t('opt.pcie.legacy') : `PCIe ${n}.0`;
     case 'x':
       return `${n}×`;
+    case 'inch':
+      return `${n}″`;
+    case 'hz':
+      return `${n} Hz`;
+    case 'wh':
+      return `${n} Wh`;
     case 'bin':
       return t(`opt.speedBin.${n}`);
     default:
@@ -51,31 +57,43 @@ export function formatPartValue(t: T, f: FieldDef, v: unknown): string {
 
 export const partFieldLabel = (t: T, cat: PartCategory, key: string): string => t(`part.${cat}.${key}`);
 
-export function PartOptions({ step, spec, caps, year, onChange }: { step: string; spec: PartSpec; caps: Capabilities; year: number; onChange: (s: PartSpec) => void }) {
+/**
+ * Renders the schema fields of one editor step. Shared by part, laptop and server editors: labels
+ * come from `<labelPrefix>.<field>`, options from the schema, locks from the research state.
+ */
+export function SchemaFields<S extends object>({ fields, labelPrefix, step, spec, caps, year, normalize, onChange }: {
+  fields: readonly FieldDef<S>[];
+  labelPrefix: string;
+  step: string;
+  spec: S;
+  caps: Capabilities;
+  year: number;
+  normalize: (s: S) => S;
+  onChange: (s: S) => void;
+}) {
   const t = useT();
   const techName = useTechName();
-  const cat = spec.kind;
-  const fields = PART_FIELDS[cat].filter((f) => f.step === step && isFieldVisible(spec, f));
-  const set = (key: string, value: unknown) => onChange(normalizePart({ ...spec, [key]: value } as PartSpec, caps, year));
+  const visible = fields.filter((f) => f.step === step && isFieldVisible(spec, f));
+  const set = (key: string, value: unknown) => onChange(normalize({ ...spec, [key]: value }));
   const lockText = (r: Requirement | undefined) => {
     const tech = reqTech(r);
     return tech ? t('editor.requires', { tech: techName(tech) }) : t('editor.unavailable');
   };
-
   return (
-    <div className="space-y-4">
-      {fields.map((f) => {
+    <>
+      {visible.map((f) => {
         const opts = f.options(spec, year);
-        const value = (spec as unknown as Record<string, unknown>)[f.key];
-        const label = partFieldLabel(t, cat, f.key);
+        const value = (spec as Record<string, unknown>)[f.key];
+        const label = t(`${labelPrefix}.${f.key}`);
+        const fmt = f as unknown as FieldDef;
         if (f.control === 'toggle') {
           const on = opts.find((o) => o.value === true);
-          const ok = hasRequirement(caps, on?.requires);
+          const ok = !!on && hasRequirement(caps, on.requires);
           return <Toggle key={f.key} label={label} checked={value === true} disabled={!ok && value !== true} lockedReason={ok ? undefined : lockText(on?.requires)} onChange={(v) => set(f.key, v)} />;
         }
         const items = opts.map((o) => {
           const ok = hasRequirement(caps, o.requires);
-          const text = formatPartValue(t, f, o.value);
+          const text = formatPartValue(t, fmt, o.value);
           return { value: o.value as string | number, label: ok ? text : `🔒 ${text}${f.control === 'select' ? ` — ${lockText(o.requires)}` : ''}`, disabled: !ok };
         });
         const lockedHint = opts.find((o) => !hasRequirement(caps, o.requires));
@@ -87,11 +105,30 @@ export function PartOptions({ step, spec, caps, year, onChange }: { step: string
               <Select<string | number> value={value as string | number} onChange={(v) => set(f.key, v)} options={items} />
             )}
             {f.control === 'segmented' && lockedHint && (
-              <div className="mt-1 text-[11px] text-muted">🔒 {formatPartValue(t, f, lockedHint.value)}: {lockText(lockedHint.requires)}</div>
+              <div className="mt-1 text-[11px] text-muted">🔒 {formatPartValue(t, fmt, lockedHint.value)}: {lockText(lockedHint.requires)}</div>
             )}
           </Field>
         );
       })}
+    </>
+  );
+}
+
+export function PartOptions({ step, spec, caps, year, onChange }: { step: string; spec: PartSpec; caps: Capabilities; year: number; onChange: (s: PartSpec) => void }) {
+  const t = useT();
+  const cat = spec.kind;
+  return (
+    <div className="space-y-4">
+      <SchemaFields<PartSpec>
+        fields={PART_FIELDS[cat] as readonly FieldDef<PartSpec>[]}
+        labelPrefix={`part.${cat}`}
+        step={step}
+        spec={spec}
+        caps={caps}
+        year={year}
+        normalize={(s) => normalizePart(s, caps, year)}
+        onChange={onChange}
+      />
       {step === 'design' && <p className="text-xs text-muted">{t(`part.${cat}.help`)}</p>}
     </div>
   );
