@@ -1,0 +1,356 @@
+import type { RngState } from './rng';
+
+/** Product categories implemented in the engine. New categories plug in through the registry in systems/products. */
+export type CategoryId = 'cpu' | 'gpu' | 'desktop';
+export const CATEGORY_IDS: readonly CategoryId[] = ['cpu', 'gpu', 'desktop'];
+
+export type GameMode = 'career' | 'sandbox';
+export type HistoryMode = 'historical' | 'alternative';
+export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
+export type Realism = 'relaxed' | 'standard' | 'realistic';
+export type Specialization =
+  | 'cpu'
+  | 'gpu'
+  | 'pc'
+  | 'semiconductor'
+  | 'general';
+
+export type Strategy =
+  | 'premium'
+  | 'budget'
+  | 'performance'
+  | 'efficiency'
+  | 'enterprise'
+  | 'research'
+  | 'gamer'
+  | 'aggressive';
+
+export interface GameSettings {
+  mode: GameMode;
+  history: HistoryMode;
+  difficulty: Difficulty;
+  economicRealism: Realism;
+  competitorCount: number;
+  seed: number;
+  startYear: number;
+  sandbox: { instantResearch: boolean; noBankruptcy: boolean };
+}
+
+export interface FounderSkills {
+  engineering: number; // 1..10
+  programming: number;
+  design: number;
+  finance: number;
+  marketing: number;
+  leadership: number;
+  charisma: number;
+}
+
+export interface Founder {
+  firstName: string;
+  lastName: string;
+  age: number;
+  education: 'highschool' | 'bachelor' | 'master' | 'phd';
+  skills: FounderSkills;
+  riskTaking: number; // 1..10
+}
+
+export interface CompanyAi {
+  strategy: Strategy;
+  focus: CategoryId[];
+  /** Years behind the historical technology frontier this company designs with. */
+  techLag: number;
+  /** Days between product generations. */
+  cycleDays: number;
+  lastRelease: Partial<Record<CategoryId, number>>;
+  aggressiveness: number; // 0..1, how strongly it reacts to rivals' prices
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  shortName: string;
+  slogan: string;
+  color: string;
+  country: string;
+  city: string;
+  foundedYear: number;
+  isPlayer: boolean;
+  specialization: Specialization;
+  cash: number;
+  /** 0..100: perceived quality and trust. Drives purchase utility. */
+  reputation: number;
+  /** 0..1: share of buyers who know the brand at all. */
+  awareness: number;
+  fans: number;
+  bankrupt: boolean;
+  negativeCashMonths: number;
+  ai?: CompanyAi;
+}
+
+export type Department = 'research' | 'engineering' | 'marketing' | 'operations';
+export const DEPARTMENTS: readonly Department[] = ['research', 'engineering', 'marketing', 'operations'];
+
+export interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  age: number;
+  department: Department;
+  skill: number; // 1..100
+  experience: number; // years
+  salary: number; // per year, nominal
+  morale: number; // 0..100
+  hiredDay: number;
+}
+
+export interface Candidate extends Omit<Employee, 'hiredDay' | 'morale'> {
+  expiresDay: number;
+}
+
+export interface ResearchProject {
+  techId: string;
+  progress: number; // RP accumulated
+  required: number; // RP needed
+}
+
+// ---------------------------------------------------------------- product specs
+
+export interface CpuSpec {
+  kind: 'cpu';
+  target: 'desktop' | 'laptop' | 'server';
+  arch: string; // isa id
+  uarchGen: number;
+  nodeNm: number;
+  cores: number;
+  smt: boolean;
+  baseGHz: number;
+  boostGHz: number;
+  l2KBPerCore: number;
+  l3MB: number;
+  memType: string;
+  memChannels: number;
+  tdpW: number;
+  igpu: boolean;
+  chiplet: boolean;
+  cache3d: boolean;
+  npu: boolean;
+}
+
+export interface GpuSpec {
+  kind: 'gpu';
+  target: 'consumer' | 'professional';
+  uarchGen: number;
+  nodeNm: number;
+  shaders: number;
+  baseMHz: number;
+  boostMHz: number;
+  memType: string;
+  vramGB: number;
+  busWidth: number;
+  rtCores: boolean;
+  aiCores: boolean;
+  cooler: 'passive' | 'blower' | 'axial' | 'vapor';
+  fans: number;
+  tbpW: number;
+}
+
+/** Frozen copy of a component at the time a system was designed (an OEM purchase contract). */
+export interface ComponentRef {
+  productId: string;
+  companyId: string;
+  name: string;
+  unitCost: number;
+  memType?: string;
+  igpu?: boolean;
+  powerW: number;
+  bench: Record<string, number>;
+}
+
+export interface PcSpec {
+  kind: 'desktop';
+  formFactor: 'mini' | 'mid' | 'full';
+  cpu: ComponentRef | null;
+  gpu: ComponentRef | null;
+  ramGB: number;
+  ramType: string;
+  storageType: string;
+  storageGB: number;
+  psuW: number;
+  psuTier: 'basic' | 'bronze' | 'gold' | 'platinum';
+  cooler: 'stock' | 'tower' | 'aio';
+  os: boolean;
+}
+
+export type ProductSpec = CpuSpec | GpuSpec | PcSpec;
+
+export interface ProductStats {
+  /** Named in-game benchmark scores (original suites; see data/benchmarks). */
+  bench: Record<string, number>;
+  powerW: number;
+  /** 0..100, higher = cooler running. */
+  thermal: number;
+  /** 0..100 */
+  durability: number;
+  /** 0..100: build quality, affected by engineering team and QA research. */
+  quality: number;
+  unitCost: number;
+  devCost: number;
+  devDays: number;
+  /** 0..100 manufacturing difficulty. */
+  difficulty: number;
+  dieMm2?: number;
+  transistorsM?: number;
+  yield?: number;
+}
+
+export type ProductStatus = 'development' | 'ready' | 'onSale' | 'discontinued';
+
+export interface ProductionOrder {
+  units: number;
+  daysLeft: number;
+  unitCost: number;
+}
+
+export interface Product {
+  id: string;
+  companyId: string;
+  category: CategoryId;
+  name: string;
+  series: string;
+  /** Market tier the product was designed for (AI uses it to plan refreshes). */
+  tier: 'budget' | 'mainstream' | 'enthusiast' | 'pro' | null;
+  spec: ProductSpec;
+  stats: ProductStats;
+  status: ProductStatus;
+  createdDay: number;
+  devDaysDone: number;
+  launchedDay: number | null;
+  discontinuedDay: number | null;
+  price: number;
+  inventory: number;
+  /** Weighted average cost of units in stock (for COGS and inventory valuation). */
+  avgUnitCost: number;
+  orders: ProductionOrder[];
+  /** Keep at least this many units in stock/in production (0 = off). */
+  autoRestock: number;
+  marketingPerMonth: number;
+  /** 0..10, set at launch by reviewers. */
+  reviewScore: number | null;
+  buzz: number; // 0..1, decays
+  unitsSold: number;
+  revenue: number;
+  grossProfit: number;
+  monthUnits: number;
+  lastMonthUnits: number;
+  /** Units lost to empty shelves this month (player only). */
+  missedUnits: number;
+  /** AI products are produced to order; the player's need inventory. */
+  infiniteStock: boolean;
+}
+
+// ---------------------------------------------------------------- economy & finance
+
+export type EconomyPhase = 'expansion' | 'slowdown' | 'recession' | 'recovery';
+
+export interface Economy {
+  /** Price level, 1.0 = year 2000. */
+  priceIndex: number;
+  inflation: number; // annual rate
+  interestRate: number; // annual central rate
+  growth: number; // annual GDP growth
+  phase: EconomyPhase;
+  phaseMonths: number;
+  /** Multiplier on all hardware demand. */
+  demand: number;
+  /** Multiplier on component material costs (shortages push it up). */
+  materialCost: number;
+}
+
+export const LEDGER_KEYS = [
+  'sales',
+  'cogs',
+  'research',
+  'development',
+  'salaries',
+  'rent',
+  'marketing',
+  'interest',
+  'tax',
+  'other',
+] as const;
+export type LedgerKey = (typeof LEDGER_KEYS)[number];
+export type Ledger = Record<LedgerKey, number>;
+
+export interface MonthlyReport {
+  year: number;
+  month: number;
+  ledger: Ledger;
+  revenue: number;
+  grossProfit: number;
+  operatingProfit: number;
+  netProfit: number;
+  cash: number;
+  inventoryValue: number;
+  debt: number;
+  companyValue: number;
+  unitsSold: number;
+  marketShare: Partial<Record<CategoryId, number>>;
+  reputation: number;
+}
+
+export interface Loan {
+  id: string;
+  bankId: string;
+  principal: number;
+  balance: number;
+  annualRate: number;
+  monthsLeft: number;
+  payment: number;
+  takenDay: number;
+}
+
+export interface NewsItem {
+  id: string;
+  day: number;
+  kind: 'economy' | 'competitor' | 'product' | 'research' | 'company' | 'finance' | 'world';
+  severity: 'info' | 'good' | 'warn' | 'bad';
+  key: string;
+  params: Record<string, string | number>;
+  player: boolean;
+}
+
+export interface MarketSnapshot {
+  /** Units sold last month per company per category. */
+  units: Record<string, Partial<Record<CategoryId, number>>>;
+  /** Running totals for the current month. */
+  current: Record<string, Partial<Record<CategoryId, number>>>;
+  totalUnits: Partial<Record<CategoryId, number>>;
+}
+
+export interface GameState {
+  version: number;
+  settings: GameSettings;
+  day: number;
+  rng: RngState;
+  nextId: number;
+  playerId: string;
+  founder: Founder;
+  companies: Company[];
+  products: Product[];
+  employees: Employee[];
+  candidates: Candidate[];
+  officeLevel: number;
+  researched: string[];
+  research: ResearchProject[];
+  researchPoints: number; // banked RP for display/overflow
+  economy: Economy;
+  ledger: Ledger; // current month, player
+  reports: MonthlyReport[];
+  loans: Loan[];
+  taxLossCarry: number;
+  news: NewsItem[];
+  market: MarketSnapshot;
+  gameOver: null | { reason: 'bankrupt'; day: number };
+  stats: { totalRevenue: number; peakValue: number };
+}

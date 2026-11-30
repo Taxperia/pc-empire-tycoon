@@ -1,0 +1,36 @@
+# Test
+
+## Komutlar
+
+```bash
+npm test            # Vitest, tek sefer
+npm run test:watch  # izleme modu
+npm run typecheck   # renderer + electron tip kontrolü
+npm run build       # tip kontrolü + üretim derlemesi
+```
+
+## Motor testleri (`tests/engine.test.ts`, 16 test)
+
+| Alan | Ne doğrulanıyor |
+|---|---|
+| RNG | Deterministik ve serileştirilebilir |
+| Teknoloji ağacı | Benzersiz id, geçerli ön koşullar, döngü yok; ön koşul ve tarih kilidi çalışıyor |
+| CPU modeli | Sonlu istatistikler; çekirdek ↑ = maliyet ve güç ↑, MT performans ↑; sıkı TDP çok çekirdeği kısıyor; yeni mimari aynı frekansta daha hızlı |
+| GPU modeli | VRAM yetersizliği yüksek çözünürlüğü düşürüyor; soğutucu sınırı kısıyor |
+| PC | RAM nesli uyuşmazlığı ve yetersiz PSU reddediliyor |
+| Finans | Anüite anaparayı tam ödüyor; **nakit defterle birebir uyuşuyor** |
+| Uzun simülasyon | 2000'den 15 yıl: NaN yok, negatif stok yok, çökme yok |
+| Determinizm | Aynı seed → aynı sonuç |
+| Pazar | Paylar olasılık (0–1, toplam ≤ 1) |
+| Uçtan uca | Şirket kur → işe al → araştır → CPU tasarla → geliştir → üret → sat → kaydet → yükle → aynı sonuç |
+| Kayıt | Bozuk veya gelecek sürüm kayıt reddediliyor |
+
+## Arayüz testi
+
+v0.1'de arayüz, Playwright + headless Chrome ile elle yazılmış bir senaryoyla denendi: yeni oyun → işe alım → CPU tasarımı → geliştirme → sipariş → lansman → satış; tüm sayfalarda konsol hatası yok; İngilizce arayüzde çevrilmemiş anahtar yok. Bu senaryonun depoya kalıcı E2E testi olarak eklenmesi planlı (Aşama 10).
+
+## Yeni özellik eklerken
+
+- Motor değişikliği → `tests/` altına davranış testi (özellikle "bedava performans yok" ve "para yoktan var olmaz" kuralları).
+- Yeni çeviri anahtarı → hem `tr.ts` hem `en.ts`.
+- Kayıt şeması değişikliği → `SAVE_VERSION` artır, `MIGRATIONS`'a geçiş ekle, eski kayıt testi yaz.

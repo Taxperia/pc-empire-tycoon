@@ -1,0 +1,47 @@
+/**
+ * Save serialisation with versioned migrations. Each migration upgrades a raw object from
+ * version N to N+1; loading runs them in order so old saves keep working.
+ */
+import { finite } from '../core/math';
+import type { GameState } from '../core/types';
+import { SAVE_VERSION } from './simulation';
+
+type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
+
+/** migrations[n] upgrades version n to n+1. */
+const MIGRATIONS: Record<number, Migration> = {
+  // 0 -> 1: pre-release saves had no market accumulator.
+  0: (raw) => ({ ...raw, market: { units: {}, current: {}, totalUnits: {}, ...(raw.market as object) }, version: 1 }),
+};
+
+export function serialize(state: GameState): string {
+  return JSON.stringify(state);
+}
+
+export function deserialize(text: string): GameState {
+  let raw = JSON.parse(text) as Record<string, unknown>;
+  if (typeof raw !== 'object' || raw === null) throw new Error('Corrupt save');
+  let v = typeof raw.version === 'number' ? raw.version : 0;
+  if (v > SAVE_VERSION) throw new Error(`Save is from a newer game version (${v})`);
+  while (v < SAVE_VERSION) {
+    const m = MIGRATIONS[v];
+    if (!m) throw new Error(`No migration from save version ${v}`);
+    raw = m(raw);
+    v += 1;
+  }
+  const state = raw as unknown as GameState;
+  validateState(state);
+  return state;
+}
+
+/** Structural sanity checks: never load something that would crash or produce NaN money. */
+export function validateState(s: GameState): void {
+  const required = ['settings', 'companies', 'products', 'employees', 'economy', 'ledger', 'reports', 'researched', 'rng'] as const;
+  for (const k of required) if (!(k in s)) throw new Error(`Save is missing "${k}"`);
+  if (!s.companies.some((c) => c.id === s.playerId)) throw new Error('Save has no player company');
+  for (const c of s.companies) c.cash = finite(c.cash);
+  for (const p of s.products) {
+    p.inventory = Math.max(0, Math.floor(finite(p.inventory)));
+    p.price = Math.max(0, finite(p.price));
+  }
+}

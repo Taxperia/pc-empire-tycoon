@@ -1,0 +1,189 @@
+/**
+import type React from 'react';
+ * Parametric product illustrations (original SVG art). The drawings react to the design: core
+ * count and chiplets change the CPU package, fan count / cooler type / length change the GPU,
+ * form factor / cooler / GPU presence change the PC.
+ */
+import type { CpuSpec, GpuSpec, PcSpec, ProductSpec } from '@engine/index';
+
+export type ArtView = 'front' | 'back';
+
+interface ArtProps {
+  spec: ProductSpec;
+  color?: string;
+  brand?: string;
+  model?: string;
+  view?: ArtView;
+  animate?: boolean;
+  className?: string;
+}
+
+export function ProductArt({ spec, color = '#4F8CFF', brand = '', model = '', view = 'front', animate = false, className }: ArtProps) {
+  switch (spec.kind) {
+    case 'cpu':
+      return <CpuArt spec={spec} color={color} brand={brand} model={model} view={view} className={className} />;
+    case 'gpu':
+      return <GpuArt spec={spec} color={color} brand={brand} view={view} animate={animate} className={className} />;
+    case 'desktop':
+      return <PcArt spec={spec} color={color} view={view} animate={animate} className={className} />;
+  }
+}
+
+function CpuArt({ spec, color, brand, model, view, className }: { spec: CpuSpec; color: string; brand: string; model: string; view: ArtView; className?: string }) {
+  const size = spec.target === 'server' ? 260 : 220;
+  const x0 = (300 - size) / 2;
+  if (view === 'back') {
+    // Underside: land/pin grid and the dies visible through the substrate schematic.
+    const pins: React.ReactElement[] = [];
+    const n = spec.target === 'server' ? 26 : 22;
+    const step = (size - 30) / n;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const cx = x0 + 15 + i * step + step / 2;
+        const cy = x0 + 15 + j * step + step / 2;
+        const inner = Math.abs(i - n / 2) < n / 5 && Math.abs(j - n / 2) < n / 5;
+        if (!inner) pins.push(<circle key={`${i}-${j}`} cx={cx} cy={cy} r={step * 0.22} fill="#C9A44C" />);
+      }
+    return (
+      <svg viewBox="0 0 300 300" className={className} role="img" aria-label="CPU underside">
+        <rect x={x0} y={x0} width={size} height={size} rx="10" fill="#1F5130" stroke="#0E2A18" strokeWidth="3" />
+        {pins}
+        <rect x={150 - size / 8} y={150 - size / 8} width={size / 4} height={size / 4} rx="4" fill="#173d25" stroke="#2c6b40" />
+      </svg>
+    );
+  }
+  const dies = spec.chiplet ? Math.min(8, Math.ceil(spec.cores / 8)) : 1;
+  return (
+    <svg viewBox="0 0 300 300" className={className} role="img" aria-label="CPU">
+      <defs>
+        <linearGradient id="ihs" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#E5E9F0" />
+          <stop offset="0.5" stopColor="#B8C0CC" />
+          <stop offset="1" stopColor="#8E97A5" />
+        </linearGradient>
+      </defs>
+      <rect x={x0} y={x0} width={size} height={size} rx="10" fill="#1E5A35" stroke="#0E2A18" strokeWidth="3" />
+      {Array.from({ length: 18 }).map((_, i) => (
+        <rect key={i} x={x0 + 14 + i * ((size - 28) / 18)} y={x0 + 4} width="4" height="5" fill="#C9A44C" />
+      ))}
+      <rect x={x0 + 26} y={x0 + 26} width={size - 52} height={size - 52} rx="8" fill="url(#ihs)" stroke="#6B7380" strokeWidth="2" />
+      <rect x={x0 + 26} y={x0 + 26} width={size - 52} height="10" rx="4" fill={color} opacity="0.85" />
+      <text x="150" y="128" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="800" fontSize="22" fill="#2A3240">
+        {brand.slice(0, 14)}
+      </text>
+      <text x="150" y="154" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="13" fill="#3A4352">
+        {model.slice(0, 20)}
+      </text>
+      <text x="150" y="176" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#555F6E">
+        {spec.cores}C/{spec.smt ? spec.cores * 2 : spec.cores}T · {spec.nodeNm}nm · {spec.tdpW}W
+      </text>
+      {Array.from({ length: dies }).map((_, i) => (
+        <rect key={i} x={150 - (dies * 18) / 2 + i * 18 + 2} y="196" width="14" height="10" rx="2" fill="#5A6372" opacity="0.6" />
+      ))}
+    </svg>
+  );
+}
+
+function Fan({ cx, cy, r, animate }: { cx: number; cy: number; r: number; animate: boolean }) {
+  const blades = Array.from({ length: 9 }).map((_, i) => {
+    const a = (i * 360) / 9;
+    return <path key={i} d={`M0 0 Q ${r * 0.35} ${-r * 0.55} ${r * 0.08} ${-r * 0.92} Q ${-r * 0.12} ${-r * 0.5} 0 0`} fill="#2B3442" transform={`rotate(${a})`} />;
+  });
+  return (
+    <g transform={`translate(${cx} ${cy})`}>
+      <circle r={r} fill="#141A23" stroke="#3A4556" strokeWidth="2" />
+      <g className={animate ? 'fan-spin' : undefined}>{blades}</g>
+      <circle r={r * 0.22} fill="#3A4556" />
+    </g>
+  );
+}
+
+function GpuArt({ spec, color, brand, view, animate, className }: { spec: GpuSpec; color: string; brand: string; view: ArtView; animate: boolean; className?: string }) {
+  const fans = spec.cooler === 'passive' ? 0 : spec.cooler === 'blower' ? 1 : Math.max(1, Math.min(4, spec.fans));
+  const len = 200 + fans * 50 + (spec.cooler === 'vapor' ? 30 : 0);
+  const x0 = (460 - len) / 2;
+  if (view === 'back') {
+    return (
+      <svg viewBox="0 0 460 220" className={className} role="img" aria-label="GPU backplate">
+        <rect x={x0} y="40" width={len} height="120" rx="10" fill="#252D3A" stroke="#3A4556" strokeWidth="2" />
+        {Array.from({ length: 12 }).map((_, i) => (
+          <rect key={i} x={x0 + 20 + i * ((len - 40) / 12)} y="58" width="4" height="84" rx="2" fill="#1A2029" />
+        ))}
+        <text x={x0 + len - 20} y="150" textAnchor="end" fontFamily="Inter, sans-serif" fontWeight="800" fontSize="16" fill={color}>
+          {brand.slice(0, 12)}
+        </text>
+        <rect x={x0 + 30} y="160" width={Math.min(len - 60, 220)} height="12" fill="#C9A44C" />
+      </svg>
+    );
+  }
+  const fanR = Math.min(48, (len - 40) / Math.max(1, fans) / 2 - 4);
+  return (
+    <svg viewBox="0 0 460 220" className={className} role="img" aria-label="GPU">
+      <rect x={x0} y="40" width={len} height="120" rx="12" fill="#1C232E" stroke="#3A4556" strokeWidth="2" />
+      <rect x={x0} y="40" width={len} height="8" rx="4" fill={color} />
+      {fans === 0 &&
+        Array.from({ length: 16 }).map((_, i) => <rect key={i} x={x0 + 14 + i * ((len - 28) / 16)} y="58" width="5" height="90" rx="2" fill="#2B3442" />)}
+      {spec.cooler === 'blower' && (
+        <>
+          <Fan cx={x0 + len - 60} cy={100} r={44} animate={animate} />
+          {Array.from({ length: 10 }).map((_, i) => (
+            <rect key={i} x={x0 + 16 + i * 14} y="62" width="8" height="76" rx="2" fill="#2B3442" />
+          ))}
+        </>
+      )}
+      {spec.cooler !== 'blower' &&
+        Array.from({ length: fans }).map((_, i) => <Fan key={i} cx={x0 + ((i + 0.5) * len) / fans} cy={100} r={fanR} animate={animate} />)}
+      <text x={x0 + 16} y="152" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="11" fill="#94A3B8">
+        {brand.slice(0, 14)}
+      </text>
+      {spec.rtCores && <rect x={x0 + len - 60} y="146" width="44" height="8" rx="3" fill={color} opacity="0.7" />}
+      <rect x={x0 + 30} y="160" width={Math.min(len - 60, 220)} height="12" fill="#C9A44C" />
+      <rect x={x0 - 6} y="44" width="6" height="112" fill="#8E97A5" />
+    </svg>
+  );
+}
+
+function PcArt({ spec, color, view, animate, className }: { spec: PcSpec; color: string; view: ArtView; animate: boolean; className?: string }) {
+  const h = spec.formFactor === 'mini' ? 200 : spec.formFactor === 'mid' ? 280 : 330;
+  const w = spec.formFactor === 'mini' ? 150 : spec.formFactor === 'mid' ? 190 : 215;
+  const x0 = (300 - w) / 2;
+  const y0 = 350 - h - 10;
+  if (view === 'front') {
+    return (
+      <svg viewBox="0 0 300 350" className={className} role="img" aria-label="PC front">
+        <rect x={x0} y={y0} width={w} height={h} rx="10" fill="#1A2029" stroke="#3A4556" strokeWidth="2" />
+        <rect x={x0 + 14} y={y0 + 14} width={w - 28} height={h - 28} rx="6" fill="#141A23" />
+        {Array.from({ length: Math.floor((h - 60) / 14) }).map((_, i) => (
+          <line key={i} x1={x0 + 22} x2={x0 + w - 22} y1={y0 + 30 + i * 14} y2={y0 + 30 + i * 14} stroke="#222A36" strokeWidth="5" />
+        ))}
+        <rect x={x0 + w / 2 - 2} y={y0 + 14} width="4" height={h - 28} fill={color} opacity="0.75" />
+        <circle cx={x0 + w / 2} cy={y0 + h - 26} r="6" fill="#0D1117" stroke={color} strokeWidth="2" />
+      </svg>
+    );
+  }
+  // Side window view with visible components.
+  return (
+    <svg viewBox="0 0 300 350" className={className} role="img" aria-label="PC side">
+      <rect x={x0} y={y0} width={w} height={h} rx="10" fill="#1A2029" stroke="#3A4556" strokeWidth="2" />
+      <rect x={x0 + 10} y={y0 + 10} width={w - 20} height={h - 20} rx="6" fill="#0F141B" stroke={color} strokeOpacity="0.5" />
+      {/* motherboard */}
+      <rect x={x0 + 20} y={y0 + 20} width={w - 50} height={h * 0.55} rx="3" fill="#18202B" stroke="#2A3545" />
+      {/* cpu cooler */}
+      {spec.cooler === 'tower' && <rect x={x0 + 40} y={y0 + 34} width="44" height="54" rx="3" fill="#8E97A5" />}
+      {spec.cooler === 'aio' && <circle cx={x0 + 62} cy={y0 + 60} r="18" fill="#252D3A" stroke={color} strokeWidth="3" />}
+      {spec.cooler === 'stock' && <Fan cx={x0 + 62} cy={y0 + 60} r={16} animate={animate} />}
+      {/* ram */}
+      {Array.from({ length: 2 }).map((_, i) => (
+        <rect key={i} x={x0 + 96 + i * 9} y={y0 + 30} width="5" height="60" fill={color} opacity="0.8" />
+      ))}
+      {/* gpu */}
+      {spec.gpu && <rect x={x0 + 24} y={y0 + h * 0.42} width={w - 60} height="22" rx="3" fill="#2B3442" stroke={color} strokeOpacity="0.6" />}
+      {/* psu */}
+      <rect x={x0 + 18} y={y0 + h - 64} width={w * 0.5} height="44" rx="4" fill="#252D3A" />
+      {/* storage */}
+      <rect x={x0 + w - 70} y={y0 + h - 64} width="40" height={spec.storageType === 'hdd' ? 30 : 12} rx="3" fill="#3A4556" />
+      {/* rear fan */}
+      <Fan cx={x0 + w - 26} cy={y0 + 50} r={14} animate={animate} />
+    </svg>
+  );
+}

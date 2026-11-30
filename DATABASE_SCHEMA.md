@@ -1,0 +1,54 @@
+# Veri Şeması ve Kayıt Formatı
+
+## Şu anki durum: JSON kayıt (SQLite değil)
+
+Tasarım belgesi (§75) SQLite öneriyor. v0.1'de bilinçli olarak **sürümlü JSON** kullanılıyor:
+
+- Tek oyunculu, çevrimdışı; tüm durum zaten bellekte ve tek bir serileştirilebilir nesne.
+- Yerel derleme gerektiren SQLite modülü (better-sqlite3) Electron sürümüne bağlı paketleme sorunları getiriyor.
+- Atomik yazma + yedek ile bozulmaya karşı güvenli.
+
+SQLite'a geçiş planı aşağıda. Model bunu kolaylaştırmak için ilişkisel tutuldu (her varlığın `id`'si var, ilişkiler id ile).
+
+## Dosya düzeni (Electron)
+
+`<userData>/saves/<yuva>.save.json` · `.save.json.bak` (önceki sürüm) · `.save.json.tmp` (yazım sırasında) · `.meta.json` (liste için özet: şirket, tarih, nakit, sürüm).
+
+Tarayıcıda (`npm run dev`) aynı içerik localStorage'a yazılır.
+
+## Format
+
+Kayıt dosyası `GameState` nesnesinin kendisidir (JSON); kök düzeyindeki `version` alanı kayıt sürümünü taşır (şu an `1`).
+
+`deserialize`: sürüm oyunun bildiğinden yeniyse reddeder, eskiyse `MIGRATIONS` zincirini sırayla uygular, ardından `validateState` zorunlu alanları ve oyuncu şirketini kontrol eder, nakit/stok/fiyat gibi sayıları sonlu ve geçerli değerlere çeker. Ana dosya okunamazsa `.bak` denenir ve kullanıcıya bildirilir.
+
+## GameState (özet)
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `version` | number | Kayıt sürümü |
+| `day` | number | Başlangıçtan itibaren gün (360 gün/yıl) |
+| `rng` | number | RNG durumu |
+| `nextId` | number | Kimlik sayacı |
+| `settings` | GameSettings | Yıl, mod, tarih, zorluk, gerçekçilik, seed, sandbox |
+| `playerId` | string | |
+| `founder` | Founder | Ad, yaş, eğitim, yetenekler, risk |
+| `companies[]` | Company | id, ad, ülke, renk, nakit, itibar, bilinirlik, hayran, ofis, `ai?` (strateji, odak, gecikme), iflas |
+| `employees[]` | Employee | id, ad, departman, yetenek, deneyim, maaş, moral |
+| `candidates[]` | Candidate | İlan bitiş günüyle |
+| `researched` | string[] | Oyuncunun araştırdığı teknolojiler (rakiplerin teknoloji seviyesi yıl ve gecikmeden türetilir) |
+| `research[]` | ResearchProject | techId, ilerleme, maliyet |
+| `products[]` | Product | id, companyId, kategori, `spec` (CpuSpec / GpuSpec / PcSpec), `stats`, durum, fiyat, stok, ortalama maliyet, siparişler, satış sayaçları, inceleme |
+| `loans[]` | Loan | banka, anapara, bakiye, faiz, kalan ay, taksit |
+| `ledger` | Ledger | İçinde bulunulan ayın gelir/gider kalemleri |
+| `reports[]` | MonthlyReport | Aylık kapanış (en fazla 1200) |
+| `economy` | Economy | evre, faiz, enflasyon, talep, fiyat endeksi |
+| `market` | MarketSnapshot | Segment/şirket bazında geçen ay satışları |
+| `news[]` | NewsItem | Çeviri anahtarı + parametreler |
+| `stats`, `taxLossCarry`, `gameOver` | | |
+
+Metin içeren her şey (haber, hata) **çeviri anahtarı + parametre** olarak saklanır; kayıtlar dilden bağımsızdır.
+
+## SQLite'a geçiş planı (Aşama 10 veya veri hacmi gerektirdiğinde)
+
+Tablolar: `meta`, `companies`, `employees`, `products`, `product_specs` (JSON sütun), `orders`, `research`, `loans`, `reports`, `news`, `market_history`. Sıcak durum yine bellekte tutulur; kayıt bir işlem (transaction) içinde tablolara yazılır. Uzun dönem geçmiş (aylık raporlar, haberler) SQLite'ta sorgulanabilir hale gelir ve kayıt dosyası küçülür.

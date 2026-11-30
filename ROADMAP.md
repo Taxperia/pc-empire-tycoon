@@ -1,0 +1,120 @@
+# Yol Haritası
+
+Aşamalar tasarım belgesinin §79 bölümünü izler. Her aşama sonunda: testler geçer, oyun çalışır, [FEATURES.md](FEATURES.md) ve [CHANGELOG.md](CHANGELOG.md) güncellenir.
+
+Durum işaretleri: ✅ tamam · 🟡 kısmen · ⬜ başlanmadı
+
+## Aşama 1 – Temel altyapı · ✅ (bir sapmayla)
+
+Electron + React + TS + Vite + Tailwind + Zustand, güvenli preload, tasarım sistemi ve temalar, ana menü, yeni oyun sihirbazı, kayıt/yükleme (atomik + yedek + sürüm geçişi), zaman ve hız, dashboard.
+Sapma: SQLite yerine sürümlü JSON (gerekçe ve geçiş planı [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)).
+
+## Aşama 2 – Temel oyun döngüsü · ✅
+
+Personel (4 departman, moral, adaylar), 11 seviye ofis, 132 teknolojilik araştırma ağacı, CPU editörü, geliştirme, sözleşmeli üretim, lansman ve satış, finans ve bankacılık, rakip yapay zekâsı (temel). Ek olarak bu aşamada GPU ve masaüstü PC editörleri de geldi.
+
+## Aşama 3 – Donanım editörleri · 🟡
+
+| Özellik | Spec | Durum |
+|---|---|---|
+| GPU | §9 | ✅ (bağlantı noktaları, sürücü/yazılım özellikleri hariç) |
+| Anakart | §10 | ⬜ |
+| RAM | §11 | ⬜ (PC içinde seçilebilir bileşen olarak var) |
+| SSD / HDD | §12 | ⬜ (PC içinde bileşen olarak var) |
+| PSU | §13 | ⬜ (PC içinde bileşen olarak var) |
+| Kasa | §14 | ⬜ (PC içinde 3 form faktörü) |
+| Soğutma | §15 | ⬜ (PC içinde 3 tip, GPU'da 4 tip) |
+
+Plan: her bileşen bağımsız ürün olur; PC editörü oyuncunun ve rakiplerin bileşen ürünlerinden seçer.
+
+## Aşama 4 – Bilgisayar sistemleri · 🟡
+
+Hazır masaüstü, uyumluluk ve sistem benchmarkları ✅. Dizüstü (§21), sunucu, iş istasyonu, mini PC ⬜.
+
+## Aşama 5 – Çevre birimleri · ⬜
+
+Monitör (§16), klavye (§17), fare (§18), kulaklık, mikrofon, webcam, hoparlör, gamepad, direksiyon, UPS, yazıcı (§19).
+
+## Aşama 6 – Şirket operasyonları · ⬜
+
+Fabrikalar (§28), foundry ve yarı iletken üretimi (§29), tedarik zinciri ve lojistik (§30), depolar, kalite kontrol (§31), garanti ve teknik servis (§32). Şu an üretim sözleşmeli üretici modeliyle yapılıyor.
+
+## Aşama 7 – Dünya ekonomisi · 🟡
+
+| Özellik | Spec | Durum |
+|---|---|---|
+| Ekonomik döngü, faiz, enflasyon, krizler | §41 | ✅ |
+| Rakip yapay zekâsı | §40 | 🟡 ürün çıkarma, fiyat, iflas, yeni girişimler var; fiyat savaşı, satın alma, ihaleler yok |
+| Bankalar ve krediler | §43 | ✅ |
+| Ülkeler | §41 | 🟡 15 ülke (vergi, kuruluş yeri); ülke bazlı pazar yok |
+| Dünya haritası | §62 | ⬜ |
+| Borsa, halka arz, yatırım | §44 | ⬜ |
+| Şirket satın alma, holding | §45 | ⬜ |
+| Kurumsal anlaşmalar, ihaleler | §46 | ⬜ |
+
+## Aşama 8 – Yazılım ve ekosistem · ⬜
+
+İşletim sistemi ve görsel OS editörü (§22), yazılım geliştirme (§23), sürücüler, patent ve lisans (§25).
+
+## Aşama 9 – İçerik ve sosyal sistemler · 🟡
+
+Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal medya (§38, §64), lansman etkinlikleri (§37), ödüller ve sıralamalar (§48), ayrıntılı pazarlama kampanyaları (§36), müşteri yorumları ⬜. Ürün karşılaştırma ekranı (§59) ⬜.
+
+## Aşama 10 – Son düzenlemeler · 🟡
+
+| Özellik | Spec | Durum |
+|---|---|---|
+| Dil desteği | §72 | 🟡 Türkçe + İngilizce tam; diğer diller ⬜ |
+| Ayarlar | §73 | 🟡 tema, ölçek, hareket, otomatik kayıt; ses, grafik kalitesi, kısayol düzenleme ⬜ |
+| Mod desteği | §70 | ⬜ (içerik veri tablolarında; yükleyici yok) – bkz. [MODDING.md](MODDING.md) |
+| Eğitim / erişilebilirlik | §71 | ⬜ |
+| Başarımlar | §78 | ⬜ |
+| Ses ve animasyon | §68 | ⬜ ses; 🟡 temel animasyonlar |
+| Senaryo modu | §4.5 | ⬜ |
+| Performans (kod bölme, sanal listeler) | §76 | ⬜ |
+| Paketleme | — | 🟡 electron-builder yapılandırıldı, imzalama yok |
+
+## Bölüm → aşama eşlemesi
+
+| Spec bölümü | Aşama |
+|---|---|
+| §1–3 amaç, altyapı, yeni oyun | 1 ✅ |
+| §4 modlar | 1–2 ✅ (senaryo: 10) |
+| §5 kurucu | 1 ✅ |
+| §6 kategoriler | 3–8 |
+| §7 genel editör | 2 ✅ |
+| §8 CPU | 2 ✅ |
+| §9 GPU | 3 ✅ |
+| §10–15 anakart, RAM, depolama, PSU, kasa, soğutma | 3 |
+| §16–19 çevre birimleri | 5 |
+| §20 hazır PC | 4 ✅ |
+| §21 dizüstü | 4 |
+| §22–23 OS ve yazılım | 8 |
+| §24 araştırma | 2 ✅ |
+| §25 patent | 8 |
+| §26–27 personel, ofis | 2 ✅ (eğitim, terfi, grev: 6) |
+| §28–32 fabrika, foundry, tedarik, kalite, garanti | 6 |
+| §33 fiyatlandırma | 2 ✅ (indirim kampanyaları: 9) |
+| §34 segmentler | 2 ✅ |
+| §35 satış ve mağaza | 6 |
+| §36–39 pazarlama, lansman, sosyal medya, incelemeler | 9 |
+| §40 rakip yapay zekâsı | 2 temel ✅, 7 ileri |
+| §41–43 ekonomi, finans, banka | 2 ✅ |
+| §44–46 borsa, satın alma, ihaleler | 7 |
+| §47 haberler | 2 ✅ |
+| §48 ödüller | 9 |
+| §49 ürün yaşam döngüsü | 2 🟡 (geliştirme → satış → üretimden kaldırma; fiyat düşüşü otomasyonu yok) |
+| §50 zaman | 1 ✅ |
+| §51–58, §60, §63, §65–66 UI | 1–2 ✅ |
+| §59 karşılaştırma, §61 fabrika UI, §62 harita, §64 TechGram | 6–9 |
+| §67–68 grafik, ses | 10 |
+| §69 kayıt | 1 ✅ |
+| §70–73 mod, eğitim, dil, ayarlar | 10 |
+| §74 ekonomik denge | sürekli |
+| §75 veri tabanı | 1 (JSON), 10 (SQLite) |
+| §76–77 performans, test | sürekli |
+| §78 başarımlar | 10 |
+
+## Sıradaki adım önerisi
+
+Aşama 3: anakart, RAM, SSD, PSU, kasa ve soğutucuyu ayrı ürün editörlerine dönüştürmek; ardından PC editörünü bu ürünlerden seçecek şekilde güncellemek. Paralelde rakiplerin kaçan satışları devralması ve OEM satış.

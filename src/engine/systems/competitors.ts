@@ -1,0 +1,309 @@
+/**
+ * Competitor AI. Rival companies run on the same rules as the player: they design products with
+ * the shared designers/calculators (using technology a few years behind the frontier, per
+ * company), launch them through the same market, set and react to prices, pay expenses and can
+ * go bankrupt. Decisions happen monthly.
+ */
+import { clamp, round } from '../core/math';
+import { chance, int, pick, range } from '../core/rng';
+import type { CategoryId, Company, GameState, PcSpec, Product, Strategy } from '../core/types';
+import { memById, storageById, storageMaxGB, STORAGE_SIZES } from '../data/hardware';
+import { COMPETITORS, SEGMENTS, type CompetitorDef } from '../data/world';
+import { designCpu, designGpu, type Tier } from './designs';
+import { discontinue, launchProduct, makeProduct } from './lifecycle';
+import { analyzeMarket, segmentRefPrice } from './market';
+import { componentRef, recommendedRamGB, systemDraw } from './pc';
+import { designContext } from './products';
+import { capsOf, currentYear, pushNews } from './state';
+
+const SERIES_WORDS: Record<CategoryId, string[]> = {
+  cpu: ['Axon', 'Pulse', 'Titan', 'Volt', 'Quark', 'Strata', 'Helix', 'Onyx'],
+  gpu: ['Vortex', 'Prism', 'Nebula', 'Aether', 'Flux', 'Radiant', 'Halo'],
+  desktop: ['Forge', 'Atlas', 'Orbit', 'Summit', 'Nova', 'Bastion', 'Vista'],
+};
+
+const TIER_DIGIT: Record<Tier, number> = { budget: 3, mainstream: 5, enthusiast: 7, pro: 9 };
+
+const STRATEGY_TIERS: Record<Strategy, Tier[]> = {
+  premium: ['mainstream', 'enthusiast'],
+  budget: ['budget', 'mainstream'],
+  performance: ['mainstream', 'enthusiast'],
+  efficiency: ['budget', 'mainstream'],
+  enterprise: ['mainstream', 'pro'],
+  research: ['enthusiast', 'pro'],
+  gamer: ['mainstream', 'enthusiast'],
+  aggressive: ['budget', 'mainstream', 'enthusiast'],
+};
+
+const MARGIN: Record<Strategy, number> = {
+  premium: 1.9,
+  budget: 1.3,
+  performance: 1.6,
+  efficiency: 1.5,
+  enterprise: 1.8,
+  research: 1.6,
+  gamer: 1.6,
+  aggressive: 1.25,
+};
+
+const CATEGORY_MARGIN: Record<CategoryId, number> = { cpu: 1.45, gpu: 1.15, desktop: 1 };
+/** SG&A as a share of revenue (excluding R&D and marketing). */
+const OPEX_SHARE: Record<CategoryId, number> = { cpu: 0.16, gpu: 0.12, desktop: 0.06 };
+
+const CYCLE_DAYS: Record<Strategy, number> = {
+  premium: 420,
+  budget: 480,
+  performance: 380,
+  efficiency: 450,
+  enterprise: 540,
+  research: 330,
+  gamer: 400,
+  aggressive: 360,
+};
+
+const TIER_SEGMENT: Record<CategoryId, Record<Tier, string>> = {
+  cpu: { budget: 'cpu-budget', mainstream: 'cpu-mainstream', enthusiast: 'cpu-enthusiast', pro: 'cpu-server' },
+  gpu: { budget: 'gpu-budget', mainstream: 'gpu-mainstream', enthusiast: 'gpu-enthusiast', pro: 'gpu-pro' },
+  desktop: { budget: 'pc-budget', mainstream: 'pc-office', enthusiast: 'pc-gaming', pro: 'pc-workstation' },
+};
+
+export function tiersFor(c: Company): Tier[] {
+  const ai = c.ai;
+  if (!ai) return [];
+  const base = STRATEGY_TIERS[ai.strategy];
+  return c.awareness > 0.75 ? ['budget', 'mainstream', 'enthusiast', 'pro'] : base;
+}
+
+export function createCompetitor(def: CompetitorDef, startYear: number, priceIndex: number): Company {
+  const age = Math.max(0, startYear - def.foundedYear);
+  const maturity = clamp(age / 20, 0.15, 1);
+  return {
+    id: def.id,
+    name: def.name,
+    shortName: def.shortName,
+    slogan: '',
+    color: def.color,
+    country: def.country,
+    city: def.city,
+    foundedYear: def.foundedYear,
+    isPlayer: false,
+    specialization: def.focus[0] === 'desktop' ? 'pc' : def.focus[0] === 'gpu' ? 'gpu' : 'cpu',
+    cash: def.size * maturity * 400_000_000 * priceIndex,
+    reputation: round(45 + def.size * 30 * maturity, 1),
+    awareness: round(clamp(0.15 + def.size * 0.75 * maturity, 0.05, 0.92), 3),
+    fans: Math.round(def.size * maturity * 2_000_000),
+    bankrupt: false,
+    negativeCashMonths: 0,
+    ai: {
+      strategy: def.strategy,
+      focus: [...def.focus],
+      techLag: def.techLag,
+      cycleDays: CYCLE_DAYS[def.strategy],
+      lastRelease: {},
+      aggressiveness: def.strategy === 'aggressive' ? 0.9 : def.strategy === 'budget' ? 0.7 : 0.45,
+    },
+  };
+}
+
+// ---------------------------------------------------------------- design
+
+function pickComponent(candidates: Product[], bench: string, exponent: number, maxPrice: number): Product | null {
+  let best: Product | null = null;
+  let bestV = -Infinity;
+  for (const p of candidates) {
+    const s = p.stats.bench[bench] ?? 0;
+    if (s <= 0 || p.price > maxPrice) continue;
+    const v = exponent * Math.log(s) - Math.log(p.price);
+    if (v > bestV) {
+      bestV = v;
+      best = p;
+    }
+  }
+  return best;
+}
+
+function designPcFor(state: GameState, c: Company, tier: Tier): PcSpec | null {
+  const caps = capsOf(state, c.id);
+  const year = currentYear(state);
+  const pi = state.economy.priceIndex;
+  const onSale = state.products.filter((p) => p.status === 'onSale' && p.companyId !== state.playerId && p.companyId !== c.id);
+  const cpus = onSale.filter((p) => p.spec.kind === 'cpu' && p.spec.target === 'desktop');
+  const gpus = onSale.filter((p) => p.spec.kind === 'gpu');
+  const exp = { budget: 1, mainstream: 1.2, enthusiast: 2, pro: 2.5 }[tier];
+  const budgetShare = { budget: 0.22, mainstream: 0.25, enthusiast: 0.3, pro: 0.3 }[tier];
+  const segDef = SEGMENTS.find((s) => s.id === TIER_SEGMENT.desktop[tier]);
+  const segRef = segDef ? segmentRefPrice(state, segDef) : 700 * pi;
+  const cpu = pickComponent(cpus, tier === 'pro' ? 'forgeMT' : tier === 'enthusiast' ? 'arena' : 'forgeST', exp, segRef * budgetShare * 1.6);
+  if (!cpu || cpu.spec.kind !== 'cpu') return null;
+  const wantGpu = tier === 'enthusiast' || tier === 'pro' || !cpu.spec.igpu;
+  const gpu = wantGpu ? pickComponent(gpus, tier === 'pro' ? 'prismGpu' : 'vista1080', exp, segRef * (tier === 'budget' ? 0.15 : 0.4)) : null;
+  const mem = memById(cpu.spec.memType);
+  const ramWant = recommendedRamGB(year) * { budget: 0.5, mainstream: 1, enthusiast: 2, pro: 4 }[tier];
+  const ramGB = mem.sizes.reduce((b, s) => (Math.abs(Math.log(s / ramWant)) < Math.abs(Math.log(b / ramWant)) ? s : b), mem.sizes[0] as number);
+  const storageType = tier === 'budget' ? (caps.storage.includes('sata_ssd') ? 'sata_ssd' : 'hdd') : (caps.storage.includes('nvme') ? 'nvme' : caps.storage.includes('sata_ssd') ? 'sata_ssd' : 'hdd');
+  const maxGB = storageMaxGB(storageById(storageType), year);
+  const storWant = maxGB * { budget: 0.12, mainstream: 0.2, enthusiast: 0.35, pro: 0.5 }[tier];
+  const storageGB = STORAGE_SIZES.filter((s) => s <= maxGB).reduce((b, s) => (Math.abs(Math.log(s / storWant)) < Math.abs(Math.log(b / storWant)) ? s : b), STORAGE_SIZES[0] as number);
+  const spec: PcSpec = {
+    kind: 'desktop',
+    formFactor: tier === 'enthusiast' || tier === 'pro' ? 'full' : 'mid',
+    cpu: componentRef(cpu, false),
+    gpu: gpu ? componentRef(gpu, false) : null,
+    ramGB,
+    ramType: mem.id,
+    storageType,
+    storageGB,
+    psuW: 0,
+    psuTier: tier === 'budget' ? 'basic' : caps.features.has('psu-gold') ? 'gold' : caps.features.has('psu-bronze') ? 'bronze' : 'basic',
+    cooler: 'stock',
+    os: true,
+  };
+  const cpuW = cpu.stats.powerW;
+  spec.cooler = cpuW > 200 && caps.features.has('cooler-aio') ? 'aio' : cpuW > 95 && caps.features.has('cooler-tower') ? 'tower' : 'stock';
+  spec.psuW = Math.max(150, Math.ceil((systemDraw(spec) * 1.4) / 50) * 50);
+  return spec;
+}
+
+function priceFor(state: GameState, c: Company, p: Product, tier: Tier): number {
+  const ai = c.ai;
+  if (!ai) return p.stats.unitCost * 1.5;
+  const seg = SEGMENTS.find((s) => s.id === TIER_SEGMENT[p.category][tier]);
+  const ref = seg ? segmentRefPrice(state, seg) : 100 * state.economy.priceIndex;
+  const raw = p.stats.unitCost * MARGIN[ai.strategy] * CATEGORY_MARGIN[p.category];
+  const anchored = raw * 0.6 + ref * 0.4;
+  return round(Math.max(p.stats.unitCost * 1.08, clamp(anchored, ref * 0.35, ref * 3)), 2);
+}
+
+export function releaseProduct(state: GameState, c: Company, cat: CategoryId, tier: Tier): Product | null {
+  const ai = c.ai;
+  if (!ai) return null;
+  const caps = capsOf(state, c.id);
+  if (!caps.categories.has(cat)) return null;
+  const ctx = designContext(state, c.id);
+  const spec = cat === 'cpu' ? designCpu(caps, tier, ai.strategy, ctx) : cat === 'gpu' ? designGpu(caps, tier, ai.strategy, ctx) : designPcFor(state, c, tier);
+  if (!spec) return null;
+  const gen = Math.max(1, currentYear(state) - 1975);
+  const word = SERIES_WORDS[cat][(c.name.length + TIER_DIGIT[tier]) % SERIES_WORDS[cat].length] as string;
+  const name = `${c.shortName} ${word} ${TIER_DIGIT[tier]}${String(gen % 100).padStart(2, '0')}0`;
+  const product = makeProduct(state, c.id, spec, name, word);
+  if (typeof product === 'string') return null;
+  product.tier = tier;
+  product.status = 'ready';
+  product.price = priceFor(state, c, product, tier);
+  product.marketingPerMonth = Math.round(product.price * 500 * (ai.strategy === 'premium' || ai.strategy === 'gamer' ? 1.5 : 1));
+  state.products.push(product);
+  launchProduct(state, product.id);
+  c.cash -= product.stats.devCost;
+  ai.lastRelease[cat] = state.day;
+  return product;
+}
+
+// ---------------------------------------------------------------- monthly decisions
+
+export function monthlyCompetitors(state: GameState): void {
+  const year = currentYear(state);
+  const views = analyzeMarket(state);
+  for (const c of state.companies) {
+    const ai = c.ai;
+    if (!ai || c.bankrupt || c.foundedYear > year) continue;
+    const mine = state.products.filter((p) => p.companyId === c.id && p.status === 'onSale');
+
+    // 1) Refresh product lines that are old or missing.
+    for (const cat of ai.focus) {
+      for (const tier of tiersFor(c)) {
+        const current = mine.filter((p) => p.category === cat && p.tier === tier);
+        const newest = current.reduce<Product | null>((b, p) => (!b || (p.launchedDay ?? 0) > (b.launchedDay ?? 0) ? p : b), null);
+        const age = newest ? state.day - (newest.launchedDay ?? 0) : Infinity;
+        const due = age > ai.cycleDays * range(state.rng, 0.9, 1.15);
+        if (!due || c.cash < -50_000_000 * state.economy.priceIndex) continue;
+        const released = releaseProduct(state, c, cat, tier);
+        if (released) for (const old of current) discontinue(state, old.id);
+      }
+    }
+
+    // 2) Pricing: react to sales and to stronger/cheaper rivals (including the player).
+    for (const p of mine) {
+      if (!p.tier) continue;
+      const seg = views.find((v) => v.segment.id === TIER_SEGMENT[p.category][p.tier as Tier]);
+      if (!seg) continue;
+      const row = seg.products.find((r) => r.product.id === p.id);
+      const leader = seg.products.reduce((b, r) => (r.share > b.share ? r : b), { share: 0, utility: -Infinity, product: p });
+      const floor = p.stats.unitCost * 1.05;
+      const ageYears = (state.day - (p.launchedDay ?? state.day)) / 360;
+      let price = p.price * (1 - 0.006 * Math.min(3, ageYears)); // natural price erosion
+      if (row && leader.product.id !== p.id && leader.utility > row.utility + 0.3) {
+        price *= 1 - 0.03 * ai.aggressiveness;
+      } else if (row && row.share > 0.25) {
+        price *= 1.01;
+      }
+      const playerThreat = seg.products.some((r) => r.product.companyId === state.playerId && row && r.utility > row.utility && r.share > 0.03);
+      if (playerThreat) price *= 1 - 0.02 * ai.aggressiveness;
+      p.price = round(Math.max(floor, price), 2);
+    }
+
+    // 3) Expenses, R&D and solvency.
+    const revenue = mine.reduce((s, p) => s + p.monthUnits * p.price, 0);
+    const def = COMPETITORS.find((d) => d.id === c.id);
+    const size = def?.size ?? 0.4;
+    const fixed = size * 3_000_000 * state.economy.priceIndex;
+    const rd = revenue * (ai.strategy === 'research' ? 0.14 : 0.08);
+    const opexShare = mine.reduce((s, p) => s + p.monthUnits * p.price * OPEX_SHARE[p.category], 0);
+    const marketing = mine.reduce((s, p) => s + p.marketingPerMonth, 0);
+    c.cash -= fixed + rd + marketing + opexShare;
+    if (c.cash < -size * 50_000_000 * state.economy.priceIndex) {
+      c.negativeCashMonths += 1;
+      if (c.negativeCashMonths >= 6) bankrupt(state, c);
+    } else {
+      c.negativeCashMonths = 0;
+    }
+  }
+  spawnEntrants(state);
+}
+
+function bankrupt(state: GameState, c: Company): void {
+  c.bankrupt = true;
+  for (const p of state.products) if (p.companyId === c.id && p.status === 'onSale') discontinue(state, p.id);
+  pushNews(state, { kind: 'competitor', severity: 'warn', key: 'news.competitor.bankrupt', params: { name: c.name }, player: false });
+}
+
+/** New companies that were founded after the start year enter the market on their founding year. */
+function spawnEntrants(state: GameState): void {
+  const year = currentYear(state);
+  for (const def of COMPETITORS) {
+    if (def.foundedYear !== year || state.companies.some((c) => c.id === def.id)) continue;
+    const active = state.companies.filter((c) => !c.isPlayer && !c.bankrupt).length;
+    if (active >= state.settings.competitorCount + 3) continue;
+    if (!chance(state.rng, 0.15)) continue;
+    const c = createCompetitor(def, def.foundedYear - 3, state.economy.priceIndex);
+    state.companies.push(c);
+    pushNews(state, { kind: 'competitor', severity: 'info', key: 'news.competitor.entered', params: { name: c.name }, player: false });
+  }
+}
+
+/** World setup: give every rival an initial, staggered product line-up. */
+export function seedCompetitorProducts(state: GameState): void {
+  for (const c of state.companies) {
+    const ai = c.ai;
+    if (!ai) continue;
+    for (const cat of ['cpu', 'gpu', 'desktop'] as CategoryId[]) {
+      if (!ai.focus.includes(cat)) continue;
+      for (const tier of tiersFor(c)) {
+        const p = releaseProduct(state, c, cat, tier);
+        if (!p) continue;
+        const age = int(state.rng, 0, Math.floor(ai.cycleDays * 0.8));
+        p.launchedDay = -age;
+        p.createdDay = -age - p.stats.devDays;
+        ai.lastRelease[cat] = -age;
+      }
+    }
+  }
+  // Desktop makers need components that exist: run a second pass after CPUs/GPUs are on sale.
+  for (const c of state.companies) {
+    if (!c.ai?.focus.includes('desktop')) continue;
+    const hasPc = state.products.some((p) => p.companyId === c.id && p.category === 'desktop');
+    if (!hasPc) for (const tier of tiersFor(c)) releaseProduct(state, c, 'desktop', tier);
+  }
+  state.news = [];
+}
+
+export const pickSeriesWord = (state: GameState, cat: CategoryId): string => pick(state.rng, SERIES_WORDS[cat]);

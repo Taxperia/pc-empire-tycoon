@@ -1,0 +1,244 @@
+/** World content: market segments, countries, fictional companies, offices, banks, names. */
+import type { CategoryId, Difficulty, Specialization, Strategy } from '../core/types';
+
+// ---------------------------------------------------------------- benchmarks (original in-game suites)
+
+export interface BenchmarkDef {
+  id: string;
+  category: CategoryId;
+  /** Lower is better? (none of the current ones) */
+  unit: 'pts' | 'fps';
+}
+
+export const BENCHMARKS: readonly BenchmarkDef[] = [
+  { id: 'forgeST', category: 'cpu', unit: 'pts' },
+  { id: 'forgeMT', category: 'cpu', unit: 'pts' },
+  { id: 'arena', category: 'cpu', unit: 'pts' },
+  { id: 'prism', category: 'cpu', unit: 'pts' },
+  { id: 'compile', category: 'cpu', unit: 'pts' },
+  { id: 'neuro', category: 'cpu', unit: 'pts' },
+  { id: 'server', category: 'cpu', unit: 'pts' },
+  { id: 'vista1080', category: 'gpu', unit: 'fps' },
+  { id: 'vista1440', category: 'gpu', unit: 'fps' },
+  { id: 'vista4k', category: 'gpu', unit: 'fps' },
+  { id: 'raybench', category: 'gpu', unit: 'pts' },
+  { id: 'neuroGpu', category: 'gpu', unit: 'pts' },
+  { id: 'prismGpu', category: 'gpu', unit: 'pts' },
+  { id: 'sysGaming', category: 'desktop', unit: 'pts' },
+  { id: 'sysOffice', category: 'desktop', unit: 'pts' },
+  { id: 'sysCreate', category: 'desktop', unit: 'pts' },
+];
+
+// ---------------------------------------------------------------- market segments
+
+export interface SegmentDef {
+  id: string;
+  category: CategoryId;
+  /** Potential buyers per month at full adoption in year 2000 (world). */
+  baseUnits: number;
+  /** Reference price in year-2000 USD. */
+  refPrice: number;
+  /** Benchmark weights for the segment's perception of performance. */
+  bench: Record<string, number>;
+  /** Performance the segment expects relative to the market reference (1 = top products). */
+  expect: number;
+  perfW: number;
+  priceW: number;
+  brandW: number;
+  qualityW: number;
+  efficiencyW: number;
+  /** Preferred product target (e.g. server CPUs), mismatches get a utility penalty. */
+  target?: string;
+}
+
+export const SEGMENTS: readonly SegmentDef[] = [
+  { id: 'cpu-budget', category: 'cpu', baseUnits: 5_000_000, refPrice: 70, bench: { forgeST: 0.5, forgeMT: 0.3, arena: 0.2 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.8, qualityW: 0.6, efficiencyW: 0.4, target: 'desktop' },
+  { id: 'cpu-mainstream', category: 'cpu', baseUnits: 4_500_000, refPrice: 180, bench: { forgeST: 0.35, forgeMT: 0.35, arena: 0.3 }, expect: 0.7, perfW: 2.0, priceW: 2.0, brandW: 1.0, qualityW: 0.8, efficiencyW: 0.3, target: 'desktop' },
+  { id: 'cpu-enthusiast', category: 'cpu', baseUnits: 1_500_000, refPrice: 420, bench: { arena: 0.45, forgeST: 0.3, forgeMT: 0.25 }, expect: 0.95, perfW: 3.2, priceW: 1.2, brandW: 1.2, qualityW: 0.8, efficiencyW: 0.1, target: 'desktop' },
+  { id: 'cpu-server', category: 'cpu', baseUnits: 450_000, refPrice: 1300, bench: { server: 0.6, forgeMT: 0.3, compile: 0.1 }, expect: 0.9, perfW: 2.8, priceW: 1.0, brandW: 1.6, qualityW: 1.4, efficiencyW: 0.8, target: 'server' },
+
+  { id: 'gpu-budget', category: 'gpu', baseUnits: 1_800_000, refPrice: 100, bench: { vista1080: 1 }, expect: 0.4, perfW: 1.4, priceW: 2.8, brandW: 0.8, qualityW: 0.6, efficiencyW: 0.3, target: 'consumer' },
+  { id: 'gpu-mainstream', category: 'gpu', baseUnits: 1_500_000, refPrice: 250, bench: { vista1080: 0.5, vista1440: 0.5 }, expect: 0.7, perfW: 2.2, priceW: 1.9, brandW: 1.0, qualityW: 0.8, efficiencyW: 0.2, target: 'consumer' },
+  { id: 'gpu-enthusiast', category: 'gpu', baseUnits: 500_000, refPrice: 650, bench: { vista1440: 0.4, vista4k: 0.4, raybench: 0.2 }, expect: 0.95, perfW: 3.2, priceW: 1.1, brandW: 1.2, qualityW: 0.8, efficiencyW: 0.1, target: 'consumer' },
+  { id: 'gpu-pro', category: 'gpu', baseUnits: 150_000, refPrice: 1800, bench: { prismGpu: 0.5, neuroGpu: 0.5 }, expect: 0.85, perfW: 2.6, priceW: 0.9, brandW: 1.6, qualityW: 1.4, efficiencyW: 0.6, target: 'professional' },
+
+  { id: 'pc-budget', category: 'desktop', baseUnits: 3_000_000, refPrice: 450, bench: { sysOffice: 0.7, sysGaming: 0.3 }, expect: 0.45, perfW: 1.2, priceW: 3.0, brandW: 0.9, qualityW: 0.8, efficiencyW: 0.2 },
+  { id: 'pc-office', category: 'desktop', baseUnits: 3_200_000, refPrice: 700, bench: { sysOffice: 1 }, expect: 0.6, perfW: 1.4, priceW: 2.2, brandW: 1.3, qualityW: 1.3, efficiencyW: 0.5 },
+  { id: 'pc-gaming', category: 'desktop', baseUnits: 1_300_000, refPrice: 1400, bench: { sysGaming: 0.8, sysCreate: 0.2 }, expect: 0.9, perfW: 2.8, priceW: 1.4, brandW: 1.0, qualityW: 0.8, efficiencyW: 0.1 },
+  { id: 'pc-workstation', category: 'desktop', baseUnits: 400_000, refPrice: 3000, bench: { sysCreate: 0.8, sysOffice: 0.2 }, expect: 0.9, perfW: 2.6, priceW: 1.0, brandW: 1.4, qualityW: 1.4, efficiencyW: 0.2 },
+];
+
+/** Era price level per category relative to year-2000 prices (early PCs were luxury items). */
+export const ERA_PRICE: Record<CategoryId, ReadonlyArray<[number, number]>> = {
+  cpu: [[1978, 1], [2030, 1]],
+  gpu: [[1978, 1], [2030, 1]],
+  desktop: [[1978, 4], [1990, 2.2], [2000, 1], [2010, 0.9], [2030, 0.9]],
+};
+
+/** Technology adoption of each category over time (logistic midpoint & slope in years). */
+export const ADOPTION: Record<CategoryId, { mid: number; slope: number; growth: number }> = {
+  cpu: { mid: 1994, slope: 5, growth: 0.012 },
+  gpu: { mid: 2001, slope: 3.5, growth: 0.02 },
+  desktop: { mid: 1993, slope: 5, growth: 0.004 },
+};
+
+// ---------------------------------------------------------------- countries
+
+export interface CountryDef {
+  id: string;
+  population: number; // millions
+  income: number; // relative purchasing power, 1 = world average
+  tax: number; // corporate tax rate
+  labor: number; // salary multiplier
+  cities: string[];
+}
+
+export const COUNTRIES: readonly CountryDef[] = [
+  { id: 'TR', population: 85, income: 0.9, tax: 0.25, labor: 0.55, cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Kocaeli'] },
+  { id: 'US', population: 335, income: 2.2, tax: 0.21, labor: 1.25, cities: ['San Jose', 'Austin', 'Seattle', 'Boston', 'New York'] },
+  { id: 'DE', population: 84, income: 1.8, tax: 0.3, labor: 1.1, cities: ['Munich', 'Berlin', 'Dresden', 'Hamburg'] },
+  { id: 'GB', population: 68, income: 1.7, tax: 0.25, labor: 1.05, cities: ['London', 'Cambridge', 'Manchester'] },
+  { id: 'FR', population: 68, income: 1.6, tax: 0.25, labor: 1.0, cities: ['Paris', 'Grenoble', 'Lyon'] },
+  { id: 'NL', population: 18, income: 1.9, tax: 0.25, labor: 1.05, cities: ['Eindhoven', 'Amsterdam'] },
+  { id: 'JP', population: 124, income: 1.5, tax: 0.3, labor: 0.95, cities: ['Tokyo', 'Osaka', 'Kyoto'] },
+  { id: 'KR', population: 52, income: 1.4, tax: 0.24, labor: 0.85, cities: ['Seoul', 'Suwon', 'Busan'] },
+  { id: 'TW', population: 24, income: 1.3, tax: 0.2, labor: 0.7, cities: ['Hsinchu', 'Taipei', 'Taichung'] },
+  { id: 'CN', population: 1410, income: 0.75, tax: 0.25, labor: 0.45, cities: ['Shenzhen', 'Shanghai', 'Beijing'] },
+  { id: 'IN', population: 1430, income: 0.35, tax: 0.25, labor: 0.3, cities: ['Bengaluru', 'Hyderabad', 'Pune'] },
+  { id: 'IL', population: 10, income: 1.6, tax: 0.23, labor: 1.0, cities: ['Haifa', 'Tel Aviv'] },
+  { id: 'SE', population: 10, income: 1.8, tax: 0.21, labor: 1.05, cities: ['Stockholm', 'Gothenburg'] },
+  { id: 'CA', population: 40, income: 1.7, tax: 0.26, labor: 1.0, cities: ['Toronto', 'Vancouver', 'Ottawa'] },
+  { id: 'BR', population: 216, income: 0.6, tax: 0.34, labor: 0.4, cities: ['São Paulo', 'Campinas'] },
+];
+
+export const countryById = (id: string): CountryDef => COUNTRIES.find((c) => c.id === id) ?? (COUNTRIES[0] as CountryDef);
+
+// ---------------------------------------------------------------- fictional competitors
+
+export interface CompetitorDef {
+  id: string;
+  name: string;
+  shortName: string;
+  color: string;
+  country: string;
+  city: string;
+  foundedYear: number;
+  focus: CategoryId[];
+  strategy: Strategy;
+  /** Relative size at founding: drives starting cash, awareness and reputation. */
+  size: number; // 0.2..1
+  techLag: number;
+}
+
+export const COMPETITORS: readonly CompetitorDef[] = [
+  { id: 'vectra', name: 'Vectra Microsystems', shortName: 'VMX', color: '#3B82F6', country: 'US', city: 'San Jose', foundedYear: 1968, focus: ['cpu'], strategy: 'premium', size: 1, techLag: 0 },
+  { id: 'helion', name: 'Helion Semiconductor', shortName: 'HLN', color: '#EF4444', country: 'US', city: 'Austin', foundedYear: 1969, focus: ['cpu', 'gpu'], strategy: 'budget', size: 0.7, techLag: 1 },
+  { id: 'quantra', name: 'Quantra Graphics', shortName: 'QGX', color: '#22C55E', country: 'US', city: 'Santa Clara', foundedYear: 1993, focus: ['gpu'], strategy: 'performance', size: 0.6, techLag: 0 },
+  { id: 'novabyte', name: 'Novabyte Computers', shortName: 'NBC', color: '#F59E0B', country: 'US', city: 'Austin', foundedYear: 1984, focus: ['desktop'], strategy: 'budget', size: 0.8, techLag: 1 },
+  { id: 'ironleaf', name: 'Ironleaf Systems', shortName: 'ILS', color: '#14B8A6', country: 'TW', city: 'Taipei', foundedYear: 1976, focus: ['desktop'], strategy: 'gamer', size: 0.6, techLag: 1 },
+  { id: 'zentrix', name: 'Zentrix Devices', shortName: 'ZTX', color: '#A855F7', country: 'JP', city: 'Tokyo', foundedYear: 1975, focus: ['desktop'], strategy: 'premium', size: 0.7, techLag: 1 },
+  { id: 'aurora', name: 'Aurora Silicon', shortName: 'AUS', color: '#EC4899', country: 'KR', city: 'Suwon', foundedYear: 1985, focus: ['cpu'], strategy: 'efficiency', size: 0.4, techLag: 2 },
+  { id: 'kestrel', name: 'Kestrel Computing', shortName: 'KST', color: '#0EA5E9', country: 'DE', city: 'Munich', foundedYear: 1979, focus: ['desktop'], strategy: 'enterprise', size: 0.5, techLag: 1 },
+  { id: 'polaris', name: 'Polaris Digital', shortName: 'PLD', color: '#84CC16', country: 'CN', city: 'Shenzhen', foundedYear: 1990, focus: ['desktop', 'gpu'], strategy: 'aggressive', size: 0.5, techLag: 2 },
+  { id: 'corvane', name: 'Corvane Technologies', shortName: 'CRV', color: '#F97316', country: 'GB', city: 'Cambridge', foundedYear: 1990, focus: ['cpu'], strategy: 'research', size: 0.35, techLag: 0 },
+  { id: 'lumen', name: 'Lumen Circuitworks', shortName: 'LMC', color: '#EAB308', country: 'TW', city: 'Hsinchu', foundedYear: 1987, focus: ['gpu'], strategy: 'budget', size: 0.4, techLag: 2 },
+  { id: 'obsidian', name: 'Obsidian Hardware', shortName: 'OBH', color: '#64748B', country: 'US', city: 'Seattle', foundedYear: 1998, focus: ['desktop'], strategy: 'gamer', size: 0.35, techLag: 1 },
+  { id: 'stratos', name: 'Stratos Machines', shortName: 'STM', color: '#6366F1', country: 'US', city: 'Boston', foundedYear: 1982, focus: ['cpu', 'desktop'], strategy: 'enterprise', size: 0.55, techLag: 1 },
+  { id: 'nimbus', name: 'Nimbus PC', shortName: 'NPC', color: '#06B6D4', country: 'NL', city: 'Eindhoven', foundedYear: 2004, focus: ['desktop'], strategy: 'efficiency', size: 0.3, techLag: 1 },
+  { id: 'arclight', name: 'Arclight Graphics', shortName: 'ARC', color: '#D946EF', country: 'CA', city: 'Toronto', foundedYear: 1985, focus: ['gpu'], strategy: 'premium', size: 0.45, techLag: 1 },
+  { id: 'tessara', name: 'Tessara Labs', shortName: 'TSL', color: '#10B981', country: 'IL', city: 'Haifa', foundedYear: 2012, focus: ['cpu', 'gpu'], strategy: 'research', size: 0.3, techLag: 0 },
+];
+
+// ---------------------------------------------------------------- offices
+
+export interface OfficeDef {
+  level: number;
+  key: string;
+  capacity: number;
+  /** Monthly rent, year-2000 USD. */
+  rent: number;
+  research: number; // RP multiplier
+  productivity: number; // dev speed multiplier
+  /** Parallel research projects allowed. */
+  labs: number;
+}
+
+export const OFFICES: readonly OfficeDef[] = [
+  { level: 0, key: 'homeOffice', capacity: 3, rent: 0, research: 0.9, productivity: 0.9, labs: 1 },
+  { level: 1, key: 'garage', capacity: 6, rent: 800, research: 0.95, productivity: 0.95, labs: 1 },
+  { level: 2, key: 'smallOffice', capacity: 12, rent: 3500, research: 1, productivity: 1, labs: 2 },
+  { level: 3, key: 'coworking', capacity: 20, rent: 7000, research: 1, productivity: 1.02, labs: 2 },
+  { level: 4, key: 'officeFloor', capacity: 40, rent: 16000, research: 1.05, productivity: 1.05, labs: 3 },
+  { level: 5, key: 'corporateOffice', capacity: 80, rent: 38000, research: 1.08, productivity: 1.08, labs: 3 },
+  { level: 6, key: 'researchCenter', capacity: 150, rent: 80000, research: 1.2, productivity: 1.08, labs: 4 },
+  { level: 7, key: 'regionalHq', capacity: 300, rent: 170000, research: 1.2, productivity: 1.12, labs: 5 },
+  { level: 8, key: 'tower', capacity: 600, rent: 360000, research: 1.25, productivity: 1.15, labs: 6 },
+  { level: 9, key: 'campus', capacity: 1200, rent: 750000, research: 1.35, productivity: 1.2, labs: 7 },
+  { level: 10, key: 'globalHq', capacity: 3000, rent: 1_800_000, research: 1.45, productivity: 1.25, labs: 8 },
+];
+
+// ---------------------------------------------------------------- banks
+
+export interface BankDef {
+  id: string;
+  name: string;
+  /** Spread over the central rate. */
+  spread: number;
+  /** Max loan relative to the computed credit limit. */
+  appetite: number;
+  terms: number[];
+}
+
+export const BANKS: readonly BankDef[] = [
+  { id: 'meridian', name: 'Meridian Trust', spread: 0.025, appetite: 0.8, terms: [12, 24, 36] },
+  { id: 'northgate', name: 'Northgate Capital', spread: 0.04, appetite: 1.2, terms: [12, 24, 36, 60] },
+  { id: 'atlas', name: 'Atlas Commerce Bank', spread: 0.055, appetite: 1.6, terms: [6, 12, 24] },
+];
+
+// ---------------------------------------------------------------- tuning
+
+export const DIFFICULTY: Record<Difficulty, { demand: number; cost: number; aiAggression: number; startCash: number }> = {
+  easy: { demand: 1.2, cost: 0.92, aiAggression: 0.7, startCash: 1.5 },
+  normal: { demand: 1, cost: 1, aiAggression: 1, startCash: 1 },
+  hard: { demand: 0.9, cost: 1.08, aiAggression: 1.2, startCash: 0.75 },
+  expert: { demand: 0.8, cost: 1.15, aiAggression: 1.4, startCash: 0.5 },
+};
+
+export const START_YEARS = [1980, 1990, 2000, 2005, 2010, 2015, 2020, 2025] as const;
+export const START_CAPITAL = [250_000, 1_000_000, 5_000_000, 20_000_000] as const;
+
+export const SPECIALIZATION_BONUS: Record<Specialization, { techCategory?: string; cashMult: number }> = {
+  cpu: { techCategory: 'cpu', cashMult: 1 },
+  gpu: { techCategory: 'gpu', cashMult: 1 },
+  pc: { techCategory: 'systems', cashMult: 1.2 },
+  semiconductor: { techCategory: 'semiconductor', cashMult: 1 },
+  general: { cashMult: 1.1 },
+};
+
+/** Salary per year in year-2000 USD at skill 50, per department. */
+export const BASE_SALARY: Record<string, number> = {
+  research: 62_000,
+  engineering: 66_000,
+  marketing: 50_000,
+  operations: 42_000,
+};
+
+export const FIRST_NAMES = [
+  'Ada', 'Alan', 'Ayşe', 'Mehmet', 'Elif', 'Can', 'Deniz', 'Zeynep', 'Emre', 'Selin', 'Kerem', 'Ece', 'Lena', 'Jonas', 'Mia', 'Noah',
+  'Sofia', 'Lucas', 'Yuki', 'Haruto', 'Min-jun', 'Seo-yeon', 'Wei', 'Lin', 'Arjun', 'Priya', 'Omar', 'Layla', 'Mateo', 'Valentina',
+  'Erik', 'Astrid', 'Noor', 'Daniel', 'Grace', 'Henry', 'Clara', 'Felix', 'Ines', 'Kai', 'Leila', 'Marco', 'Nadia', 'Oscar', 'Rina',
+];
+export const LAST_NAMES = [
+  'Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Aydın', 'Öztürk', 'Arslan', 'Doğan', 'Koç', 'Weber', 'Fischer', 'Novak', 'Larsen',
+  'Tanaka', 'Sato', 'Kim', 'Park', 'Chen', 'Wang', 'Sharma', 'Patel', 'Haddad', 'Silva', 'Costa', 'Rossi', 'Martin', 'Dubois',
+  'Andersson', 'Berg', 'Cohen', 'Levi', 'Murphy', 'Walsh', 'Novák', 'Horvat', 'Ivanova', 'Morales', 'Reyes', 'Nakamura',
+];
+
+/** Historical recessions forced in historical mode: [year, month, durationMonths]. */
+export const HISTORICAL_SHOCKS: ReadonlyArray<[number, number, number]> = [
+  [1982, 1, 10],
+  [1991, 1, 8],
+  [2001, 4, 8],
+  [2008, 10, 14],
+  [2020, 3, 4],
+];

@@ -1,0 +1,214 @@
+/**
+ * Technology tree. Each technology has a historical year, prerequisites, a cost in research
+ * points (RP) and a list of unlock effects. The engine only interprets the effect kinds, so new
+ * technologies (or mods) are pure data.
+ */
+import type { CategoryId } from '../core/types';
+import { CPU_UARCHS, GPU_MEMORY, GPU_UARCHS, MEMORY, NODES } from './hardware';
+
+export type ResearchCategory =
+  | 'semiconductor'
+  | 'cpu'
+  | 'gpu'
+  | 'memory'
+  | 'storage'
+  | 'systems'
+  | 'manufacturing';
+
+export const RESEARCH_CATEGORIES: readonly ResearchCategory[] = [
+  'semiconductor',
+  'cpu',
+  'gpu',
+  'memory',
+  'storage',
+  'systems',
+  'manufacturing',
+];
+
+export type Unlock =
+  | { kind: 'node'; nm: number }
+  | { kind: 'isa'; id: string }
+  | { kind: 'cpuUarch'; gen: number }
+  | { kind: 'gpuUarch'; gen: number }
+  | { kind: 'maxCores'; value: number }
+  | { kind: 'maxShaders'; value: number }
+  | { kind: 'maxL2'; kb: number }
+  | { kind: 'maxL3PerCore'; mb: number }
+  | { kind: 'memType'; id: string }
+  | { kind: 'memChannels'; value: number }
+  | { kind: 'gpuMem'; id: string }
+  | { kind: 'busWidth'; value: number }
+  | { kind: 'storage'; id: string }
+  | { kind: 'feature'; id: string }
+  | { kind: 'category'; id: CategoryId }
+  | { kind: 'quality'; value: number }
+  | { kind: 'costMult'; value: number }
+  | { kind: 'powerMult'; value: number };
+
+export interface TechDef {
+  id: string;
+  category: ResearchCategory;
+  year: number;
+  cost: number;
+  prereqs: string[];
+  unlocks: Unlock[];
+  /** Translation key + params for the display name (names are templated, not hard-coded). */
+  name: { key: string; params?: Record<string, string | number> };
+}
+
+const rp = (year: number, weight = 1): number => Math.round((150 + 18 * Math.max(0, year - 1978)) * weight);
+
+const list: TechDef[] = [];
+const add = (t: Omit<TechDef, 'cost'> & { weight?: number }): void => {
+  const { weight, ...rest } = t;
+  list.push({ ...rest, cost: rp(t.year, weight ?? 1) });
+};
+
+// --- semiconductor process nodes (chain)
+NODES.forEach((n, i) => {
+  const prev = NODES[i - 1];
+  add({
+    id: `node-${n.nm}`,
+    category: 'semiconductor',
+    year: n.year,
+    prereqs: prev ? [`node-${prev.nm}`] : [],
+    unlocks: [{ kind: 'node', nm: n.nm }],
+    name: { key: 'tech.node', params: { nm: n.nm } },
+    weight: 1.5,
+  });
+});
+
+// --- CPU micro-architectures (chain)
+CPU_UARCHS.forEach((u, i) => {
+  const prev = CPU_UARCHS[i - 1];
+  add({
+    id: `cpu-gen-${u.gen}`,
+    category: 'cpu',
+    year: u.year,
+    prereqs: prev ? [`cpu-gen-${prev.gen}`] : [],
+    unlocks: [{ kind: 'cpuUarch', gen: u.gen }],
+    name: { key: 'tech.cpuGen', params: { gen: u.gen } },
+    weight: 1.4,
+  });
+});
+
+add({ id: 'isa-x86-16', category: 'cpu', year: 1978, prereqs: [], unlocks: [{ kind: 'isa', id: 'x86-16' }, { kind: 'category', id: 'cpu' }, { kind: 'category', id: 'desktop' }], name: { key: 'tech.isa', params: { isa: 'x86-16' } } });
+add({ id: 'isa-x86-32', category: 'cpu', year: 1985, prereqs: ['isa-x86-16', 'cpu-gen-3'], unlocks: [{ kind: 'isa', id: 'x86-32' }], name: { key: 'tech.isa', params: { isa: 'x86-32' } } });
+add({ id: 'isa-x86-64', category: 'cpu', year: 2003, prereqs: ['isa-x86-32', 'cpu-gen-7'], unlocks: [{ kind: 'isa', id: 'x86-64' }], name: { key: 'tech.isa', params: { isa: 'x86-64' } }, weight: 1.3 });
+add({ id: 'isa-arm64', category: 'cpu', year: 2011, prereqs: ['isa-x86-32', 'cpu-gen-8'], unlocks: [{ kind: 'isa', id: 'arm64' }], name: { key: 'tech.isa', params: { isa: 'ARM64' } }, weight: 1.2 });
+add({ id: 'isa-riscv', category: 'cpu', year: 2017, prereqs: ['isa-arm64'], unlocks: [{ kind: 'isa', id: 'riscv' }], name: { key: 'tech.isa', params: { isa: 'RISC-V' } } });
+
+const cores: Array<[number, number]> = [[2, 2005], [4, 2007], [6, 2010], [8, 2011], [12, 2017], [16, 2019], [24, 2022], [32, 2024], [48, 2027]];
+cores.forEach(([c, y], i) => {
+  const prev = cores[i - 1];
+  add({
+    id: `cores-${c}`,
+    category: 'cpu',
+    year: y,
+    prereqs: prev ? [`cores-${prev[0]}`] : ['cpu-gen-7'],
+    unlocks: [{ kind: 'maxCores', value: c }],
+    name: { key: 'tech.cores', params: { n: c } },
+  });
+});
+
+add({ id: 'cache-l2', category: 'cpu', year: 1989, prereqs: ['cpu-gen-3'], unlocks: [{ kind: 'maxL2', kb: 256 }], name: { key: 'tech.cacheL2' }, weight: 0.8 });
+add({ id: 'cache-l2-big', category: 'cpu', year: 2006, prereqs: ['cache-l2'], unlocks: [{ kind: 'maxL2', kb: 1024 }], name: { key: 'tech.cacheL2Big' }, weight: 0.8 });
+add({ id: 'cache-l2-huge', category: 'cpu', year: 2020, prereqs: ['cache-l2-big'], unlocks: [{ kind: 'maxL2', kb: 3072 }], name: { key: 'tech.cacheL2Huge' }, weight: 0.8 });
+add({ id: 'cache-l3', category: 'cpu', year: 2002, prereqs: ['cache-l2'], unlocks: [{ kind: 'maxL3PerCore', mb: 1 }], name: { key: 'tech.cacheL3' }, weight: 0.9 });
+add({ id: 'cache-l3-2', category: 'cpu', year: 2011, prereqs: ['cache-l3'], unlocks: [{ kind: 'maxL3PerCore', mb: 2 }], name: { key: 'tech.cacheL3Big', params: { mb: 2 } }, weight: 0.9 });
+add({ id: 'cache-l3-4', category: 'cpu', year: 2019, prereqs: ['cache-l3-2'], unlocks: [{ kind: 'maxL3PerCore', mb: 4 }], name: { key: 'tech.cacheL3Big', params: { mb: 4 } }, weight: 0.9 });
+add({ id: 'smt', category: 'cpu', year: 2002, prereqs: ['cpu-gen-7'], unlocks: [{ kind: 'feature', id: 'smt' }], name: { key: 'tech.smt' } });
+add({ id: 'igpu', category: 'cpu', year: 2010, prereqs: ['cpu-gen-8', 'gpu-3d'], unlocks: [{ kind: 'feature', id: 'igpu' }], name: { key: 'tech.igpu' } });
+add({ id: 'chiplet', category: 'cpu', year: 2017, prereqs: ['cpu-gen-9', 'cores-8'], unlocks: [{ kind: 'feature', id: 'chiplet' }], name: { key: 'tech.chiplet' }, weight: 1.3 });
+add({ id: 'cache3d', category: 'cpu', year: 2022, prereqs: ['chiplet', 'cache-l3-4'], unlocks: [{ kind: 'feature', id: 'cache3d' }], name: { key: 'tech.cache3d' }, weight: 1.2 });
+add({ id: 'npu', category: 'cpu', year: 2023, prereqs: ['cpu-gen-11'], unlocks: [{ kind: 'feature', id: 'npu' }], name: { key: 'tech.npu' }, weight: 1.2 });
+
+// --- memory
+MEMORY.forEach((m, i) => {
+  const prev = MEMORY[i - 1];
+  add({
+    id: `mem-${m.id}`,
+    category: 'memory',
+    year: m.year,
+    prereqs: prev ? [`mem-${prev.id}`] : [],
+    unlocks: [{ kind: 'memType', id: m.id }],
+    name: { key: 'tech.mem', params: { id: m.id } },
+  });
+});
+add({ id: 'mem-dual', category: 'memory', year: 2003, prereqs: ['mem-DDR'], unlocks: [{ kind: 'memChannels', value: 2 }], name: { key: 'tech.memChannels', params: { n: 2 } }, weight: 0.8 });
+add({ id: 'mem-quad', category: 'memory', year: 2008, prereqs: ['mem-dual'], unlocks: [{ kind: 'memChannels', value: 4 }], name: { key: 'tech.memChannels', params: { n: 4 } }, weight: 0.9 });
+add({ id: 'mem-octa', category: 'memory', year: 2017, prereqs: ['mem-quad'], unlocks: [{ kind: 'memChannels', value: 8 }], name: { key: 'tech.memChannels', params: { n: 8 } }, weight: 0.9 });
+
+// --- GPU
+add({ id: 'gpu-3d', category: 'gpu', year: 1996, prereqs: ['node-600'], unlocks: [{ kind: 'category', id: 'gpu' }, { kind: 'gpuUarch', gen: 1 }, { kind: 'maxShaders', value: 2 }, { kind: 'gpuMem', id: 'SDR' }, { kind: 'busWidth', value: 64 }], name: { key: 'tech.gpu3d' }, weight: 1.3 });
+GPU_UARCHS.slice(1).forEach((u, i) => {
+  const prev = GPU_UARCHS[i] as (typeof GPU_UARCHS)[number];
+  add({
+    id: `gpu-gen-${u.gen}`,
+    category: 'gpu',
+    year: u.year,
+    prereqs: [prev.gen === 1 ? 'gpu-3d' : `gpu-gen-${prev.gen}`],
+    unlocks: [{ kind: 'gpuUarch', gen: u.gen }],
+    name: { key: 'tech.gpuGen', params: { gen: u.gen } },
+    weight: 1.4,
+  });
+});
+const shaders: Array<[number, number]> = [[8, 1999], [32, 2002], [128, 2006], [512, 2009], [1536, 2012], [3072, 2015], [5120, 2018], [10240, 2020], [16384, 2022], [24576, 2025], [32768, 2028]];
+shaders.forEach(([s, y], i) => {
+  const prev = shaders[i - 1];
+  add({
+    id: `gpu-sh-${s}`,
+    category: 'gpu',
+    year: y,
+    prereqs: [prev ? `gpu-sh-${prev[0]}` : 'gpu-3d'],
+    unlocks: [{ kind: 'maxShaders', value: s }],
+    name: { key: 'tech.shaders', params: { n: s } },
+  });
+});
+GPU_MEMORY.filter((m) => m.id !== 'SDR').forEach((m) => {
+  const sameFamily = GPU_MEMORY.filter((x) => !!x.hbm === !!m.hbm && x.year < m.year);
+  const prev = sameFamily[sameFamily.length - 1];
+  const prereq = !prev ? 'gpumem-GDDR5' : prev.id === 'SDR' ? 'gpu-3d' : `gpumem-${prev.id}`;
+  add({
+    id: `gpumem-${m.id}`,
+    category: 'gpu',
+    year: m.year,
+    prereqs: [prereq],
+    unlocks: [{ kind: 'gpuMem', id: m.id }],
+    name: { key: 'tech.gpuMem', params: { id: m.id } },
+    weight: 0.9,
+  });
+});
+add({ id: 'gpu-bus-128', category: 'gpu', year: 1998, prereqs: ['gpu-3d'], unlocks: [{ kind: 'busWidth', value: 128 }], name: { key: 'tech.bus', params: { n: 128 } }, weight: 0.7 });
+add({ id: 'gpu-bus-256', category: 'gpu', year: 2002, prereqs: ['gpu-bus-128'], unlocks: [{ kind: 'busWidth', value: 192 }, { kind: 'busWidth', value: 256 }], name: { key: 'tech.bus', params: { n: 256 } }, weight: 0.7 });
+add({ id: 'gpu-bus-384', category: 'gpu', year: 2008, prereqs: ['gpu-bus-256'], unlocks: [{ kind: 'busWidth', value: 320 }, { kind: 'busWidth', value: 384 }], name: { key: 'tech.bus', params: { n: 384 } }, weight: 0.7 });
+add({ id: 'gpu-bus-512', category: 'gpu', year: 2013, prereqs: ['gpu-bus-384'], unlocks: [{ kind: 'busWidth', value: 512 }], name: { key: 'tech.bus', params: { n: 512 } }, weight: 0.7 });
+add({ id: 'gpu-vapor', category: 'gpu', year: 2012, prereqs: ['gpu-gen-5'], unlocks: [{ kind: 'feature', id: 'vapor' }], name: { key: 'tech.vapor' }, weight: 0.8 });
+add({ id: 'gpu-rt', category: 'gpu', year: 2018, prereqs: ['gpu-gen-7'], unlocks: [{ kind: 'feature', id: 'rt' }], name: { key: 'tech.rt' }, weight: 1.3 });
+add({ id: 'gpu-ai', category: 'gpu', year: 2018, prereqs: ['gpu-gen-7'], unlocks: [{ kind: 'feature', id: 'aicores' }], name: { key: 'tech.aiCores' }, weight: 1.2 });
+
+// --- storage
+add({ id: 'storage-ssd', category: 'storage', year: 2008, prereqs: ['node-45'], unlocks: [{ kind: 'storage', id: 'sata_ssd' }], name: { key: 'tech.ssd' } });
+add({ id: 'storage-nvme', category: 'storage', year: 2015, prereqs: ['storage-ssd'], unlocks: [{ kind: 'storage', id: 'nvme' }], name: { key: 'tech.nvme' } });
+
+// --- systems
+add({ id: 'cool-tower', category: 'systems', year: 2000, prereqs: [], unlocks: [{ kind: 'feature', id: 'cooler-tower' }], name: { key: 'tech.coolTower' }, weight: 0.6 });
+add({ id: 'cool-aio', category: 'systems', year: 2010, prereqs: ['cool-tower'], unlocks: [{ kind: 'feature', id: 'cooler-aio' }], name: { key: 'tech.coolAio' }, weight: 0.7 });
+add({ id: 'psu-bronze', category: 'systems', year: 2005, prereqs: [], unlocks: [{ kind: 'feature', id: 'psu-bronze' }], name: { key: 'tech.psu', params: { tier: 'Bronze' } }, weight: 0.6 });
+add({ id: 'psu-gold', category: 'systems', year: 2008, prereqs: ['psu-bronze'], unlocks: [{ kind: 'feature', id: 'psu-gold' }], name: { key: 'tech.psu', params: { tier: 'Gold' } }, weight: 0.6 });
+add({ id: 'psu-platinum', category: 'systems', year: 2011, prereqs: ['psu-gold'], unlocks: [{ kind: 'feature', id: 'psu-platinum' }], name: { key: 'tech.psu', params: { tier: 'Platinum' } }, weight: 0.6 });
+
+// --- manufacturing & quality (company-wide modifiers)
+[1985, 1995, 2005, 2015, 2025].forEach((y, i) =>
+  add({ id: `qa-${i + 1}`, category: 'manufacturing', year: y, prereqs: i ? [`qa-${i}`] : [], unlocks: [{ kind: 'quality', value: 4 }], name: { key: 'tech.qa', params: { n: i + 1 } }, weight: 0.8 }),
+);
+[1990, 2000, 2010, 2020, 2030].forEach((y, i) =>
+  add({ id: `auto-${i + 1}`, category: 'manufacturing', year: y, prereqs: i ? [`auto-${i}`] : [], unlocks: [{ kind: 'costMult', value: 0.96 }], name: { key: 'tech.automation', params: { n: i + 1 } }, weight: 0.9 }),
+);
+[1995, 2005, 2015, 2025].forEach((y, i) =>
+  add({ id: `eff-${i + 1}`, category: 'manufacturing', year: y, prereqs: i ? [`eff-${i}`] : [], unlocks: [{ kind: 'powerMult', value: 0.96 }], name: { key: 'tech.efficiency', params: { n: i + 1 } }, weight: 0.8 }),
+);
+
+export const TECHS: readonly TechDef[] = list;
+const byId = new Map(TECHS.map((t) => [t.id, t]));
+export const techById = (id: string): TechDef | undefined => byId.get(id);

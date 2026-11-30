@@ -1,0 +1,93 @@
+/** Product category picker (spec §56) leading into the editor. */
+import { Lock } from 'lucide-react';
+import { useState } from 'react';
+import { CATEGORY_IDS, capsOf, type CategoryId, type CpuSpec, type GameState, type GpuSpec, type PcSpec } from '@engine/index';
+import { ProductArt } from '@/components/ProductArt';
+import { Badge, Segmented, cx } from '@/components/ui';
+import { useTechName } from '@/components/NewsLine';
+import { useT } from '@/i18n';
+import { ProductEditor } from './ProductEditor';
+import { categoryTech } from './editor/locks';
+
+const SAMPLE: Record<CategoryId, CpuSpec | GpuSpec | PcSpec> = {
+  cpu: { kind: 'cpu', target: 'desktop', arch: 'x86-64', uarchGen: 10, nodeNm: 7, cores: 8, smt: true, baseGHz: 3, boostGHz: 4.5, l2KBPerCore: 512, l3MB: 32, memType: 'DDR4', memChannels: 2, tdpW: 105, igpu: false, chiplet: true, cache3d: false, npu: false },
+  gpu: { kind: 'gpu', target: 'consumer', uarchGen: 7, nodeNm: 7, shaders: 4096, baseMHz: 1500, boostMHz: 1900, memType: 'GDDR6', vramGB: 8, busWidth: 256, rtCores: true, aiCores: false, cooler: 'axial', fans: 3, tbpW: 250 },
+  desktop: { kind: 'desktop', formFactor: 'mid', cpu: null, gpu: { productId: '', companyId: '', name: '', unitCost: 0, powerW: 200, bench: {} }, ramGB: 16, ramType: 'DDR4', storageType: 'nvme', storageGB: 1000, psuW: 650, psuTier: 'gold', cooler: 'tower', os: true },
+};
+
+/** Categories in the design spec that later phases add (shown honestly as planned, not playable). */
+const PLANNED: Array<{ group: string; items: string[] }> = [
+  { group: 'filter.components', items: ['motherboard', 'ram', 'ssd', 'hdd', 'psu', 'case', 'cooler'] },
+  { group: 'filter.systems', items: ['laptop', 'server', 'workstation', 'miniPc'] },
+  { group: 'filter.peripherals', items: ['monitor', 'keyboard', 'mouse', 'headset'] },
+  { group: 'filter.software', items: ['os', 'software'] },
+];
+
+const GROUP: Record<CategoryId, string> = { cpu: 'filter.components', gpu: 'filter.components', desktop: 'filter.systems' };
+
+export function NewProduct({ state }: { state: GameState }) {
+  const t = useT();
+  const techName = useTechName();
+  const [category, setCategory] = useState<CategoryId | null>(null);
+  const [filter, setFilter] = useState('all');
+  const caps = capsOf(state, state.playerId);
+  if (category) return <ProductEditor key={category} state={state} category={category} onExit={() => setCategory(null)} />;
+
+  const filters = ['all', 'filter.systems', 'filter.components', 'filter.peripherals', 'filter.software'];
+  return (
+    <div className="animate-in space-y-5 p-5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-semibold">{t('nav.newProduct')}</h2>
+        <div className="w-[560px]">
+          <Segmented<string> value={filter} onChange={setFilter} options={filters.map((f) => ({ value: f, label: f === 'all' ? t('filter.all') : t(f) }))} />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-4">
+        {CATEGORY_IDS.filter((c) => filter === 'all' || GROUP[c] === filter).map((c) => {
+          const unlocked = caps.categories.has(c);
+          const req = categoryTech(c);
+          return (
+            <button
+              key={c}
+              type="button"
+              disabled={!unlocked}
+              onClick={() => setCategory(c)}
+              className={cx('group overflow-hidden rounded-card border text-left transition-colors', unlocked ? 'border-line bg-surface hover:border-accent' : 'cursor-not-allowed border-line bg-surface/60')}
+            >
+              <div className={cx('flex h-48 items-center justify-center bg-surface2 p-4', !unlocked && 'opacity-30 grayscale')}>
+                <ProductArt spec={SAMPLE[c]} brand="PCET" model="" className="h-full w-full" />
+              </div>
+              <div className="flex items-center justify-between p-4">
+                <div>
+                  <div className="font-semibold">{t(`cat.${c}`)}</div>
+                  <div className="text-xs text-muted">{t(`cat.${c}.desc`)}</div>
+                </div>
+                {unlocked ? <Badge tone="ok">{t('cat.available')}</Badge> : (
+                  <div className="flex items-center gap-1 text-xs text-warn">
+                    <Lock size={13} /> {req ? techName(req) : ''}
+                  </div>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <div className="rounded-card border border-dashed border-line p-4">
+        <div className="mb-3 text-sm font-semibold text-muted">{t('cat.plannedTitle')}</div>
+        <div className="grid grid-cols-4 gap-3">
+          {PLANNED.filter((g) => filter === 'all' || g.group === filter).map((g) => (
+            <div key={g.group}>
+              <div className="mb-1 text-xs uppercase tracking-wide text-muted/70">{t(g.group)}</div>
+              <div className="flex flex-wrap gap-1">
+                {g.items.map((i) => (
+                  <Badge key={i}>{t(`planned.${i}`)}</Badge>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 text-xs text-muted">{t('cat.plannedText')}</div>
+      </div>
+    </div>
+  );
+}
