@@ -10,7 +10,7 @@ import type { FromWorker, ToWorker } from '@/worker/sim.worker';
 import { t } from '@/i18n';
 
 export type Screen = 'menu' | 'newGame' | 'load' | 'settings' | 'game';
-export type Page = 'dashboard' | 'news' | 'newProduct' | 'portfolio' | 'research' | 'employees' | 'operations' | 'finance' | 'market';
+export type Page = 'dashboard' | 'news' | 'newProduct' | 'portfolio' | 'research' | 'employees' | 'operations' | 'finance' | 'market' | 'invest' | 'tenders' | 'worldMap';
 
 export interface Toast {
   id: number;

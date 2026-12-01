@@ -8,6 +8,8 @@ import { TECHS } from '../data/technologies';
 import { COMPETITORS } from '../data/world';
 import { createCompetitor } from './competitors';
 import { initialOperations } from './operations';
+import { initialCapital } from './capital';
+import { initialDeals } from './deals';
 import { SAVE_VERSION } from './simulation';
 
 /** Technologies added with the phase-3 part categories (save version 2). */
@@ -89,6 +91,19 @@ const MIGRATIONS: Record<number, Migration> = {
       version: 5,
     };
   },
+  // 5 -> 6: capital markets and deals. Empty market state (stocks are created at the next month close), new income line.
+  5: (raw) => {
+    const s = raw as unknown as GameState;
+    const fill = (l: Record<string, number>) => ({ investment: 0, ...l });
+    return {
+      ...raw,
+      capital: (raw.capital as object | undefined) ?? initialCapital(),
+      deals: (raw.deals as object | undefined) ?? initialDeals(),
+      ledger: fill(s.ledger as unknown as Record<string, number>),
+      reports: s.reports.map((r) => ({ ...r, ledger: fill(r.ledger as unknown as Record<string, number>) })),
+      version: 6,
+    };
+  },
 };
 
 export function serialize(state: GameState): string {
@@ -122,6 +137,17 @@ export function validateState(s: GameState): void {
     p.price = Math.max(0, finite(p.price));
   }
   s.operations ??= initialOperations();
+  s.capital ??= initialCapital();
+  s.deals ??= initialDeals();
+  for (const st of Object.values(s.capital.stocks)) {
+    st.price = Math.max(0, finite(st.price));
+    st.fair = Math.max(0, finite(st.fair));
+    st.shares = Math.max(1, finite(st.shares, 1));
+  }
+  for (const h of Object.values(s.capital.holdings)) {
+    h.shares = Math.max(0, Math.floor(finite(h.shares)));
+    h.cost = finite(h.cost);
+  }
   for (const f of s.operations.factories) {
     f.invested = Math.max(0, finite(f.invested));
     f.bookValue = Math.max(0, finite(f.bookValue));

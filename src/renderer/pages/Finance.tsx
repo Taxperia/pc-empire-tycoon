@@ -71,6 +71,7 @@ export function Finance({ state }: { state: GameState }) {
                 {row(t('fin.depreciation'), l.depreciation ?? 0, false, true)}
                 {row(t('fin.other'), l.other, false, true)}
                 {row(t('fin.operating'), l.sales - l.cogs - operatingExpenses(l), true)}
+                {row(t('fin.investment'), l.investment ?? 0)}
                 {row(t('fin.interest'), l.interest, false, true)}
                 {row(t('fin.tax'), l.tax, false, true)}
                 {row(t('fin.net'), netProfitOf(l), true)}

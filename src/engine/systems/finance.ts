@@ -42,8 +42,24 @@ export function operatingExpenses(l: Ledger): number {
   return l.research + l.development + l.salaries + l.rent + l.marketing + l.other + (l.manufacturing ?? 0) + (l.warranty ?? 0) + (l.logistics ?? 0) + (l.depreciation ?? 0);
 }
 
+/** Dividends received and realised gains/losses on shares (phase 7, income). */
+export const investmentIncome = (l: Ledger): number => l.investment ?? 0;
+
 export function netProfitOf(l: Ledger): number {
-  return l.sales - l.cogs - operatingExpenses(l) - l.interest - l.tax;
+  return l.sales - l.cogs - operatingExpenses(l) + investmentIncome(l) - l.interest - l.tax;
+}
+
+/** Market value of the player's shares in other companies (phase 7). */
+export function investmentsValue(state: GameState): number {
+  const cap = state.capital;
+  if (!cap) return 0;
+  let v = 0;
+  for (const [id, h] of Object.entries(cap.holdings)) {
+    const st = cap.stocks[id];
+    if (!st || h.shares <= 0) continue;
+    v += h.shares * (st.listed ? st.price : st.fair);
+  }
+  return v;
 }
 
 /** Simple valuation: book value + earnings multiple + revenue × brand strength. */
@@ -52,7 +68,7 @@ export function companyValue(state: GameState): number {
   const recent = state.reports.slice(-12);
   const annualProfit = recent.length ? (sum(recent.map((r) => r.netProfit)) / recent.length) * 12 : 0;
   const annualRevenue = recent.length ? (sum(recent.map((r) => r.revenue)) / recent.length) * 12 : 0;
-  const book = p.cash + inventoryValue(state) + fixedAssets(state) - totalDebt(state);
+  const book = p.cash + inventoryValue(state) + fixedAssets(state) + investmentsValue(state) - totalDebt(state);
   return Math.max(0, book + Math.max(0, annualProfit) * 8 + annualRevenue * 0.4 * (p.reputation / 50) * (0.5 + p.awareness));
 }
 
@@ -73,7 +89,7 @@ export function creditLimit(state: GameState): number {
   const p = player(state);
   const recent = state.reports.slice(-6);
   const rev = recent.length ? sum(recent.map((r) => r.revenue)) / recent.length : 0;
-  const base = Math.max(150_000 * state.economy.priceIndex, rev * 4 + Math.max(0, p.cash + inventoryValue(state)) * 0.4 + fixedAssets(state) * 0.5);
+  const base = Math.max(150_000 * state.economy.priceIndex, rev * 4 + Math.max(0, p.cash + inventoryValue(state)) * 0.4 + fixedAssets(state) * 0.5 + investmentsValue(state) * 0.5);
   return Math.max(0, base * (creditScore(state) / 60) - totalDebt(state));
 }
 
@@ -152,7 +168,7 @@ function serviceLoans(state: GameState): void {
 export function closeMonth(state: GameState): MonthlyReport {
   serviceLoans(state);
   const l = state.ledger;
-  const preTax = l.sales - l.cogs - operatingExpenses(l) - l.interest;
+  const preTax = l.sales - l.cogs - operatingExpenses(l) + investmentIncome(l) - l.interest;
   const rate = countryById(player(state).country).tax;
   let taxable = preTax;
   if (taxable > 0) {

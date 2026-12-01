@@ -78,7 +78,21 @@ Rakip PC üreticileri sistem tasarlarken satıştaki CPU, GPU ve parçalardan (o
 
 **Kalite ve garanti.** Kusur oranı tasarım zorluğu ve kalitesinden başlar (tipik %1–2); kalite kontrol (×0,25–1,8), tedarikçi, otomasyon, vardiya ve makine durumu çarpar. Kusurlu birimlerin %30'u her ay arızalanır; garanti süresi içindekiler ve yıpranma arızaları (dayanıklılığa göre) onarım maliyeti doğurur. Uzun garanti alıcıyı çeker; görünür arıza oranı ve çözülmemiş sorunlar talebi ve itibarı düşürür. Kusur oranı %1,5'i geçen ürünlerde kronik sorun çıkabilir: yazılım sorunu güncellemeyle (geliştirme maliyetinin %15'i, 30 gün), donanım kusuru geri çağırmayla çözülür. Rakipler de aynı kurallarla garanti öder ve sorunlarını 1–3 ayda çözer. Denemelerde rakiplerin garanti gideri gelirlerinin %0,4–1,7'si.
 
+## Sermaye piyasaları (Aşama 7)
+
+**Hisse fiyatı.** Rakiplerin aylık geliri satılan ürünlerden, kârı nakit değişiminden (ödenen temettü ve aktarımlar geri eklenerek) çıkarılır. Adil değer = nakit × 0,9 (borç tam) + yıllık kâr × F/K + yıllık gelir × 0,35 × marka gücü; zarar iki katıyla düşülür. F/K = 12 × ekonomi evresi (×0,75–1,15) × (1 + büyüme) × (1 + yatırımcı havası), 4–30 arası. Günlük getiri = piyasa hareketi (evre eğilimi + gürültü + hava) + adil değere doğru %2,5 + şirkete özel gürültü (%1,3). İlk ay hisse sayısı fiyat $20–100 olacak şekilde belirlenir; fiyat $400'ü (2000 doları) geçince 4'e bölünür. Kârlı şirketler yıllık kârlarının %30'unu (araştırma/agresif stratejide %10) çeyreklik temettü olarak dağıtır.
+
+**İşlemler.** Alımlar fiyatı pay oranının 3 katı kadar yükseltir, satışlar düşürür; %0,5 komisyon. Borsadan en fazla %30 alınabilir. Gerçekleşen kâr/zarar ve temettüler gelir tablosunda "yatırım geliri" olarak vergilendirilir; payların piyasa değeri şirket değerine ve kredi limitine eklenir.
+
+**Halka arz.** Koşullar: 12 aylık geçmiş, 12 ayda 25M gelir, 60M şirket değeri (2000 doları). Arz fiyatı şirket değeri / hisse × 0,9; %6 komisyon. Halka açıldıktan sonra her çeyrek kâr beklentiyle karşılaştırılır (sapma × %8, −%15…+%12 fiyat etkisi); yıllık genel kurulda onay = 50 + yıllık getiri × 120. Kurucu payı %50'nin altındayken onay %30'un altına düşerse itibar 2 puan düşer.
+
+**Satın alma.** Yönetim kurulunun istediği prim: %32 ± gizli %8; zor durumda −%18, zarardaysa −%8, büyüme × 0,2, mevcut pay × −0,35, tamamı için +%5, halka kapalıysa +%5 (%3–75 arası). İstenen primin 10 puan altına kadar karşı teklif gelir, daha düşükte 90 gün görüşme kapanır. Hedeflerin %45'inde değerinin %3–15'i kadar gizli borç vardır: durum tespiti (değerin %0,2'si) bunu bulur ve fiyattan düşer, yoksa devirden sonra gider yazılır. Grubun bir kategoride %60'ı aşması rekabet kurulunca engellenir. Yan kuruluşlar kendi yapay zekâsıyla çalışır; aylık kârın seçilen kısmı pay oranında oyuncuya geçer. Birleşmede satıştaki ürünler (bir aylık stokla), şirketin teknoloji seviyesindeki teknolojiler, ofis kapasitesine sığan çalışanlar ve marka gücü aktarılır.
+
+**İhaleler.** Her ay 1–3 ihale açılır. Bütçe, şartı karşılayan ürünlerin medyan fiyatı × hacim indirimi (×0,85–1) × 1,0–1,2. Puan = fiyat ağırlığı × (1 − fiyat/bütçe) × 3 + performans ağırlığı × (performans − şart) × 2 + marka ağırlığı × itibar − arıza oranı × 20. Rakipler en iyi uygun ürünlerini liste fiyatının %84–97'siyle verir. Gecikmede her ay kalan değerin %5–20'si ceza, 120 gün sonra sözleşme %20 ek cezayla düşer.
+
+**Ülkeler.** Ülke pazar ağırlığı = nüfus^0,7 × gelir^1,3 × teknoloji ilgisi. Her şirketin satışı bu ağırlık × yerel varlıkla (merkez ülke ×3, aynı bölge ×1,6) ülkelere dağıtılır.
+
 ## Bilinen eksikler
 
 - Kaçan satışlar rakiplere yönlendirilmiyor.
-- Döviz ve ülke bazlı pazarlar Aşama 7'de.
+- Döviz ve ayrı ülke pazarları yok; ülke satışları dünya talebinin dağıtımıdır.

@@ -9,6 +9,11 @@ import {
   automateFactory, buildFactory, canProduceAt, expandFactory, factoryById, firmwareFix, qcAllowed, recallProduct, retoolFab, sellFactory, setMaintenance, setShifts,
 } from './operations';
 import { OFFICES } from '../data/world';
+import {
+  buyShares, buyback, divest, dueDiligence, goPublic, injectCash, issueShares, makeOffer, mergeSubsidiary, sellShares, setPayout, setSubsidiary,
+  type SubsidiaryPatch,
+} from './capital';
+import { cancelContract, placeBid, withdrawBid } from './deals';
 import { repayLoan, spend, takeLoan } from './finance';
 import { office, salaryFor } from './hr';
 import { createPlayerProduct, discontinue, launchProduct, orderProduction, setPrice } from './lifecycle';
@@ -45,7 +50,22 @@ export type Command =
   | { type: 'hr.move'; employeeId: string; department: Department }
   | { type: 'office.move'; level: number }
   | { type: 'bank.borrow'; bankId: string; amount: number; months: number }
-  | { type: 'bank.repay'; loanId: string };
+  | { type: 'bank.repay'; loanId: string }
+  | { type: 'stock.buy'; companyId: string; shares: number }
+  | { type: 'stock.sell'; companyId: string; shares: number }
+  | { type: 'own.ipo'; float: number }
+  | { type: 'own.issue'; pct: number }
+  | { type: 'own.buyback'; pct: number }
+  | { type: 'own.payout'; payout: number }
+  | { type: 'deal.diligence'; companyId: string }
+  | { type: 'deal.offer'; companyId: string; target: number; premium: number }
+  | { type: 'sub.set'; companyId: string; patch: SubsidiaryPatch }
+  | { type: 'sub.inject'; companyId: string; amount: number }
+  | { type: 'sub.merge'; companyId: string }
+  | { type: 'sub.divest'; companyId: string }
+  | { type: 'tender.bid'; tenderId: string; productId: string; price: number }
+  | { type: 'tender.withdraw'; tenderId: string }
+  | { type: 'contract.cancel'; contractId: string };
 
 export type CommandResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -127,6 +147,38 @@ export function applyCommand(state: GameState, cmd: Command): CommandResult {
     }
     case 'factory.sell':
       return res(sellFactory(state, String(cmd.factoryId)));
+    case 'stock.buy':
+      return res(buyShares(state, String(cmd.companyId), Number(cmd.shares)));
+    case 'stock.sell':
+      return res(sellShares(state, String(cmd.companyId), Number(cmd.shares)));
+    case 'own.ipo':
+      return res(goPublic(state, Number(cmd.float)));
+    case 'own.issue':
+      return res(issueShares(state, Number(cmd.pct)));
+    case 'own.buyback':
+      return res(buyback(state, Number(cmd.pct)));
+    case 'own.payout':
+      return res(setPayout(state, Number(cmd.payout)));
+    case 'deal.diligence':
+      return res(dueDiligence(state, String(cmd.companyId)));
+    case 'deal.offer': {
+      const r = makeOffer(state, String(cmd.companyId), Number(cmd.target), Number(cmd.premium));
+      return r === 'accepted' || r === 'countered' || r === 'rejected' ? res(null, r) : res(r);
+    }
+    case 'sub.set':
+      return res(setSubsidiary(state, String(cmd.companyId), (cmd.patch ?? {}) as SubsidiaryPatch));
+    case 'sub.inject':
+      return res(injectCash(state, String(cmd.companyId), Number(cmd.amount)));
+    case 'sub.merge':
+      return res(mergeSubsidiary(state, String(cmd.companyId)));
+    case 'sub.divest':
+      return res(divest(state, String(cmd.companyId)));
+    case 'tender.bid':
+      return res(placeBid(state, String(cmd.tenderId), String(cmd.productId), Number(cmd.price)));
+    case 'tender.withdraw':
+      return res(withdrawBid(state, String(cmd.tenderId)));
+    case 'contract.cancel':
+      return res(cancelContract(state, String(cmd.contractId)));
     case 'ops.supplier':
       if (!SUPPLIER_TIERS.includes(cmd.tier)) return res('error.badQuantity');
       state.operations.supplier = cmd.tier;

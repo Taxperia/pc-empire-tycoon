@@ -4,6 +4,9 @@ import { GameShell } from '@/layouts/GameShell';
 import { Dashboard } from '@/pages/Dashboard';
 import { Employees } from '@/pages/Employees';
 import { Operations } from '@/pages/Operations';
+import { Invest } from '@/pages/Invest';
+import { Tenders } from '@/pages/Tenders';
+import { WorldMap } from '@/pages/WorldMap';
 import { Finance } from '@/pages/Finance';
 import { MainMenu } from '@/pages/MainMenu';
 import { Market } from '@/pages/Market';
@@ -59,6 +62,9 @@ function GameScreen() {
       {page === 'operations' && <Operations state={state} />}
       {page === 'finance' && <Finance state={state} />}
       {page === 'market' && <Market state={state} />}
+      {page === 'invest' && <Invest state={state} />}
+      {page === 'tenders' && <Tenders state={state} />}
+      {page === 'worldMap' && <WorldMap state={state} />}
       <GameOver />
     </GameShell>
   );

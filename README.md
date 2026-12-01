@@ -2,7 +2,7 @@
 
 Bilgisayar endüstrisinde geçen, çevrimdışı çalışan bir şirket yönetimi simülasyonu. Küçük bir ev ofisinden başlayıp işlemci, ekran kartı ve hazır bilgisayar tasarlayan, araştırma yapan, personel çalıştıran, üretim siparişi veren ve kurgusal rakiplerle aynı pazarda yarışan bir teknoloji şirketi yönetirsin.
 
-> Durum: **v0.5.0 – Aşama 1–6.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
+> Durum: **v0.6.0 – Aşama 1–7.** Oynanabilir çekirdek döngü hazır; tasarım belgesindeki (docs/DESIGN_SPEC_TR.md) özelliklerin büyük kısmı sonraki aşamalarda. Neyin bitip neyin planlandığı [FEATURES.md](FEATURES.md) ve [ROADMAP.md](ROADMAP.md) içinde dürüstçe işaretlidir.
 
 Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları ve görseller kurgusaldır. Gerçek bir oyunun, markanın veya ürünün kopyası değildir.
 
@@ -16,6 +16,10 @@ Bu oyun özgün bir yapımdır: bütün şirketler, markalar, benchmark adları 
 - Rakip PC'ler de gerçek parçalardan kurulur; senin CPU, GPU veya parçan seçilirse her satışta OEM geliri kazanırsın
 - Geliştirme → üretim siparişi → lansman → günlük satış → inceleme puanı
 - Operasyonlar: kendi fabrikaların ve yarı iletken fabrikan (foundry hizmeti dahil), hammadde fiyatları, tedarikçi, nakliye, gümrük, kalite kontrol, garanti, kronik sorunlar ve geri çağırma
+- Yatırım: günlük hisse fiyatlı borsa, hisse alım satımı, halka arz, yeni hisse, geri alım, temettü, yatırımcı beklentileri ve genel kurul
+- Satın alma ve holding: pazarlık, durum tespiti, rekabet kurulu, yan kuruluşları kendi markasıyla yönetme ve birleşme
+- İhaleler: kamu, okul, üniversite, veri merkezi, kurumsal ve OEM anlaşmaları; teslim tarihi ve gecikme cezası
+- Dünya haritası: merkez, fabrikalar, rakipler, lojistik rotaları ve 9 veri katmanı
 - Personel (4 departman, moral, işe alma/çıkarma), 11 seviyeli ofis
 - Finans: gelir tablosu, nakit akışı, stok değeri, zarar devri, vergi, 3 banka, krediler, iflas
 - Dünya ekonomisi döngüsü (büyüme/yavaşlama/durgunluk/toparlanma) ve tarihsel şoklar

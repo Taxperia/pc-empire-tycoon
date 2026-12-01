@@ -1,6 +1,6 @@
 import { techById, type GameState, type NewsItem } from '@engine/index';
 import { useT } from '@/i18n';
-import { gameDate } from '@/lib/format';
+import { compact, gameDate, money } from '@/lib/format';
 import { cx } from './ui';
 
 export function useTechName(): (id: string) => string {
@@ -18,7 +18,10 @@ export function NewsLine({ item, state, withDate }: { item: NewsItem; state: Gam
   const params: Record<string, string | number> = { ...item.params };
   if (typeof params.tech === 'string') params.tech = techName(params.tech);
   // Parameters that are themselves translation keys (factory types, commodities).
-  for (const k of ['type', 'material'] as const) if (typeof params[k] === 'string') params[k] = t(params[k] as string);
+  for (const k of ['type', 'material', 'client'] as const) if (typeof params[k] === 'string') params[k] = t(params[k] as string);
+  if (typeof params.country === 'string') params.country = t(`country.${params.country}`);
+  for (const k of ['amount', 'profit', 'expected', 'fine', 'value'] as const) if (typeof params[k] === 'number') params[k] = money(params[k] as number);
+  for (const k of ['units', 'shares'] as const) if (typeof params[k] === 'number') params[k] = compact(params[k] as number);
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
       <span

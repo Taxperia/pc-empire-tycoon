@@ -189,7 +189,7 @@ describe('economy with operations', () => {
     raw.researched = raw.researched.filter((t) => t !== 'own-factory');
     for (const k of ['manufacturing', 'warranty', 'logistics', 'depreciation'] as const) delete (raw.ledger as Partial<typeof raw.ledger>)[k];
     const loaded = deserialize(JSON.stringify(raw));
-    expect(loaded.version).toBe(5);
+    expect(loaded.version).toBe(6);
     expect(loaded.operations.factories).toEqual([]);
     expect(loaded.ledger.warranty).toBe(0);
     expect(loaded.researched).toContain('own-factory');

@@ -222,24 +222,35 @@ export interface CountryDef {
   tax: number; // corporate tax rate
   labor: number; // salary multiplier
   cities: string[];
+  /** Map position (degrees) and region (phase 7). */
+  lat: number;
+  lon: number;
+  region: Region;
+  /** Growth above/below the world economy (annual). */
+  growth: number;
+  /** Appetite for technology relative to income. */
+  tech: number;
 }
 
+export type Region = 'na' | 'sa' | 'eu' | 'me' | 'as';
+export const REGIONS: readonly Region[] = ['na', 'sa', 'eu', 'me', 'as'];
+
 export const COUNTRIES: readonly CountryDef[] = [
-  { id: 'TR', population: 85, income: 0.9, tax: 0.25, labor: 0.55, cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Kocaeli'] },
-  { id: 'US', population: 335, income: 2.2, tax: 0.21, labor: 1.25, cities: ['San Jose', 'Austin', 'Seattle', 'Boston', 'New York'] },
-  { id: 'DE', population: 84, income: 1.8, tax: 0.3, labor: 1.1, cities: ['Munich', 'Berlin', 'Dresden', 'Hamburg'] },
-  { id: 'GB', population: 68, income: 1.7, tax: 0.25, labor: 1.05, cities: ['London', 'Cambridge', 'Manchester'] },
-  { id: 'FR', population: 68, income: 1.6, tax: 0.25, labor: 1.0, cities: ['Paris', 'Grenoble', 'Lyon'] },
-  { id: 'NL', population: 18, income: 1.9, tax: 0.25, labor: 1.05, cities: ['Eindhoven', 'Amsterdam'] },
-  { id: 'JP', population: 124, income: 1.5, tax: 0.3, labor: 0.95, cities: ['Tokyo', 'Osaka', 'Kyoto'] },
-  { id: 'KR', population: 52, income: 1.4, tax: 0.24, labor: 0.85, cities: ['Seoul', 'Suwon', 'Busan'] },
-  { id: 'TW', population: 24, income: 1.3, tax: 0.2, labor: 0.7, cities: ['Hsinchu', 'Taipei', 'Taichung'] },
-  { id: 'CN', population: 1410, income: 0.75, tax: 0.25, labor: 0.45, cities: ['Shenzhen', 'Shanghai', 'Beijing'] },
-  { id: 'IN', population: 1430, income: 0.35, tax: 0.25, labor: 0.3, cities: ['Bengaluru', 'Hyderabad', 'Pune'] },
-  { id: 'IL', population: 10, income: 1.6, tax: 0.23, labor: 1.0, cities: ['Haifa', 'Tel Aviv'] },
-  { id: 'SE', population: 10, income: 1.8, tax: 0.21, labor: 1.05, cities: ['Stockholm', 'Gothenburg'] },
-  { id: 'CA', population: 40, income: 1.7, tax: 0.26, labor: 1.0, cities: ['Toronto', 'Vancouver', 'Ottawa'] },
-  { id: 'BR', population: 216, income: 0.6, tax: 0.34, labor: 0.4, cities: ['São Paulo', 'Campinas'] },
+  { id: 'TR', population: 85, income: 0.9, tax: 0.25, labor: 0.55, cities: ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Kocaeli'], lat: 39, lon: 35, region: 'me', growth: 0.012, tech: 0.9 },
+  { id: 'US', population: 335, income: 2.2, tax: 0.21, labor: 1.25, cities: ['San Jose', 'Austin', 'Seattle', 'Boston', 'New York'], lat: 39, lon: -98, region: 'na', growth: 0.0, tech: 1.15 },
+  { id: 'DE', population: 84, income: 1.8, tax: 0.3, labor: 1.1, cities: ['Munich', 'Berlin', 'Dresden', 'Hamburg'], lat: 51, lon: 10, region: 'eu', growth: -0.005, tech: 1.05 },
+  { id: 'GB', population: 68, income: 1.7, tax: 0.25, labor: 1.05, cities: ['London', 'Cambridge', 'Manchester'], lat: 53.5, lon: -1.5, region: 'eu', growth: -0.003, tech: 1.05 },
+  { id: 'FR', population: 68, income: 1.6, tax: 0.25, labor: 1.0, cities: ['Paris', 'Grenoble', 'Lyon'], lat: 46.5, lon: 2.5, region: 'eu', growth: -0.004, tech: 1.0 },
+  { id: 'NL', population: 18, income: 1.9, tax: 0.25, labor: 1.05, cities: ['Eindhoven', 'Amsterdam'], lat: 52.2, lon: 5.3, region: 'eu', growth: 0.0, tech: 1.1 },
+  { id: 'JP', population: 124, income: 1.5, tax: 0.3, labor: 0.95, cities: ['Tokyo', 'Osaka', 'Kyoto'], lat: 36.5, lon: 138.5, region: 'as', growth: -0.01, tech: 1.1 },
+  { id: 'KR', population: 52, income: 1.4, tax: 0.24, labor: 0.85, cities: ['Seoul', 'Suwon', 'Busan'], lat: 36.5, lon: 127.8, region: 'as', growth: 0.005, tech: 1.25 },
+  { id: 'TW', population: 24, income: 1.3, tax: 0.2, labor: 0.7, cities: ['Hsinchu', 'Taipei', 'Taichung'], lat: 23.7, lon: 121, region: 'as', growth: 0.008, tech: 1.2 },
+  { id: 'CN', population: 1410, income: 0.75, tax: 0.25, labor: 0.45, cities: ['Shenzhen', 'Shanghai', 'Beijing'], lat: 35, lon: 104, region: 'as', growth: 0.025, tech: 1.0 },
+  { id: 'IN', population: 1430, income: 0.35, tax: 0.25, labor: 0.3, cities: ['Bengaluru', 'Hyderabad', 'Pune'], lat: 22, lon: 79, region: 'as', growth: 0.03, tech: 0.85 },
+  { id: 'IL', population: 10, income: 1.6, tax: 0.23, labor: 1.0, cities: ['Haifa', 'Tel Aviv'], lat: 31.4, lon: 35, region: 'me', growth: 0.01, tech: 1.2 },
+  { id: 'SE', population: 10, income: 1.8, tax: 0.21, labor: 1.05, cities: ['Stockholm', 'Gothenburg'], lat: 62, lon: 16, region: 'eu', growth: -0.002, tech: 1.1 },
+  { id: 'CA', population: 40, income: 1.7, tax: 0.26, labor: 1.0, cities: ['Toronto', 'Vancouver', 'Ottawa'], lat: 56, lon: -106, region: 'na', growth: -0.002, tech: 1.05 },
+  { id: 'BR', population: 216, income: 0.6, tax: 0.34, labor: 0.4, cities: ['São Paulo', 'Campinas'], lat: -10, lon: -52, region: 'sa', growth: 0.005, tech: 0.8 },
 ];
 
 export const countryById = (id: string): CountryDef => COUNTRIES.find((c) => c.id === id) ?? (COUNTRIES[0] as CountryDef);

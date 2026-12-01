@@ -137,7 +137,7 @@ export function MainMenu() {
         </div>
         <div className="text-xs text-muted">
           {latest ? t('menu.lastSave', { company: latest.company, date: latest.gameDate }) : t('menu.noSave')}
-          <div className="num mt-1">v0.5.0 · {t('menu.phase')}</div>
+          <div className="num mt-1">v0.6.0 · {t('menu.phase')}</div>
         </div>
       </div>
       <div className="relative overflow-hidden">

@@ -48,6 +48,11 @@ Sürüm geçişleri: `0→1` pazar birikimi alanı; `1→2` (v0.2.0) parça kate
 | `market` | MarketSnapshot | Segment/şirket bazında geçen ay satışları |
 | `news[]` | NewsItem | Çeviri anahtarı + parametreler |
 | `stats`, `taxLossCarry`, `gameOver` | | |
+| `operations` | Operations | Aşama 6 (sürüm 5): fabrikalar, hammadde endeksleri, navlun, tedarikçi, nakliye, aylık özet |
+| `capital` | Capital | Aşama 7 (sürüm 6): `stocks` (şirket başına hisse sayısı, fiyat, adil değer, günlük 120 / aylık 240 kapanış, temettü), `books` (rakiplerin son 24 ay geliri ve kârı), `holdings` (oyuncunun payları: adet, maliyet), `subsidiaries` (kâr aktarım oranı), `talks` (pazarlık durumu, durum tespiti), `own` (oyuncunun hisseleri, kurucu payı, temettü oranı, beklenti, onay), endeks ve yatırımcı havası |
+| `deals` | Deals | Aşama 7 (sürüm 6): `tenders` (açık ve son 40 sonuçlanmış ihale, oyuncunun teklifi), `contracts` (teslim edilen, son tarih, ceza), kazanılan/kaybedilen sayıları |
+
+Şirketlere `parentId` (bağlı olduğu şirket) ve `merged`, rakip yapay zekâsına `priceBias` (ana şirketin fiyat politikası), gelir tablosuna `investment` (temettü ve gerçekleşen hisse kâr/zararı, gelir kalemi) eklendi. Sürüm 5 kayıtlar boş borsa/ihale durumuyla yükselir; hisseler ilk ay kapanışında oluşur.
 
 Metin içeren her şey (haber, hata) **çeviri anahtarı + parametre** olarak saklanır; kayıtlar dilden bağımsızdır.
 

@@ -109,9 +109,15 @@ Durumlar: **Planlandı** · **Geliştiriliyor** · **Test ediliyor** · **Tamaml
 | Kredi notu, limit, 3 banka, anüite krediler, erken kapatma | Tamamlandı |
 | Ekonomik döngü, faiz, enflasyon, tarihsel krizler, tedarik krizi | Tamamlandı |
 | Haberler ve filtreleri | Tamamlandı |
-| Borsa, halka arz, yatırımlar | Planlandı |
-| Şirket satın alma, holding | Planlandı |
-| Dünya haritası, ülke bazlı pazarlar | Planlandı |
+| Borsa: günlük hisse fiyatları, endeks, temettü, bölünme, hisse alım satımı | Tamamlandı |
+| Halka arz, yeni hisse, geri alım, temettü politikası, çeyrek beklentileri, genel kurul | Tamamlandı |
+| Şirket satın alma: azınlık payı, çoğunluk/tam teklif, pazarlık, durum tespiti, rekabet kurulu | Tamamlandı |
+| Holding: yan kuruluş stratejisi, fiyat politikası, ürün alanları, kâr aktarımı, birleşme, satış | Tamamlandı |
+| Rakiplerin zor durumdaki rakipleri satın alması | Tamamlandı |
+| İhaleler ve kurumsal sözleşmeler (8 müşteri türü, cezalar) | Tamamlandı |
+| Dünya haritası (9 katman, ülke paneli, rotalar) | Tamamlandı |
+| Ülke bazlı pazarlar | Kısmen: dünya talebinin ülkelere dağıtımı; ayrı pazar ve döviz planlandı |
+| Düşmanca devralma (oyuncuya karşı), yönetim kurulu oylaması | Planlandı |
 
 ## Arayüz ve erişilebilirlik
 

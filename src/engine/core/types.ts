@@ -78,6 +78,8 @@ export interface CompanyAi {
   cycleDays: number;
   lastRelease: Partial<Record<CategoryId, number>>;
   aggressiveness: number; // 0..1, how strongly it reacts to rivals' prices
+  /** Price policy set by a parent company (phase 7): −0.2..+0.2 on the list price. */
+  priceBias?: number;
 }
 
 export interface Company {
@@ -102,6 +104,10 @@ export interface Company {
   ai?: CompanyAi;
   /** Monthly failure rate of units in warranty (phase 6); hurts reputation. */
   failRate?: number;
+  /** Phase 7: controlling parent company (a subsidiary keeps its own brand and AI). */
+  parentId?: string;
+  /** Phase 7: merged into its parent; the brand no longer exists on its own. */
+  merged?: boolean;
 }
 
 export type Department = 'research' | 'engineering' | 'marketing' | 'operations';
@@ -649,6 +655,7 @@ export const LEDGER_KEYS = [
   'logistics',
   'depreciation',
   'other',
+  'investment',
 ] as const;
 export type LedgerKey = (typeof LEDGER_KEYS)[number];
 export type Ledger = Record<LedgerKey, number>;
@@ -726,4 +733,141 @@ export interface GameState {
   stats: { totalRevenue: number; peakValue: number };
   /** Phase 6: factories, supply chain and after-sales (save version 5). */
   operations: Operations;
+  /** Phase 7: stock market, holdings and acquisitions (save version 6). */
+  capital: Capital;
+  /** Phase 7: tenders and corporate contracts (save version 6). */
+  deals: Deals;
+}
+
+// ---------------------------------------------------------------- phase 7: capital markets and deals
+
+export interface Stock {
+  companyId: string;
+  shares: number;
+  price: number;
+  /** Fundamental value per share, recomputed monthly; the daily price drifts towards it. */
+  fair: number;
+  /** Last 120 daily closes and last 240 monthly closes. */
+  daily: number[];
+  monthly: number[];
+  listed: boolean;
+  /** Annual dividend per share (paid quarterly). */
+  dividend: number;
+  /** Share count set from the first month's accounts. */
+  calibrated?: boolean;
+}
+
+/** Monthly revenue and profit history of a rival (last 24 months), derived from its cash flow. */
+export interface CompanyBooks {
+  revenue: number[];
+  profit: number[];
+  lastCash: number;
+  /** Payouts / injections this month, added back so profit is operating profit. */
+  adj: number;
+}
+
+export interface Holding {
+  shares: number;
+  /** Total cost basis. */
+  cost: number;
+}
+
+export interface Subsidiary {
+  /** Share of monthly profit sent up to the owners. */
+  payout: number;
+  acquiredDay: number;
+}
+
+export interface DealTalk {
+  /** Hidden negotiation factor of the target's board. */
+  noise: number;
+  /** Hidden liabilities that surface after a takeover unless due diligence found them. */
+  liabilities: number;
+  cooldownDay?: number;
+  /** Premium the board asked for in its counter-offer. */
+  counter?: number;
+  diligence?: { day: number; low: number; high: number; liabilities: number };
+}
+
+export interface OwnShares {
+  /** Shares outstanding and the founder's own shares. */
+  shares: number;
+  founderShares: number;
+  listed: boolean;
+  ipoDay?: number;
+  /** Share of quarterly net profit paid as dividends. */
+  payout: number;
+  /** Quarterly net profit investors expect. */
+  expected: number;
+  /** Personal wealth the founder has received as dividends. */
+  founderCash: number;
+  /** 0..100: shareholder approval at the last annual meeting. */
+  approval: number;
+  lastSurprise?: number;
+}
+
+export interface Capital {
+  stocks: Record<string, Stock>;
+  books: Record<string, CompanyBooks>;
+  holdings: Record<string, Holding>;
+  subsidiaries: Record<string, Subsidiary>;
+  talks: Record<string, DealTalk>;
+  own: OwnShares;
+  /** Market index (cap weighted, 1000 at the start). */
+  index: number;
+  indexDaily: number[];
+  indexMonthly: number[];
+  /** Investor mood, mean-reverting around 0. */
+  sentiment: number;
+}
+
+export type TenderKind = 'government' | 'university' | 'school' | 'datacenter' | 'corporate' | 'oemCpu' | 'oemGpu' | 'bulk';
+export const TENDER_KINDS: readonly TenderKind[] = ['government', 'university', 'school', 'datacenter', 'corporate', 'oemCpu', 'oemGpu', 'bulk'];
+
+export interface Tender {
+  id: string;
+  kind: TenderKind;
+  category: CategoryId;
+  segmentId: string;
+  country: string;
+  units: number;
+  /** Highest unit price the client accepts. */
+  maxPrice: number;
+  /** Minimum performance relative to the best product on sale (0..1). */
+  minPerf: number;
+  minQuality: number;
+  /** Days to deliver after the award. */
+  deliveryDays: number;
+  /** Penalty per month late, share of the undelivered value. */
+  penalty: number;
+  postedDay: number;
+  closeDay: number;
+  bid?: { productId: string; price: number };
+  status: 'open' | 'won' | 'lost';
+  winnerId?: string;
+  winPrice?: number;
+}
+
+export interface Contract {
+  id: string;
+  tenderId: string;
+  kind: TenderKind;
+  category: CategoryId;
+  country: string;
+  productId: string;
+  units: number;
+  delivered: number;
+  price: number;
+  startDay: number;
+  dueDay: number;
+  penalty: number;
+  penaltiesPaid: number;
+  status: 'active' | 'done' | 'failed' | 'cancelled';
+}
+
+export interface Deals {
+  tenders: Tender[];
+  contracts: Contract[];
+  won: number;
+  lost: number;
 }

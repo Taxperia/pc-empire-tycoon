@@ -71,7 +71,7 @@ const CATEGORY_MARGIN: Record<CategoryId, number> = { cpu: 1.45, gpu: 1.15, desk
 /** SG&A as a share of revenue (excluding R&D and marketing). */
 const OPEX_SHARE: Record<CategoryId, number> = { cpu: 0.16, gpu: 0.12, desktop: 0.06, laptop: 0.07, server: 0.1, motherboard: 0.08, ram: 0.06, storage: 0.07, psu: 0.08, case: 0.08, cooler: 0.08, monitor: 0.08, keyboard: 0.1, mouse: 0.1, headset: 0.1, microphone: 0.1, webcam: 0.1, speakers: 0.1, gamepad: 0.1 };
 
-const CYCLE_DAYS: Record<Strategy, number> = {
+export const CYCLE_DAYS: Record<Strategy, number> = {
   premium: 420,
   budget: 480,
   performance: 380,
@@ -267,7 +267,7 @@ function priceFor(state: GameState, c: Company, p: Product, tier: Tier): number 
   const seg = SEGMENTS.find((s) => s.id === TIER_SEGMENT[p.category][tier]);
   const ref = seg ? segmentRefPrice(state, seg) : 100 * state.economy.priceIndex;
   const raw = p.stats.unitCost * MARGIN[ai.strategy] * CATEGORY_MARGIN[p.category];
-  const anchored = raw * 0.6 + ref * 0.4;
+  const anchored = (raw * 0.6 + ref * 0.4) * (1 + (ai.priceBias ?? 0));
   return round(Math.max(priceFloor(p), clamp(anchored, ref * 0.35, ref * 3)), 2);
 }
 

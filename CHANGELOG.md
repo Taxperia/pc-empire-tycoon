@@ -2,6 +2,25 @@
 
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümleme: SemVer.
 
+## [0.6.0] – 2026-12-01
+
+Aşama 7: dünya ekonomisi.
+
+### Eklendi
+- Yatırım sayfası: borsa (günlük hisse fiyatları, endeks, yatırımcı havası, fiyat grafikleri, temettü, hisse bölünmesi), hisse alım satımı (fiyat etkisi, komisyon, %30 sınırı)
+- Şirketim: halka arz (koşullar, arz oranı), yeni hisse, geri alım, temettü politikası, çeyrek beklentileri, yıllık genel kurul, kurucu kontrolü ve serveti
+- Satın alma: çoğunluk veya tam satın alma teklifi, prim pazarlığı (karşı teklif, ret), durum tespiti (prim aralığı, gizli borçlar), rekabet kurulu
+- Holding: yan kuruluşların marka stratejisi, fiyat politikası, ürün alanları, kâr aktarımı, sermaye aktarma, birleşme (ürün, teknoloji, çalışan, marka), satış
+- Rakipler zor durumdaki rakipleri satın alabiliyor; rakipler temettü dağıtıyor
+- İhaleler ve anlaşmalar: kamu, üniversite, okul, veri merkezi, kurumsal, OEM işlemci/ekran kartı ve toplu siparişler; performans ve kalite şartı, bütçe, teslim süresi, gecikme cezası; sözleşmeler stoktan öncelikli teslim edilir
+- Dünya haritası: yakınlaştırma ve kaydırma, merkez, fabrikalar, rakip merkezleri, sözleşmeli üretici, lojistik rotaları, 9 veri katmanı, ülke paneli
+- Ülke verileri: konum, bölge, büyüme, teknoloji ilgisi; ülke bazlı satış ve pazar payı
+- Gelir tablosunda yatırım geliri; şirket değerine ve kredi limitine hisse portföyü
+- 7 sermaye ve ihale testi
+
+### Değişti
+- Kayıt sürümü 6 (eski kayıtlar otomatik yükseltilir)
+
 ## [0.5.0] – 2026-11-30
 
 Aşama 6: şirket operasyonları.

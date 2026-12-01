@@ -5,6 +5,8 @@
 import { createRng, hashSeed, int, pick, range } from '../core/rng';
 import { closeOperationsMonth, dailyFactories, initialOperations, monthlyAfterSales, openOperationsMonth } from './operations';
 import { isMonthStart } from '../core/time';
+import { closeCapitalMonth, dailyCapital, ensureStock, initialCapital, playerCapitalMonth } from './capital';
+import { dailyDeals, initialDeals, monthlyDeals } from './deals';
 import type { Company, Founder, GameSettings, GameState, Specialization } from '../core/types';
 import { TECHS } from '../data/technologies';
 import { COMPETITORS, DIFFICULTY, SPECIALIZATION_BONUS, countryById } from '../data/world';
@@ -18,7 +20,7 @@ import { closeMarketMonth, dailySales, monthlyBrand } from './market';
 import { dailyResearch } from './research';
 import { player } from './state';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface NewGameOptions {
   company: {
@@ -96,6 +98,8 @@ export function createGame(opts: NewGameOptions): GameState {
     gameOver: null,
     stats: { totalRevenue: 0, peakValue: 0 },
     operations: initialOperations(),
+    capital: initialCapital(),
+    deals: initialDeals(),
   };
 
   // Rivals: existing companies, biggest first, up to the requested count.
@@ -106,6 +110,7 @@ export function createGame(opts: NewGameOptions): GameState {
     state.companies.push(createCompetitor(def, settings.startYear, economy.priceIndex));
   }
   seedCompetitorProducts(state);
+  for (const c of state.companies) if (!c.isPlayer) ensureStock(state, c);
   state.candidates = generateCandidates(state, 6);
   return state;
 }
@@ -121,14 +126,17 @@ function monthly(state: GameState): void {
   monthlyCompetitors(state);
   monthlyAfterSales(state);
   closeOperationsMonth(state);
+  closeCapitalMonth(state);
   closeMarketMonth(state);
   closeMonth(state);
+  playerCapitalMonth(state);
 
   // New month: recurring costs are paid up-front.
   spend(state, 'salaries', monthlyPayroll(state));
   spend(state, 'rent', office(state).rent * state.economy.priceIndex);
   spend(state, 'marketing', marketing.get(state.playerId) ?? 0);
   openOperationsMonth(state);
+  monthlyDeals(state);
   monthlyEconomy(state);
   updateMorale(state);
   state.candidates = [...state.candidates.filter((c) => c.expiresDay > state.day), ...generateCandidates(state, 4)].slice(-12);
@@ -150,7 +158,9 @@ export function advanceDay(state: GameState): void {
   dailyDevelopment(state);
   dailyProduction(state);
   dailyFactories(state);
+  dailyDeals(state);
   dailySales(state);
+  dailyCapital(state);
 }
 
 export function advanceDays(state: GameState, days: number): void {

@@ -66,18 +66,18 @@ v0.2.1 ile rakip PC üreticileri satıştaki gerçek parçaları (oyuncununkiler
 | Rakiplerin fabrikaları | §40 | ⬜ rakiplerin maliyeti soyut; hammadde, garanti ve ürün sorunları onları da etkiler |
 | İzometrik fabrika görseli | §61 | ⬜ |
 
-## Aşama 7 – Dünya ekonomisi · 🟡
+## Aşama 7 – Dünya ekonomisi · ✅ (v0.6.0, eksikleri aşağıda)
 
 | Özellik | Spec | Durum |
 |---|---|---|
 | Ekonomik döngü, faiz, enflasyon, krizler | §41 | ✅ |
-| Rakip yapay zekâsı | §40 | 🟡 ürün çıkarma, fiyat, iflas, yeni girişimler var; fiyat savaşı, satın alma, ihaleler yok |
+| Rakip yapay zekâsı | §40 | 🟡 ürün çıkarma, fiyat, iflas, yeni girişimler, temettü ve zor durumdaki rakipleri satın alma var; fiyat savaşı ve rakiplerin ihaleye bilinçli teklif stratejisi yok (en iyi ürünlerini liste fiyatının biraz altından verirler) |
 | Bankalar ve krediler | §43 | ✅ |
-| Ülkeler | §41 | 🟡 15 ülke (vergi, kuruluş yeri); ülke bazlı pazar yok |
-| Dünya haritası | §62 | ⬜ |
-| Borsa, halka arz, yatırım | §44 | ⬜ |
-| Şirket satın alma, holding | §45 | ⬜ |
-| Kurumsal anlaşmalar, ihaleler | §46 | ⬜ |
+| Ülkeler | §41 | 🟡 15 ülke: nüfus, gelir, büyüme, teknoloji ilgisi, vergi, işçilik, bölge. Ülke bazlı satış ve pazar payı dünya talebinin ülkelere dağıtılmasıyla hesaplanır (ayrı ülke pazarları ve döviz yok) |
+| Dünya haritası | §62 | ✅ yakınlaştırma/kaydırma, merkez, fabrikalar, rakip merkezleri, sözleşmeli üretici, lojistik rotaları, 9 katman (pazar payı, satış, ekonomi, teknoloji talebi, vergi, üretim, işçilik, rakip yoğunluğu, lojistik), ülke paneli. Mağaza ve depo yok (o özellikler henüz yok); kıyı çizgileri sadeleştirilmiş |
+| Borsa, halka arz, yatırım | §44 | ✅ günlük hisse fiyatı (adil değere yönelir: nakit, kâr çarpanı, gelir × marka, büyüme, ekonomi evresi, yatırımcı havası), endeks, temettü, hisse bölünmesi, hisse al/sat (fiyat etkisi, komisyon), halka arz (koşullar, %10–40 arz), yeni hisse, geri alım, temettü politikası, çeyrek beklentileri, yıllık genel kurul ve hissedar onayı, kurucu kontrolü ve serveti. Yönetim kurulu oylaması ve düşmanca devralma (oyuncuya karşı) yok |
+| Şirket satın alma, holding | §45 | ✅ borsadan %30'a kadar azınlık payı, çoğunluk (%51) veya tamamı için teklif, prim pazarlığı (karşı teklif, ret ve bekleme süresi), durum tespiti (prim aralığı, gizli borçlar), rekabet kurulu engeli, yan kuruluş yönetimi (marka stratejisi, fiyat politikası, ürün alanları, kâr aktarımı, sermaye aktarma), birleşme (ürünler, teknoloji, çalışanlar, marka), elden çıkarma. Kredi dışında özel satın alma finansmanı ve hisseyle ödeme yok |
+| Kurumsal anlaşmalar, ihaleler | §46 | ✅ 8 müşteri türü (kamu, üniversite, okul, veri merkezi, kurumsal, OEM işlemci, OEM ekran kartı, toplu sipariş), adet, bütçe, performans ve kalite şartı, teslim süresi, gecikme cezası; rakip teklifleriyle puanlama; stoktan öncelikli teslimat; gecikme, iptal ve başarısızlık. İşletim sistemi/yazılım lisansları Aşama 8'de |
 
 ## Aşama 8 – Yazılım ve ekosistem · ⬜
 
@@ -127,13 +127,14 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 | §36–39 pazarlama, lansman, sosyal medya, incelemeler | 9 |
 | §40 rakip yapay zekâsı | 2 temel ✅, 7 ileri |
 | §41–43 ekonomi, finans, banka | 2 ✅ |
-| §44–46 borsa, satın alma, ihaleler | 7 |
+| §44–46 borsa, satın alma, ihaleler | 7 ✅ |
 | §47 haberler | 2 ✅ |
 | §48 ödüller | 9 |
 | §49 ürün yaşam döngüsü | 2 🟡 (geliştirme → satış → üretimden kaldırma; fiyat düşüşü otomasyonu yok) |
 | §50 zaman | 1 ✅ |
 | §51–58, §60, §63, §65–66 UI | 1–2 ✅ |
-| §59 karşılaştırma, §61 fabrika UI, §62 harita, §64 TechGram | 6–9 |
+| §59 karşılaştırma, §61 fabrika UI, §64 TechGram | 6–9 |
+| §62 dünya haritası | 7 ✅ |
 | §67–68 grafik, ses | 10 |
 | §69 kayıt | 1 ✅ |
 | §70–73 mod, eğitim, dil, ayarlar | 10 |
@@ -144,4 +145,4 @@ Haberler (§47) ✅ temel; inceleme puanı (§39) ✅ tek puan. TechGram sosyal 
 
 ## Sıradaki adım önerisi
 
-Aşama 7: dünya ekonomisi (ülke bazlı pazarlar, döviz, borsa ve halka arz, şirket satın alma, ihaleler). Alternatif: Aşama 6'nın eksikleri (rakip fabrikaları, izometrik fabrika ekranı, tedarik sözleşmeleri). Paralelde: kaçan satışların rakiplere yönlenmesi, oyuncunun OEM fiyatını/tedarik anlaşmalarını yönetmesi ve uzun simülasyonlarda performans iyileştirmesi.
+Aşama 8: yazılım ve ekosistem (işletim sistemi ve görsel OS editörü, yazılım geliştirme, sürücüler, patent ve lisans; lisans anlaşmaları ihalelere bağlanabilir). Alternatif: Aşama 6–7'nin eksikleri (rakip fabrikaları, izometrik fabrika ekranı, gerçek ülke pazarları ve döviz, mağazalar ve depolar). Paralelde: kaçan satışların rakiplere yönlenmesi ve uzun simülasyonlarda performans iyileştirmesi.

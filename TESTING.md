@@ -68,7 +68,20 @@ npm run build       # tip kontrolü + üretim derlemesi
 | Ekonomi | 2005'ten 8 yıl: rakipler garanti ve hammadde dalgalanmasıyla ayakta kalır |
 | Kayıt ve çeviri | Sürüm 4 kayıt sürüm 5'e yükselir; tüm operasyon anahtarları iki dilde |
 
+## Sermaye ve ihale testleri (`tests/capital.test.ts`, 7 test)
+
+| Alan | Ne doğrulanıyor |
+|---|---|
+| Borsa | Rakipler listelenir, ilk ay sonrası fiyatlar sonlu ve makul, endeks günlük değişir |
+| İşlem | Hisse alımı nakit düşürür, %30 sınırı uygulanır, satış kâr/zararı yatırım gelirine yazılır |
+| Halka arz | Geçmişsiz şirket reddedilir; arz nakit getirir, kurucu payı %80; geri alım kontrolü artırır, yeni hisse düşürür; çeyrek sonucu işlenir |
+| Satın alma | Durum tespiti ücretli ve aralık verir; düşük teklif reddedilir veya karşı teklif alır; yüksek teklif kabul edilir; yan kuruluş ayarları, sermaye aktarma, birleşme (ürün ve teknoloji aktarımı) |
+| İhale | Her ay ihale açılır; kazanılan teklif sözleşmeye döner, stok önce ilk sözleşmeye gider, gecikme cezası ve iptal |
+| Dünya ve kayıt | Satışlar ülkelere dağılır (ABD > İsveç); sürüm 5 kayıt sürüm 6'ya yükselir ve borsa ilk ay oluşur |
+
 ## Arayüz testi
+
+v0.6'da Yatırım (borsa, hisse alımı, halka arz, durum tespiti ve satın alma teklifi, holding ve yan kuruluş yönetimi), İhaleler (üç sekme) ve Dünya haritası (katman değiştirme, yakınlaştırma) sayfaları sandbox oyunda Türkçe ve İngilizce olarak Playwright ile denendi; ham anahtar sızıntısı ve konsol hatası yok.
 
 v0.5'te Operasyonlar sayfası (üç sekme, fabrika kurma), ürün ekranındaki üretim yeri/kalite/garanti alanları ve gelir tablosu Türkçe ve İngilizce olarak Playwright ile denendi; ham anahtar sızıntısı ve konsol hatası yok.
 
